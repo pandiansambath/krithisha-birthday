@@ -31,8 +31,9 @@ class AudioEngine {
   private listeners = new Set<(m: boolean) => void>();
 
   constructor() {
+    // sound is always on when the page opens: a mute tapped by accident shouldn't silence her midnight
     try {
-      this.muted = localStorage.getItem('bday-muted') === '1';
+      localStorage.removeItem('bday-muted');
     } catch {
       /* private mode */
     }
@@ -41,7 +42,18 @@ class AudioEngine {
   /** Must be called from a user gesture (tap/click). Safe to call repeatedly. */
   init() {
     if (this.ctx) {
-      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      if (this.ctx.state !== 'running') {
+        // inside a gesture: a one-sample sound unlocks iOS output, then resume the clock
+        try {
+          const s = this.ctx.createBufferSource();
+          s.buffer = this.ctx.createBuffer(1, 1, 22050);
+          s.connect(this.ctx.destination);
+          s.start(0);
+        } catch {
+          /* ignore */
+        }
+        this.ctx.resume().catch(() => {});
+      }
       return;
     }
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -85,6 +97,14 @@ class AudioEngine {
     return !!this.ctx && this.ctx.state === 'running';
   }
 
+  /** Resolves once the audio clock is running (immediately if it already is). */
+  whenRunning(): Promise<void> {
+    const ctx = this.ctx;
+    if (!ctx) return Promise.reject(new Error('no audio'));
+    if (ctx.state === 'running') return Promise.resolve();
+    return ctx.resume().then(() => (ctx.state === 'running' ? undefined : Promise.reject(new Error('suspended'))));
+  }
+
   onMuteChange(fn: (m: boolean) => void) {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
@@ -92,11 +112,6 @@ class AudioEngine {
 
   setMuted(m: boolean) {
     this.muted = m;
-    try {
-      localStorage.setItem('bday-muted', m ? '1' : '0');
-    } catch {
-      /* ignore */
-    }
     if (this.ctx) {
       const t = this.ctx.currentTime;
       this.master.gain.cancelScheduledValues(t);
@@ -239,6 +254,28 @@ class AudioEngine {
     low.frequency.exponentialRampToValueAtTime(62, t + 0.25);
     this.noiseSrc(t, 0.15, this.filter('lowpass', 520, 0.8, this.env(t, 0.5, 0.001, 0.12, o)));
     [1180, 1765, 2480, 3310].forEach((f, i) => this.osc('sine', f, t + 0.01, 1, this.env(t + 0.01, 0.05 / (i + 1), 0.002, 0.9, o)));
+  }
+
+  /** One split-flap card falling: a dry clack (quiet for seconds, fuller for bigger units). */
+  flap(level = 0.35) {
+    if (!this.ctx) return;
+    const t = this.now();
+    const o = this.out(0, 0.03, 0.4);
+    this.noiseSrc(t, 0.03, this.filter('bandpass', 2600 + Math.random() * 700, 1.4, this.env(t, 0.22 * level, 0.0005, 0.025, o)));
+    this.noiseSrc(t + 0.045, 0.02, this.filter('bandpass', 1700 + Math.random() * 400, 1.2, this.env(t + 0.045, 0.12 * level, 0.0005, 0.018, o)));
+    this.osc('sine', 180, t, 0.05, this.env(t, 0.08 * level, 0.001, 0.04, o));
+  }
+
+  /** Something small rattling inside a box. */
+  rattle() {
+    if (!this.ctx) return;
+    const t0 = this.now();
+    const o = this.out(0, 0.08, 1);
+    for (let i = 0; i < 6; i++) {
+      const t = t0 + i * 0.075 + Math.random() * 0.03;
+      this.noiseSrc(t, 0.03, this.filter('bandpass', 900 + Math.random() * 900, 2.2, this.env(t, 0.3 * (1 - i / 7), 0.0008, 0.03, o)));
+      this.osc('triangle', 220 + Math.random() * 90, t, 0.06, this.env(t, 0.07, 0.001, 0.05, o));
+    }
   }
 
   /** A cinematic title hit: sub-bass drop, body thump, crack, noisy tail and a gong-edge shimmer. */

@@ -1,3 +1,4 @@
+import { FONTS } from '../lib/fonts';
 // Realistic fireworks on Canvas 2D.
 //  • Aerial shells: physics rockets → bursts with drag, gravity, glowing heads and fading trails.
 //    Star directions are uniform on a 3D sphere projected to 2D, which is why real bursts look denser in the middle.
@@ -681,7 +682,7 @@ function hexA(hex: string, a: number) {
 const textCache = new Map<string, [number, number][]>();
 /** Rasterise text and sample points from it, centred on (0, 0). */
 export function sampleText(spec: TextSpec, maxWidth: number, maxPoints: number): [number, number][] {
-  const font = spec.font ?? '"Tiro Tamil", Georgia, serif';
+  const font = spec.font ?? FONTS.serif;
   const key = `${spec.lines.join('/')}|${spec.fontPx}|${maxWidth}|${maxPoints}|${font}`;
   const hit = textCache.get(key);
   if (hit) return hit;

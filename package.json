@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "A locked little universe for Krithisha's birthday \u2014 23 December.",
+  "description": "A locked little universe for Krithisha's birthday — 23 December.",
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
@@ -14,8 +14,12 @@
     "assets": "node scripts/process-assets.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/bodoni-moda": "^5.3.1",
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/jost": "^5.3.1",
+    "@fontsource-variable/noto-serif-tamil": "^5.3.1",
+    "@fontsource/great-vibes": "^5.3.1",
     "@fontsource/kavivanar": "^5.3.1",
-    "@fontsource/tiro-tamil": "^5.3.1",
     "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

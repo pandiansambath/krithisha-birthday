@@ -6,23 +6,33 @@ const name = config.name;
 export const content = {
   gate: {
     lockedTitle: 'Something is waiting for you.',
-    lockedSub: 'It opens at midnight on the 23rd.',
-    open: 'Tap to open',
+    dateMark: '23 · 12 · 2026',
+    open: 'Open your gift',
+    openHint: 'or tap the gift',
     soundHint: 'Sound on, if you can.',
     itsTime: "It's time.",
-    teaserNote: 'develops at midnight',
-    lamps: 'A lamp for each night. It opens at midnight on the 23rd.',
-    waitSound: 'Wait here with sound on',
+    waitSound: 'Tap for sound, then wait here',
     waitingSound: 'Sound is on. See you at midnight.',
     finalHold: 'Stay right here…',
+    /** what the present says when she taps it early */
+    notYet: ['Not yet. It opens at midnight.', 'Patience. It’s part of the gift.', 'Something rattles in there…', 'Shaking won’t help. (It might.)', 'Midnight. Promise.'],
     daily: [
-      [48, 'Three more sleeps.'],
-      [24, 'Two more sleeps. The lamps are getting brighter.'],
-      [3, 'Tomorrow. Keep your phone charged.'],
+      [24, 'A new hint opens every few hours. Keep checking.'],
+      [3, 'Tonight, at midnight. Keep your phone charged.'],
       [1, 'Just a few hours now.'],
       [0.17, 'Less than an hour. Stay close.'],
       [0, 'Almost there. Don’t go anywhere.'],
     ] as [number, string][],
+    /** each one opens at its time (India time) */
+    hints: [
+      { at: '2026-12-21T06:00:00+05:30', icon: 'lock', text: 'There’s a lock only you can open.' },
+      { at: '2026-12-21T18:00:00+05:30', icon: 'balloon', text: 'Some balloons are hiding memories.' },
+      { at: '2026-12-22T08:00:00+05:30', icon: 'book', text: 'A book that reads itself, very fast.' },
+      { at: '2026-12-22T14:00:00+05:30', icon: 'cake', text: 'A cake that listens. Bring your breath.' },
+      { at: '2026-12-22T19:00:00+05:30', icon: 'note', text: 'Sound on. A song you know.' },
+      { at: '2026-12-22T23:00:00+05:30', icon: 'film', text: 'And a film. Starring you.' },
+    ],
+    bypass: { title: 'Key', placeholder: 'Enter the key', wrong: 'Not quite.', go: 'Open' },
   },
 
   intro: {
@@ -64,9 +74,13 @@ export const content = {
     holdLive: 'Hold the photo to watch it move',
     holdFlip: 'Hold the photo to play the whole shoot',
     tapMore: 'Tap the photo for the next one',
+    storyBadge: 'Story',
     prev: 'Previous memory',
     next: 'Next memory',
     finish: 'Continue',
+    introTitle: 'The days that stayed',
+    introLine: 'Breathe in. The trees go first.',
+    begin: 'Begin',
   },
 
   littleOne: config.littleOne
@@ -96,7 +110,7 @@ export const content = {
     tear: 'tap to tear off',
   },
   stamps: {
-    varun: ['CASE STATUS', 'UNSOLVED'] as [string, string],
+    varun: ['CASE STATUS', 'CLASSIFIED'] as [string, string],
     keychain: ['THEORY', 'DISPROVED'] as [string, string],
   },
   buffering: { title: 'Office · Season 2', status: 'buffering since the finale…' },

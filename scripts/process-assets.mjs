@@ -2,6 +2,7 @@
 //   npm run assets          everything
 //   npm run assets -- bg    backgrounds only
 //   npm run assets -- music music + finale song + beat map only
+//   npm run assets -- videos   clips in assets-raw/videos → public/video (seamless loops + posters)
 // Needs ffmpeg on PATH for the music part.
 
 import sharp from 'sharp';
@@ -19,6 +20,8 @@ const DATA = path.join(root, 'src/data');
 const want = process.argv.slice(2);
 const doBg = !want.length || want.includes('bg');
 const doMusic = !want.length || want.includes('music');
+const doVideo = !want.length || want.includes('videos');
+const OUT_VID = path.join(root, 'public/video');
 
 const stale = (src, dst) => !fs.existsSync(dst) || fs.statSync(dst).mtimeMs < fs.statSync(src).mtimeMs;
 
@@ -41,6 +44,19 @@ async function backgrounds() {
     }
     const lq = await sharp(src).rotate().resize(28).webp({ quality: 45 }).toBuffer();
     out[b.id] = { src: `bg/${b.id}.webp`, w, h, focal: b.focal, lqip: `data:image/webp;base64,${lq.toString('base64')}`, credit: b.credit };
+    // a 2x version for big and high-density screens: a larger original if there is one, else the AI upscale
+    const up = path.join(RAW, 'pixabay-2x', `${b.id}.png`);
+    const big = meta.width >= 3000 ? src : fs.existsSync(up) ? up : null;
+    if (big) {
+      const bm = await sharp(big).metadata();
+      const w2 = Math.min(bm.width, 3840);
+      const dst2 = path.join(OUT_BG, `${b.id}@2x.webp`);
+      if (stale(big, dst2)) await sharp(big).rotate().resize({ width: w2, withoutEnlargement: true }).webp({ quality: 80, effort: 5, smartSubsample: true }).toFile(dst2);
+      out[b.id].src2x = `bg/${b.id}@2x.webp`;
+      out[b.id].w2x = w2;
+      console.log(`  bg ${b.id.padEnd(14)} ${w}x${h} + 2x ${w2}  ${(fs.statSync(dst).size / 1024).toFixed(0)}+${(fs.statSync(dst2).size / 1024).toFixed(0)} KB`);
+      continue;
+    }
     console.log(`  bg ${b.id.padEnd(14)} ${w}x${h}  ${(fs.statSync(dst).size / 1024).toFixed(0)} KB`);
   }
   fs.writeFileSync(path.join(DATA, 'backgrounds.generated.json'), JSON.stringify(out, null, 1));
@@ -283,6 +299,144 @@ async function music() {
   fs.writeFileSync(path.join(DATA, 'music.generated.json'), JSON.stringify(out, null, 1));
 }
 
+// ── videos ──────────────────────────────────────────────────
+function probe(file) {
+  const r = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,width,height,r_frame_rate:format=duration', '-of', 'json', file]);
+  const j = JSON.parse(r.stdout.toString() || '{}');
+  const v = (j.streams || []).find((s) => s.codec_type === 'video') || {};
+  const [n, d] = String(v.r_frame_rate || '30/1').split('/').map(Number);
+  return { w: v.width, h: v.height, fps: d ? n / d : 30, duration: parseFloat(j.format?.duration || '0'), audio: (j.streams || []).some((s) => s.codec_type === 'audio') };
+}
+
+/**
+ * Background clips, all listed in assets.config.json → videos.clips (raw files under assets-raw/videos/).
+ * Each clip becomes:
+ *   public/video/<id>.mp4     landscape, ≤1920 wide (≤maxW), silent, seamless loop
+ *   public/video/<id>-p.mp4   portrait 9:16 window around the clip's focal point, cut from the full-resolution
+ *                             original (so phones get real pixels, not a zoomed-in landscape)
+ *   public/video/<id>.webp / <id>-p.webp   posters
+ * Options per clip: start/dur (seconds of the original), speed (<1 = slow motion, motion-interpolated),
+ * loop ('xfade' end dissolves into start | 'pingpong' forward then back, for time-lapses | 'none'),
+ * x (crossfade seconds), focal [x,y], portrait (false = landscape only), maxW, crf, crfP, grade (ffmpeg
+ * filters), denoise, sharpen, fadeOut, audio (keep the clip's own sound as a track).
+ */
+function clipFilter(c, info, portrait) {
+  const f = [];
+  const sp = c.speed || 1;
+  if (sp !== 1) {
+    f.push(`setpts=PTS/${sp}`);
+    if (sp < 0.95) f.push(`minterpolate=fps=${c.fps || 30}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1`);
+  }
+  if (c.denoise) f.push('hqdn3d=1.5:1.5:5:5');
+  // 50/60 fps originals: 30 is plenty for a backdrop and halves the bits per second
+  if ((info.fps || 30) > 31) f.push('fps=30');
+  if (portrait && info.h > info.w) {
+    // already a tall clip (made for phones): just size it
+    f.push(`scale=-2:${Math.min(1280, info.h)}:flags=lanczos`);
+  } else if (portrait) {
+    const cw = Math.floor((info.h * 9) / 16 / 2) * 2;
+    const fx = c.focal?.[0] ?? 0.5;
+    const x = Math.max(0, Math.min(info.w - cw, Math.round(fx * info.w - cw / 2)));
+    f.push(`crop=${cw}:${info.h}:${x}:0`, `scale=-2:${Math.min(1280, info.h)}:flags=lanczos`);
+  } else {
+    f.push(`scale='min(${c.maxW || 1920},iw)':-2:flags=lanczos`);
+  }
+  if (c.grade) f.push(c.grade);
+  if (c.sharpen ?? info.w < 1500) f.push('unsharp=5:5:0.45:5:5:0');
+  f.push('setsar=1', 'format=yuv420p');
+  return f.join(',');
+}
+
+function frames(file) {
+  const r = spawnSync('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', file]);
+  return parseInt(r.stdout.toString(), 10);
+}
+
+function renderClip(c0, src0, info0, portrait, dst) {
+  // a clip may bring its own tall original for phones (srcPortrait, with its own start/dur/x)
+  const alt = portrait && c0.srcPortrait;
+  const c = alt ? { ...c0, start: c0.portraitStart ?? 0, dur: c0.portraitDur, x: c0.portraitX ?? c0.x, speed: 1 } : c0;
+  const src = alt ? path.join(RAW, 'videos', c0.srcPortrait) : src0;
+  const info = alt ? probe(src) : info0;
+  const tmp = dst.replace(/\.mp4$/, '.master.tmp.mp4');
+  const out = dst.replace(/\.mp4$/, '.tmp.mp4');
+  const pre = [];
+  if (c.start) pre.push('-ss', String(c.start));
+  if (c.dur) pre.push('-t', String(c.dur));
+  // 1) the cut, graded and sized, near-lossless
+  run(['-y', '-loglevel', 'error', ...pre, '-i', src, '-vf', clipFilter(c, info, portrait), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', tmp]);
+  const len = duration(tmp);
+  const X = c.x || 1;
+  const mode = c.loop || 'xfade';
+  let fc;
+  if (mode === 'xfade') {
+    fc = `[0:v]split[a][b];[a]trim=start=${X},setpts=PTS-STARTPTS[m];[b]trim=0:${X},setpts=PTS-STARTPTS[h];[m][h]xfade=transition=fade:duration=${X}:offset=${(len - 2 * X).toFixed(3)},format=yuv420p[v]`;
+  } else if (mode === 'pingpong') {
+    const n = frames(tmp);
+    fc = `[0:v]split[a][b];[b]reverse,trim=start_frame=1:end_frame=${n - 1},setpts=PTS-STARTPTS[r];[a][r]concat=n=2:v=1:a=0,format=yuv420p[v]`;
+  } else {
+    const fo = c.fadeOut ? `,fade=t=out:st=${(len - c.fadeOut).toFixed(3)}:d=${c.fadeOut}` : '';
+    fc = `[0:v]null${fo},format=yuv420p[v]`;
+  }
+  // 2) the loop, encoded for the web
+  const crf = String(portrait ? c.crfP || (c.crf || 24) + 1 : c.crf || 24);
+  // a ceiling on the bitrate, so busy footage (palm fronds, sparkling sea) can't balloon the download
+  const cap = c.maxrate || (portrait ? 1.6 : (c.maxW || 1920) <= 1280 ? 2.2 : 3);
+  run(['-y', '-loglevel', 'error', '-i', tmp, '-filter_complex', fc, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', crf, '-maxrate', `${cap}M`, '-bufsize', `${cap * 2}M`, '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-g', '48', '-movflags', '+faststart', out]);
+  fs.rmSync(tmp);
+  fs.renameSync(out, dst);
+  run(['-y', '-loglevel', 'error', '-ss', '0.04', '-i', dst, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '80', dst.replace(/\.mp4$/, '.webp')]);
+}
+
+async function videos() {
+  const dir = path.join(RAW, 'videos');
+  const cache = path.join(RAW, '.video-cache');
+  const out = {};
+  const clips = cfg.videos?.clips || [];
+  fs.mkdirSync(OUT_VID, { recursive: true });
+  fs.mkdirSync(cache, { recursive: true });
+  const only = want.filter((w) => w.startsWith('clip=')).map((w) => w.slice(5));
+  for (const c of clips) {
+    const src = path.join(dir, c.src);
+    const dst = path.join(OUT_VID, `${c.id}.mp4`);
+    const dstP = path.join(OUT_VID, `${c.id}-p.mp4`);
+    const portrait = c.portrait !== false;
+    const key = JSON.stringify(c);
+    const keyFile = path.join(cache, `${c.id}.json`);
+    const have = fs.existsSync(dst) && (!portrait || fs.existsSync(dstP));
+    if (!fs.existsSync(src)) {
+      if (!have) {
+        console.log(`  video ${c.id.padEnd(16)} skipped: ${c.src} not in assets-raw/videos`);
+        continue;
+      }
+    } else {
+      const changed = !have || stale(src, dst) || !fs.existsSync(keyFile) || fs.readFileSync(keyFile, 'utf8') !== key;
+      if (changed && (!only.length || only.includes(c.id))) {
+        const info = probe(src);
+        renderClip(c, src, info, false, dst);
+        if (portrait) renderClip(c, src, info, true, dstP);
+        fs.writeFileSync(keyFile, key);
+        if (c.audio && info.audio) {
+          fs.mkdirSync(OUT_AU, { recursive: true });
+          normalise(src, path.join(OUT_AU, `clip-${c.id}.mp3`), -18);
+        }
+      }
+    }
+    const vi = probe(dst);
+    const e = { src: `video/${c.id}.mp4`, poster: `video/${c.id}.webp`, w: vi.w, h: vi.h, duration: +vi.duration.toFixed(2), focal: c.focal || [0.5, 0.5], credit: c.credit || 'Pixabay' };
+    if (portrait && fs.existsSync(dstP)) {
+      const vp = probe(dstP);
+      Object.assign(e, { srcP: `video/${c.id}-p.mp4`, posterP: `video/${c.id}-p.webp`, wP: vp.w, hP: vp.h });
+    }
+    if (c.audio && fs.existsSync(path.join(OUT_AU, `clip-${c.id}.mp3`))) e.audio = `audio/tracks/clip-${c.id}.mp3`;
+    out[c.id] = e;
+    const mb = (f) => (fs.statSync(f).size / 1048576).toFixed(1);
+    console.log(`  video ${c.id.padEnd(16)} ${vi.w}x${vi.h} ${vi.duration.toFixed(1)}s ${mb(dst)} MB${e.srcP ? ` | phone ${e.wP}x${e.hP} ${mb(dstP)} MB` : ''}${e.audio ? ' + audio' : ''}`);
+  }
+  fs.writeFileSync(path.join(DATA, 'videos.generated.json'), JSON.stringify(out, null, 1));
+}
+
 if (doBg) await backgrounds();
+if (doVideo) await videos();
 if (doMusic) await music();
 console.log('done');

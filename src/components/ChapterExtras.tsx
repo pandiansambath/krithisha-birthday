@@ -68,10 +68,10 @@ function Receipt() {
 }
 
 /** A rubber stamp slammed onto the photo. */
-function Stamp({ text, tone }: { text: [string, string]; tone: 'red' | 'green' }) {
+function Stamp({ text, tone, delay = 2.4 }: { text: [string, string]; tone: 'red' | 'green'; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const tl = gsap.timeline({ delay: 2.4 });
+    const tl = gsap.timeline({ delay });
     tl.fromTo(ref.current, { scale: 2.6, opacity: 0, rotation: -24 }, { scale: 1, opacity: 0.88, rotation: -12, duration: 0.22, ease: 'power4.in' });
     tl.add(() => {
       audio.stamp();
@@ -108,9 +108,10 @@ function Buffering() {
 }
 
 /** Small surprises that belong to particular chapters. */
-export function ChapterExtras({ chapter }: { chapter: string }) {
+export function ChapterExtras({ chapter, top }: { chapter: string; top?: string }) {
   if (chapter === 'treats') return <Receipt key="treats" />;
-  if (chapter === 'varun') return <Stamp key="varun" text={content.stamps.varun} tone="red" />;
+  // the last exhibit is the AI's "reveal": the stamp lands on it (the face stays pixelated)
+  if (chapter === 'varun') return top === 'varun-5' ? <Stamp key="varun" text={content.stamps.varun} tone="red" delay={0.9} /> : null;
   if (chapter === 'keychain') return <Stamp key="keychain" text={content.stamps.keychain} tone="green" />;
   if (chapter === 'series') return <Buffering key="series" />;
   return null;

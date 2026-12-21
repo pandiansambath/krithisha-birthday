@@ -9,6 +9,16 @@
     linear-gradient(180deg, rgba(4, 6, 18, 0.55) 0%, rgba(10, 14, 38, 0.35) 45%, rgba(40, 16, 40, 0.6) 100%);
   opacity: 0;
 }
+.fin-real {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+}
 .fin-canvas {
   position: absolute;
   inset: 0;
@@ -202,4 +212,23 @@
 .fin-actions {
   flex-wrap: wrap;
   justify-content: center;
+}
+
+/* the film is the last gift: its button breathes a soft gold light so it can't be missed */
+.fin-film-btn {
+  animation: film-call 2.6s ease-in-out 1.2s infinite;
+}
+@keyframes film-call {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 214, 140, 0), 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(255, 214, 140, 0.14), 0 0 34px 6px rgba(255, 200, 110, 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fin-film-btn {
+    animation: none;
+  }
 }

@@ -492,5 +492,503 @@
    0.55,
    0.35
   ]
+ },
+ "toy-heart": {
+  "w": 900,
+  "h": 1600,
+  "src": "photos/toy-heart.webp",
+  "md": "photos/toy-heart-md.webp",
+  "sm": "photos/toy-heart-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABwAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JZQC7ACHejKnk18AA/q86Fve4Zu2eWasPIOulerugLySp0Q6ZClkxuFGMvysspLDPh/88AzoIOLPcAAA=",
+  "focal": [
+   0.5,
+   0.56
+  ]
+ },
+ "pink-1": {
+  "w": 720,
+  "h": 1280,
+  "src": "photos/pink-1.webp",
+  "md": "photos/pink-1-md.webp",
+  "sm": "photos/pink-1-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAACQAwCdASoLABQAPu1iqU2ppaQiMAgBMB2JZgAASeTtT48AnzgAAP7nRClQN0zIHcBmAtmS4CnBe2Ovr7SPVvwd8e2l2tIh8YswxEcKDtKgv7IAiyMUqcuHlJkwa5ADfqC8vNN3MhFf8kqJ3X8k6AAA",
+  "focal": [
+   0.5,
+   0.3
+  ]
+ },
+ "pink-2": {
+  "w": 720,
+  "h": 1280,
+  "src": "photos/pink-2.webp",
+  "md": "photos/pink-2-md.webp",
+  "sm": "photos/pink-2-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQAwCdASoLABQAPu1kqU2ppaQiMAgBMB2JQAALlHej0SjAAdarG2AA/rI4lUf8yVOGDfW+kfKMaPjvd3GI3Fd6BOy6tAaEN/Z7Uvv313CEnRYJz+PePu8Zy/kHIl1kf0lYjxXWiMp36WdYeAA=",
+  "focal": [
+   0.5,
+   0.3
+  ]
+ },
+ "yellow-1": {
+  "w": 640,
+  "h": 1280,
+  "src": "photos/yellow-1.webp",
+  "md": "photos/yellow-1-md.webp",
+  "sm": "photos/yellow-1-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADQAwCdASoKABQAPu1iqU2ppaOiMAgBMB2JbACdMoAC+LWZHJbNjngA/sPwueP8rWyitVb6s0g/WJKbrIgLxNbSuEsufjHVhn5fwd2BIYSttZF4CA5MVGqNOWcgv5FM/E3xXg5vNfEy99FIjaAgAA==",
+  "focal": [
+   0.5,
+   0.42
+  ]
+ },
+ "campus-1": {
+  "w": 1152,
+  "h": 2048,
+  "src": "photos/campus-1.webp",
+  "md": "photos/campus-1-md.webp",
+  "sm": "photos/campus-1-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADQAwCdASoLABQAPu1kqU2ppaOiMAgBMB2JZwDCgCHW8A+rT2Ku8gAA/upo8sJ8S0cGNa8/q5K9qvt/Tz2rxuFjufzlwyxUOz2Yhfi3V++UxaAA",
+  "focal": [
+   0.5,
+   0.45
+  ]
+ },
+ "campus-2": {
+  "w": 1152,
+  "h": 2048,
+  "src": "photos/campus-2.webp",
+  "md": "photos/campus-2-md.webp",
+  "sm": "photos/campus-2-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAACQAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JZwAASTEMSOKqhZOgAP60/dwo3iiFuZWTVGFBH1TQCX1OTuSxBTyQ6WxSZ+9aNft2kQ7VHI1nmHNhOcT8UjU6z8EDcZ6+g+8CAERdR088D8F5oAA=",
+  "focal": [
+   0.5,
+   0.45
+  ]
+ },
+ "campus-3": {
+  "w": 1170,
+  "h": 2048,
+  "src": "photos/campus-3.webp",
+  "md": "photos/campus-3-md.webp",
+  "sm": "photos/campus-3-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADwAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JZQC06CIg0wUj+ucnO6YwAPzSm9uWhjxDUjnlBvn75Uo2i2WMo76pVUPj62URczU0hVTKtsDdBjRGo2qSDCOcF838dYAA",
+  "focal": [
+   0.5,
+   0.42
+  ]
+ },
+ "campus-4": {
+  "w": 899,
+  "h": 1599,
+  "src": "photos/campus-4.webp",
+  "md": "photos/campus-4-md.webp",
+  "sm": "photos/campus-4-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAABwAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JZwAASrZTsxr/8AAA/qNN1yhUnKu8T5pdCmGolll3dO/4qX0mRM+gwH7QpJche3UuANgBxU0bhIIzzicAAA==",
+  "focal": [
+   0.5,
+   0.5
+  ]
+ },
+ "campus-5": {
+  "w": 1229,
+  "h": 1918,
+  "src": "photos/campus-5.webp",
+  "md": "photos/campus-5-md.webp",
+  "sm": "photos/campus-5-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACwAwCdASoNABQAPu1iqk4ppaQiMAgBMB2JZwC/OCG+DpjUDDcRwAD+6qlAODpO6s1U9R5YOnla1CgVUFXR94EjGZJF/L0Mjmukor9yO4k8YzeX0qkufe7HWdUPW38yBCBiAAAA",
+  "focal": [
+   0.5,
+   0.6
+  ]
+ },
+ "aviary-1": {
+  "w": 1600,
+  "h": 1200,
+  "src": "photos/aviary-1.webp",
+  "md": "photos/aviary-1-md.webp",
+  "sm": "photos/aviary-1-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAAAwBACdASoUAA8APu1iqU2ppaOiMAgBMB2JQBadA9LoQgEV04A4qJt7b0AA/oKUL+7rq923i59jO8lYaTDB6+b2ngBxrAS3KJn2nmfXWXRDMbccDYaAfor+PKQcxSppExUAMR3ojyXga81o7RL3mo0GNyWYI4pHzqQ/5vI/k7bpzzHDwo5uoPUm0zBwAA==",
+  "focal": [
+   0.3,
+   0.5
+  ]
+ },
+ "aviary-2": {
+  "w": 1530,
+  "h": 2040,
+  "src": "photos/aviary-2.webp",
+  "md": "photos/aviary-2-md.webp",
+  "sm": "photos/aviary-2-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAwBACdASoPABQAPu1iqU2ppaOiMAgBMB2JagCdMoFWAAQPiG4iE/q5bgAAzaDJuGL1dTgXTA9gDl34/6Zuwh/AsBa7tWc61OvYww80CLnU8dR9De1/aBFpwAT5W0UAoqKWpKoUNUaP62E7ODgZbgeeMBvrluNR+88ukTXkjIwyC+5T4AA=",
+  "focal": [
+   0.6,
+   0.45
+  ]
+ },
+ "aviary-3": {
+  "w": 1530,
+  "h": 2040,
+  "src": "photos/aviary-3.webp",
+  "md": "photos/aviary-3-md.webp",
+  "sm": "photos/aviary-3-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAACQAwCdASoPABQAPu1iqU2ppaOiMAgBMB2JYwC06B24yI1icanAAPi2S9vABllFXk8sJnYXGTdVQ6eXlp6YgV6dIsPlBw1b1J3mfZlD6WDrVmTtAT1nYipeihzvO+h4EkjLekl0/w9Gb3YVA+XGFm3CD3YDWKtjvAAAAA==",
+  "focal": [
+   0.5,
+   0.5
+  ]
+ },
+ "aviary-4": {
+  "w": 1200,
+  "h": 1600,
+  "src": "photos/aviary-4.webp",
+  "md": "photos/aviary-4-md.webp",
+  "sm": "photos/aviary-4-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAADwAwCdASoPABQAPu1iqU2ppaOiMAgBMB2JZgCdACFsWiynyb53OkcAAMltFS360jjCkBSq1qKlfYAB79bpB1iXRQ7ycDyOeLrUgbp35hbBSZtN7qs3KD9f3nN6K5SUVM4bVVJe6GbjfjqB6lVZ42ssnAj2K2hS/Na+4gmj7ZtBvj33c+OLnPOetsYV79DibboAAA==",
+  "focal": [
+   0.5,
+   0.35
+  ]
+ },
+ "aviary-5": {
+  "w": 1200,
+  "h": 1600,
+  "src": "photos/aviary-5.webp",
+  "md": "photos/aviary-5-md.webp",
+  "sm": "photos/aviary-5-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAQBACdASoPABQAPu1iqU2ppaOiMAgBMB2JZQCsACK2f+Bi4rXieQbWAAD2RW/+vCreTmFiOjtXOn+xsFkYSi71R1hXcOo4AieVE/1NRRb6PipCjfqmtMxUJ/AYKPMW/DDBoqN6HQz1dN8vZSPI7AQ/noYBC4TwAAA=",
+  "focal": [
+   0.5,
+   0.5
+  ]
+ },
+ "aviary-6": {
+  "w": 1600,
+  "h": 1200,
+  "src": "photos/aviary-6.webp",
+  "md": "photos/aviary-6-md.webp",
+  "sm": "photos/aviary-6-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAACwAwCdASoUAA8APu1iqU2ppaQiMAgBMB2JaQDKACGIts+CXzWRAAD8pkvq3Sz3A8wWiO4SIXxTJ7znyx+hPtMYEQ5YFDO/4oVEDhWY7zSTnGXt1VsQOk/WlYb2DYRYq28MAA==",
+  "focal": [
+   0.5,
+   0.5
+  ]
+ },
+ "treats-4": {
+  "w": 1152,
+  "h": 2048,
+  "src": "photos/treats-4.webp",
+  "md": "photos/treats-4-md.webp",
+  "sm": "photos/treats-4-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAABQBACdASoLABQAPu1iqU2ppaOiMAgBMB2JZACdL144ACUcH/LDqRJOOOEAAP2PIdxlwjhh4+bo1brLDHiuvqD+5kQSQwGJTyZqZWJCcooOMu0/s5D6h8HYCToBpY/rBr+5j878yrq2814eIlQjKF8cIrFgj31OaoSIBQAA",
+  "focal": [
+   0.5,
+   0.4
+  ]
+ },
+ "treats-5": {
+  "w": 720,
+  "h": 1280,
+  "src": "photos/treats-5.webp",
+  "md": "photos/treats-5-md.webp",
+  "sm": "photos/treats-5-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAADQAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JYwCdABs1Bz2kVZ/2EaAA+5qimTTylqEeAZAMorpf3DO7cO43OzwRvkGkLyn1viZZzIxQfMmwP2gGGwa9CLllVrMrH7h8GEmkQr/3QSa2btaXE1+M6KLRXsT/BK7uzbcgjdGgAAA=",
+  "focal": [
+   0.5,
+   0.5
+  ]
+ },
+ "treats-6": {
+  "w": 1152,
+  "h": 2048,
+  "src": "photos/treats-6.webp",
+  "md": "photos/treats-6-md.webp",
+  "sm": "photos/treats-6-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAACwAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JYwDE2CBuS9mLWZYc2ADOFLnC7FlBLRigg0JnRZOpOWb59pJ2Edxi/13CrshykyQI7153kr/Nwi19w5R+uXoROVmCrF7E0jY44v/1YUK10AAA",
+  "focal": [
+   0.55,
+   0.35
+  ]
+ },
+ "varun-2": {
+  "w": 1060,
+  "h": 1600,
+  "src": "photos/varun-2.webp",
+  "md": "photos/varun-2-md.webp",
+  "sm": "photos/varun-2-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAACQBACdASoNABQAPu1iqU2ppaQiMAgBMB2JagCdMoR8iGAAUoFWAOnt+eO1jvgA/H+5s+fDkpBaKtfyiRsEjFzD76QxMGLV/cP2z8hqYlggwjtdme2SC4LPDwHfdWjalSylUJrwuXP3wC34K+4F0wnAAAA=",
+  "focal": [
+   0.5,
+   0.6
+  ]
+ },
+ "varun-3": {
+  "w": 720,
+  "h": 1600,
+  "src": "photos/varun-3.webp",
+  "md": "photos/varun-3-md.webp",
+  "sm": "photos/varun-3-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAwCdASoJABQAPu1iqk2ppaQiMAgBMB2JaQAAW+xlyFi022WE5pgA/uvwGGa8v3lfkT3P4TdvVEJbl5+4kmVQcbl73MgA",
+  "focal": [
+   0.5,
+   0.6
+  ]
+ },
+ "varun-4": {
+  "w": 720,
+  "h": 1600,
+  "src": "photos/varun-4.webp",
+  "md": "photos/varun-4-md.webp",
+  "sm": "photos/varun-4-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAACwAwCdASoJABQAPu1iqU2ppaQiMAgBMB2JQBdkGQBgUWU0OqK3AAD+6M6iVYsVo8W+P9GSXic/WfsLaAm6EHYqQLTbvCEjA9Ce44CB/Zf+TBWOAQe+mCFMIIAAAA==",
+  "focal": [
+   0.5,
+   0.55
+  ]
+ },
+ "varun-5": {
+  "w": 832,
+  "h": 1248,
+  "src": "photos/varun-5.webp",
+  "md": "photos/varun-5-md.webp",
+  "sm": "photos/varun-5-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAABQBACdASoNABQAPu1iqU2ppaOiMAgBMB2JaACdMoFWAAUpP9p7KTr3ZQsQAP3eEfV3Gw18XXHTdW490sSmdJcZNcebjKxEFSxB0f/puWS8IjjYJsPueDhbjOlhIY5D6WboZTFAu77OgAAA",
+  "focal": [
+   0.5,
+   0.5
+  ]
+ },
+ "yes-1": {
+  "w": 900,
+  "h": 1600,
+  "src": "photos/yes-1.webp",
+  "md": "photos/yes-1-md.webp",
+  "sm": "photos/yes-1-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAABQBACdASoLABQAPu1iqU2ppaOiMAgBMB2JbACdMoR3JoAC+EvMh8Zq+q0AAP7PbX6Y5xf/iQqG49Q0YUSIpNscncLVIbcBfp+C55CH5ve7Q/TR/QHyWJg/wZDNZFXK81iNU5bKwVyxMHdQci7YXpwET2xE9CPq7eHHhW+Pvp84E4dQrvlTwU/PboqK3sHAKo6WQsAA",
+  "focal": [
+   0.5,
+   0.35
+  ]
+ },
+ "yes-2": {
+  "w": 960,
+  "h": 1280,
+  "src": "photos/yes-2.webp",
+  "md": "photos/yes-2-md.webp",
+  "sm": "photos/yes-2-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAACwBACdASoPABQAPu1iqU2ppaOiMAgBMB2JbACdLpWFWB7sTKd+lsbipxTqd1OAAP7slq9+jqjACPxYYqtryEen+0y4zNC8Db1MARapPrSfFp1wzih4IcPFh6tQslZf2UmxBwwivelBlkjk5ycYVFnWG6SW/LeVracBohNVA8ilYtL/AHLWvN5BjYE25L123vm7Z6UTdRqcfgqaw79wJMIAAAA=",
+  "focal": [
+   0.5,
+   0.4
+  ]
+ },
+ "yes-3": {
+  "w": 960,
+  "h": 1280,
+  "src": "photos/yes-3.webp",
+  "md": "photos/yes-3-md.webp",
+  "sm": "photos/yes-3-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAACwBACdASoPABQAPu1iqU2ppaOiMAgBMB2JagCdMoR3ACqj5BS/OXDd/8PniasAAP7TYIJ8eQGMDON6Ae/1YOGiBu5IaWmGe+WCyFqnOmJuF2TTx4oiN5iorR2Il2IzclNP1pZbJo4SMDKYGsxIjfJ6/XkeQa2BaGxgOeBhiGG6Z12Hmf3Pcwt6ZRh0smX35H54r7rBOAA=",
+  "focal": [
+   0.5,
+   0.4
+  ]
+ },
+ "beach-1": {
+  "w": 946,
+  "h": 2048,
+  "src": "photos/beach-1.webp",
+  "md": "photos/beach-1-md.webp",
+  "sm": "photos/beach-1-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADQAwCdASoJABQAPu1kqU2ppaQiMAgBMB2JQBOgA9ILOdx0bcweAAAA/eOhj8Rx96FDmJEaLU8qSHmocURamG4LWHjse4f9hIIPSG7nKZ0JVbxaxM2cVlmZmpgj/iXvbpfMyNUGaaEP1YXd8g2Fia+e8AA=",
+  "focal": [
+   0.5,
+   0.35
+  ]
+ },
+ "beach-2": {
+  "w": 946,
+  "h": 2048,
+  "src": "photos/beach-2.webp",
+  "md": "photos/beach-2-md.webp",
+  "sm": "photos/beach-2-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAACwAwCdASoJABQAPu1kqk4ppaQiMAgBMB2JQBdl65A6OWWj9ocdAAD+umgC0/1MzAGeVQceaagW8yA0OES+yWdjdCS8rXgFYEq4ClqgMmv7D6yZAZXyWMyOV2RM3DlYdKSF43ej4jEnYIAA",
+  "focal": [
+   0.5,
+   0.45
+  ]
+ },
+ "beach-3": {
+  "w": 1152,
+  "h": 2048,
+  "src": "photos/beach-3.webp",
+  "md": "photos/beach-3-md.webp",
+  "sm": "photos/beach-3-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADQAwCdASoLABQAPu1krU6ppaSiMAgBMB2JZQDA3BbOjuG0cyHouOAA7KMgsn8ZVshHcK1tTTN+9BQtGGjB1II9lKouZLfMKt/3iVJbhin4znE2qbGtgVLTdBhYAA==",
+  "focal": [
+   0.65,
+   0.45
+  ]
+ },
+ "invites-6": {
+  "w": 1152,
+  "h": 2048,
+  "src": "photos/invites-6.webp",
+  "md": "photos/invites-6-md.webp",
+  "sm": "photos/invites-6-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JZQAASqK6b120QBseo/QgAP6sw7MGTPsMYInyiBJ3rIAt1yKYJ3pV5NuMTxpUeyCPZd+ypLaQD9opVA+WPmS9P+qNaubHnES8/s0905aHGeUEX9AAAA==",
+  "focal": [
+   0.5,
+   0.12
+  ]
+ },
+ "toy-1": {
+  "w": 900,
+  "h": 1600,
+  "src": "photos/toy-1.webp",
+  "md": "photos/toy-1-md.webp",
+  "sm": "photos/toy-1-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAADQAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JZgC7ABstT9AwDg9GDPgA/gB5t1Q/grtf70mkdsmsjEN255/xjJFXlUgbCJERz4qo6c6Q5VkOM0PPaFuK1giHd2IlFEbRHNUvMPddBHDuQBFuUooO+T64+b9dxVgy1X8AAA==",
+  "focal": [
+   0.5,
+   0.45
+  ]
+ },
+ "toy-2": {
+  "w": 900,
+  "h": 1600,
+  "src": "photos/toy-2.webp",
+  "md": "photos/toy-2-md.webp",
+  "sm": "photos/toy-2-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABwAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JZQC7ACHejKnk18AA/q86Fve4Zu2eWasPIOulerugLySp0Q6ZClkxuFGMvysspLDPh/88AzoIOLPcAAA=",
+  "focal": [
+   0.5,
+   0.55
+  ]
+ },
+ "toy-3": {
+  "w": 900,
+  "h": 1600,
+  "src": "photos/toy-3.webp",
+  "md": "photos/toy-3-md.webp",
+  "sm": "photos/toy-3-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAQBACdASoLABQAPu1kqU2ppaOiMAgBMB2JQBOmUABpzF3ysvI3L97ERAD+rnh2UCBH2yBRttvziVZ8KDb7sptdr4Qg2oWmAtS2tmtM7RFJmd3JfOSM6bFnuwdgALDSThLQdIuyx8ZgA3GhYb47iV7r7ySG+QAA",
+  "focal": [
+   0.5,
+   0.4
+  ]
+ },
+ "toy-4": {
+  "w": 900,
+  "h": 1600,
+  "src": "photos/toy-4.webp",
+  "md": "photos/toy-4-md.webp",
+  "sm": "photos/toy-4-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADwAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JQBOgBDwkP8G1AERDAMSAAP6ubzvny+emwed3LHIXpqyqMBAihX8h2L/DUibvJgVy6ITEgGPqgaZ2wN3Y+9ibZOG4nP7uF+a4hGc4gie0AA==",
+  "focal": [
+   0.5,
+   0.35
+  ]
+ },
+ "toy-5": {
+  "w": 1504,
+  "h": 609,
+  "src": "photos/toy-5.webp",
+  "md": "photos/toy-5-md.webp",
+  "sm": "photos/toy-5-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADwAwCdASoUAAgAPu1kqk2ppaQiMAgBMB2JYgCdMoACwgNOk/93Vh2AAP7SOiwL/xBhwzVF0fnNP2L3n7CVSrMsMFuzCxQIPc9oKtD2+1lLrg39nxjGAAil9/9tis/Y9O2/4XTrShuKv/Y0dFIQNkjp4AA=",
+  "focal": [
+   0.42,
+   0.5
+  ]
+ },
+ "desk-1": {
+  "w": 1200,
+  "h": 1600,
+  "src": "photos/desk-1.webp",
+  "md": "photos/desk-1-md.webp",
+  "sm": "photos/desk-1-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAABQBACdASoPABQAPu1iqU2ppaOiMAgBMB2JQBkTO4FwWJYfnw3YE5zS4p2AAN9bcYw6I0xLETw20I1fX7Q2GQQf27NbWRS0ZyDsaXKC8alPUlVeb6KZ7ZpIb7zWbynBHYfV9WkR/QTn/JfURTgug2osu8LvDF/9VXPj0GGmnv9sHK7eDQWzkNOoAAA=",
+  "focal": [
+   0.6,
+   0.6
+  ]
+ },
+ "desk-2": {
+  "w": 1200,
+  "h": 1600,
+  "src": "photos/desk-2.webp",
+  "md": "photos/desk-2-md.webp",
+  "sm": "photos/desk-2-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAAAQBACdASoPABQAPu1iqU2ppaOiMAgBMB2JQBOkERhO99r61QmU6AF3AAD8+6ZPbyYN+QL/H/x2EvJxD+7q1sfNgzLkeNWoc9mxD290d2Ra/V2AsTe4sZdGKYSj9qLGMTI7tmz3ta2qMMzK+0lxX8+ApHnE+sheSD7w+PZ5gl1D33z2/84b/GlwD1smYh3zoTTKj2PXV3owVw+DP4ikcwaAAAA=",
+  "focal": [
+   0.5,
+   0.55
+  ]
+ },
+ "keychain-2": {
+  "w": 1170,
+  "h": 2048,
+  "src": "photos/keychain-2.webp",
+  "md": "photos/keychain-2-md.webp",
+  "sm": "photos/keychain-2-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADQAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JQBibBC4Q/oQCyfM+N8AA/vFw0vvWuCc2NJYR8+lq8/JPnOfYzl8xH61gpCQDdovrgKGHoHKxr94uDre5P5ijlEAtdEruJDcT3XZREA/6mYoSMDAeXfZeAAA=",
+  "focal": [
+   0.5,
+   0.5
+  ]
+ },
+ "kids-1": {
+  "w": 718,
+  "h": 1280,
+  "src": "photos/kids-1.webp",
+  "md": "photos/kids-1-md.webp",
+  "sm": "photos/kids-1-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACwAwCdASoLABQAPu1iqU2ppaQiMAgBMB2JaQAAYcHAVOaBep2fgAD+SgxjrmhgeV2G2aIIw2ERn2XiwjM6NkS8AAA=",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "live": "photos/kids-1.mp4",
+  "clip": true
+ },
+ "rakhi-1": {
+  "w": 619,
+  "h": 1082,
+  "src": "photos/rakhi-1.webp",
+  "md": "photos/rakhi-1-md.webp",
+  "sm": "photos/rakhi-1-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAABwBACdASoLABQAPu1iqU2ppaQiMAgBMB2JaACdMoADgeMkMXof8FR18v0AAAD+voS8CEnkTbBtCmpQNxE+cMzLBk31IwXMU32zixyNH31Cah5aQ84gDOrhlW4VcOeyG3GVBdwhiGbtYBjgf3ezINMnA1tGESdFNycAAA==",
+  "focal": [
+   0.5,
+   0.55
+  ],
+  "live": "photos/rakhi-1.mp4",
+  "clip": true
+ },
+ "desk-3": {
+  "w": 718,
+  "h": 1280,
+  "src": "photos/desk-3.webp",
+  "md": "photos/desk-3-md.webp",
+  "sm": "photos/desk-3-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADQAwCdASoLABQAPu1iqU2ppaOiMAgBMB2JQBdgMYYWuRGsK5p4tnAA/okd0IgD1utVIKzAmVVZ20EMHgWs/eaLANJGkSrKGHgx/yXtcQGB4t9lxOaSyX3YEm2sNMPoUzj8h4/ORM0Yk7olqFkliFRNokL+toI7dXz0UzUMgI8h5GywAAA=",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "live": "photos/desk-3.mp4",
+  "clip": true
+ },
+ "red-5": {
+  "w": 899,
+  "h": 1599,
+  "src": "photos/red-5.webp",
+  "md": "photos/red-5-md.webp",
+  "sm": "photos/red-5-sm.webp",
+  "lqip": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAAAQBACdASoLABQAPu1iqU2ppaOiMAgBMB2JbACdMoAC9g1WbFK2plxcAAD82WTSNerCU8Y88vSBVnb3KGhUCpyPRv0R9uVRVLygjQBjEkyud/rFDtda/DWfQGvSpHZ7xvwMhuqV/QxGmQKlC7+xcT5nESq3Rf6/MbkDHqe+NkPsyf9VEDNn/BuUejhFfP+AAAA=",
+  "focal": [
+   0.5,
+   0.32
+  ]
  }
 }

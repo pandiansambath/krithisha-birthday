@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import type { SceneProps } from '../App';
 import { audio, NOTE } from '../audio/engine';
 import { config } from '../config';
 import { content } from '../content';
 import { fx } from '../fx/confetti';
-import { flags, vibrate } from '../lib/util';
-import { Kolam } from '../components/Kolam';
+import { flags, pixelRatio, rafLoop, reducedMotion, vibrate } from '../lib/util';
+import { webglAvailable } from '../three/common';
+import { PadlockWorld } from '../three/padlock';
+import { backgrounds } from '../data/backgrounds';
 import { Polaroid } from '../components/Polaroid';
 import { photos } from '../data/story';
 import './lock.css';
@@ -32,10 +34,19 @@ export default function LockScene({ next }: SceneProps) {
   const toy = toyId && photos[toyId] ? toyId : null;
   const toyRef = useRef<HTMLElement>(null);
   const faceH = L * 0.17;
+  // the real thing: a 3D brass padlock (the CSS lock stays as the fallback without WebGL)
+  const use3d = useMemo(() => webglAvailable() && !new URLSearchParams(location.search).has('lock2d'), []);
+  const S = Math.round(Math.min(580, window.innerHeight * 0.56, (window.innerWidth * 0.9) / 0.72));
+  const world = useRef<PadlockWorld | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hits = useRef<(HTMLDivElement | null)[]>([]);
+  const step = useRef(faceH);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   const render = useCallback((i: number) => {
     const d = drums.current[i];
     if (d) d.style.transform = `rotateX(${values.current[i] * STEP}deg)`;
+    world.current?.setWheel(i, values.current[i]);
     const dig = mod10(values.current[i]);
     if (dig !== lastDigit.current[i]) {
       lastDigit.current[i] = dig;
@@ -83,7 +94,7 @@ export default function LockScene({ next }: SceneProps) {
     const move = (ev: PointerEvent) => {
       const dy = ev.clientY - startY;
       if (Math.abs(dy) > 4) moved = true;
-      values.current[i] = startV - dy / faceH;
+      values.current[i] = startV - dy / step.current;
       render(i);
     };
     const up = (ev: PointerEvent) => {
@@ -129,6 +140,46 @@ export default function LockScene({ next }: SceneProps) {
     values.current.forEach((_, i) => render(i));
   }, [render]);
 
+  // the 3D lock: build, keep the invisible wheel handles over the real wheels, render
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!use3d || !canvas) return;
+    const bg = backgrounds['night-purple' as keyof typeof backgrounds];
+    const w = new PadlockWorld(canvas, Math.min(pixelRatio(), 2), { name: config.name, envImage: bg?.src, still: reducedMotion });
+    world.current = w;
+    values.current.forEach((v, i) => w.setWheel(i, v));
+    const fit = () => {
+      const r = canvas.getBoundingClientRect();
+      w.resize(Math.max(1, Math.round(r.width)), Math.max(1, Math.round(r.height)));
+      step.current = w.stepPx();
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(canvas);
+    const place = () => {
+      const rects = w.wheelRects();
+      rects.forEach((r, i) => {
+        const el = hits.current[i];
+        if (!el) return;
+        el.style.transform = `translate(${r.x}px, ${r.y}px)`;
+        el.style.width = `${r.w}px`;
+        el.style.height = `${r.h}px`;
+      });
+    };
+    const stop = rafLoop((dt) => {
+      w.update(dt);
+      w.render();
+      place();
+    });
+    if (flags.test) (window as unknown as { __lock: PadlockWorld }).__lock = w;
+    return () => {
+      stop();
+      ro.disconnect();
+      w.dispose();
+      world.current = null;
+    };
+  }, [use3d]);
+
   const autoSolve = () => {
     code.forEach((d, i) => {
       const cur = Math.round(values.current[i]);
@@ -141,35 +192,41 @@ export default function LockScene({ next }: SceneProps) {
   useEffect(() => {
     if (!solved) return;
     const wheels = root.current!.querySelectorAll('.wheel');
+    const w3 = world.current;
     const tl = gsap.timeline();
     [NOTE.G5, NOTE.B5, NOTE.D6, NOTE.G6].forEach((n, i) => {
       tl.add(() => {
-        wheels[i].classList.add('is-glow');
+        if (w3) w3.glowWheel(i);
+        else wheels[i]?.classList.add('is-glow');
         audio.note(n, 0.45);
       }, i * 0.14);
     });
     tl.add(() => {
       audio.clunk();
       vibrate([30, 40, 60]);
+      w3?.unlock();
     }, 0.75);
-    tl.to(shackle.current, { yPercent: -16, duration: 0.35, ease: 'back.out(3)' }, 0.75);
-    tl.to(lockEl.current, { x: 3, duration: 0.05, repeat: 5, yoyo: true, ease: 'none' }, 0.78);
-    tl.to(shackle.current, { rotateY: -150, duration: 0.9, ease: 'power2.inOut' }, 1.15);
+    if (!w3) {
+      tl.to(shackle.current, { yPercent: -16, duration: 0.35, ease: 'back.out(3)' }, 0.75);
+      tl.to(lockEl.current, { x: 3, duration: 0.05, repeat: 5, yoyo: true, ease: 'none' }, 0.78);
+      tl.to(shackle.current, { rotateY: -150, duration: 0.9, ease: 'power2.inOut' }, 1.15);
+    }
     // the tucked-in photo slips free and flutters down
     if (toyRef.current) {
       tl.to(toyRef.current, { y: window.innerHeight * 0.75, x: L * 0.35, rotate: 38, duration: 1.5, ease: 'power2.in' }, 0.95);
       tl.to(toyRef.current, { opacity: 0, duration: 0.4 }, 2.0);
     }
+    const box = (w3 ? stageRef.current : lockEl.current)!;
     tl.add(() => {
-      const r = lockEl.current!.getBoundingClientRect();
+      const r = box.getBoundingClientRect();
       fx.glint(r.left + r.width / 2, r.top + r.height * 0.55, 34, '#FFE7A8', 220);
       audio.chime();
       root.current!.querySelector('.lock-burst')?.classList.add('is-on');
-    }, 1.6);
+    }, w3 ? 1.9 : 1.6);
     tl.to(root.current!.querySelectorAll('.lock-text'), { opacity: 0, duration: 0.6 }, 1.6);
-    tl.to(lockEl.current, { scale: 1.08, duration: 1.2, ease: 'power1.in' }, 1.7);
+    tl.to(box, { scale: 1.08, duration: 1.2, ease: 'power1.in' }, 1.7);
     // cut to black: her date slams in next
-    tl.add(() => next({ color: '#000000', out: 0.45, in: 0.2 }), 2.4);
+    tl.add(() => next({ color: '#000000', out: 0.45, in: 0.2 }), w3 ? 2.75 : 2.4);
     return () => {
       tl.kill();
     };
@@ -184,6 +241,33 @@ export default function LockScene({ next }: SceneProps) {
     <section ref={root} className="scene lock-scene">
       <div className="center-stack">
         <h1 className="display lock-text">{content.lock.title}</h1>
+        {use3d ? (
+          <div ref={stageRef} className="lock3d-stage" style={{ width: Math.round(S * 0.72), height: S }}>
+            <div className="lock3d-halo" aria-hidden="true" />
+            <div className="lock-burst" />
+            {toy && <Polaroid ref={toyRef} className="lock-toy lock3d-toy" photoId={toy} width={Math.round(S * 0.36)} tilt={-3} aspect={1.25} eager />}
+            <canvas ref={canvasRef} className="lock3d-canvas" aria-hidden="true" />
+            <div className="lock3d-hits">
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  ref={(el) => {
+                    hits.current[i] = el;
+                  }}
+                  className="wheel-hit"
+                  role="spinbutton"
+                  tabIndex={0}
+                  aria-label={`Digit ${i + 1}`}
+                  aria-valuemin={0}
+                  aria-valuemax={9}
+                  aria-valuenow={digits[i]}
+                  onPointerDown={onPointerDown(i)}
+                  onKeyDown={onKey(i)}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
         <div className="lock-stage" style={{ '--L': `${L}px`, '--fh': `${faceH}px` } as React.CSSProperties}>
           <div className="lock-burst" />
           {toy && (
@@ -232,12 +316,11 @@ export default function LockScene({ next }: SceneProps) {
                   </div>
                 ))}
               </div>
-              <div className="lock-engrave">
-                <Kolam cols={3} rows={2} size={L * 0.3} still glow={false} color="rgba(70,40,8,0.55)" dotColor="rgba(70,40,8,0.6)" stroke={3} />
-              </div>
+              <div className="lock-engrave">{config.name}</div>
             </div>
           </div>
         </div>
+        )}
         <div className="lock-hints lock-text">
           <p className="lede">{content.lock.hint}</p>
           {hint >= 1 && <p className="quiet lock-hint-more">{todayIsBirthday ? content.lock.hintToday : content.lock.hintDigits}</p>}

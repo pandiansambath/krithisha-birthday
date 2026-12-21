@@ -116,8 +116,87 @@
   background: linear-gradient(180deg, #d9ac56, #fff0c2 48%, #fff6d8 52%, #d9ac56);
 }
 .lock-engrave {
-  opacity: 0.85;
-  filter: drop-shadow(0 1px 0 rgba(255, 240, 200, 0.55));
+  font-family: var(--script);
+  font-size: calc(var(--L) * 0.13);
+  line-height: 1;
+  color: rgba(78, 48, 12, 0.72);
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.55);
+}
+
+/* ---- the 3D padlock ---- */
+.lock3d-stage {
+  position: relative;
+  flex: none;
+}
+.lock3d-canvas {
+  /* bleeds well past the stage so the swing and the light never hit an edge */
+  position: absolute;
+  left: -45%;
+  width: 190%;
+  top: -18%;
+  height: 136%;
+  pointer-events: none;
+}
+.lock3d-hits {
+  position: absolute;
+  left: -45%;
+  width: 190%;
+  top: -18%;
+  height: 136%;
+  pointer-events: none;
+}
+.wheel-hit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 10px;
+  outline: none;
+}
+.wheel-hit:active {
+  cursor: grabbing;
+}
+.wheel-hit:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 226, 160, 0.9), 0 0 24px rgba(255, 210, 120, 0.35);
+}
+.lock3d-halo {
+  /* moonlight behind the lock, in the sky's own colour, so it sits in the night instead of on top of it */
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  top: -10%;
+  bottom: -14%;
+  background: radial-gradient(closest-side, rgba(176, 150, 255, 0.2), rgba(120, 96, 210, 0.08) 55%, transparent 100%);
+  pointer-events: none;
+}
+.lock3d-stage .lock-burst {
+  top: 52%;
+  background: radial-gradient(circle, rgba(255, 248, 228, 0.95) 0%, rgba(255, 222, 150, 0.55) 28%, rgba(255, 200, 110, 0.18) 55%, rgba(255, 190, 100, 0) 72%);
+}
+.lock3d-stage .lock-burst.is-on {
+  animation: burst3d 1s ease-in forwards;
+}
+@keyframes burst3d {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(150);
+  }
+}
+.lock-toy.lock3d-toy {
+  /* the toy photo sits inside the shackle's loop, held by its legs, its foot tucked behind the body */
+  left: 50%;
+  right: auto;
+  top: 10%;
+  translate: -50% 0;
 }
 .lock-burst {
   position: absolute;

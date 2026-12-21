@@ -107,6 +107,12 @@
 .lo-btn {
   transition: opacity 1s ease;
 }
+.lo-kural-slot {
+  transition: opacity 1.2s ease;
+}
+.littleone.scrolls .jr-text {
+  padding-bottom: 28px;
+}
 
 /* ── the Amma card: a scan monitor inside a polaroid ── */
 .amma-card {

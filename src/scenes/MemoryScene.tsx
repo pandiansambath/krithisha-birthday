@@ -5,11 +5,12 @@ import { audio } from '../audio/engine';
 import { music } from '../audio/music';
 import { content } from '../content';
 import { chapters, chapterBg, photo } from '../data/story';
-import { backgrounds } from '../data/backgrounds';
+import { backgrounds, type BgId } from '../data/backgrounds';
+import { hasVideo, videoSource } from '../data/videos';
 import { chapterKurals } from '../data/kurals';
 import { KuralCard } from '../components/KuralCard';
 import { ChapterExtras } from '../components/ChapterExtras';
-import { clamp, hashRand, preloadImage, vibrate } from '../lib/util';
+import { clamp, hashRand, preloadImage, reducedMotion, vibrate } from '../lib/util';
 import { Polaroid } from '../components/Polaroid';
 import './memories.css';
 
@@ -20,15 +21,86 @@ const STACK = [
   { x: 12, y: -22, r: 8, s: 0.905, b: 0.75 },
 ];
 
+/** A chapter's backdrop: nature in motion (trees, flowers, sea, all sharp), or a matching real photograph. */
 interface BgLayer {
-  src: string;
-  stock: boolean;
+  key: string;
+  video?: string;
+  img?: BgId;
 }
-/** a chapter's backdrop: a matching real photograph, or the chapter's own photo, heavily blurred */
-const bgFor = (i: number): BgLayer => {
-  const id = chapterBg[chapters[i].id];
-  return id ? { src: backgrounds[id].src, stock: true } : { src: photo(chapters[i].photos[0].id).sm, stock: false };
+const CHAPTER_VIDEO: Partial<Record<string, string>> = {
+  laugh: 'mem-flowers-sea',
+  giggle: 'mem-blossom',
+  diwali: 'mem-sparkler', // a real sparkler burning in the dark
+  drinks: 'mem-leaves-sky',
+  treats: 'mem-coffee', // coffee by the window (a tall golden mug on phones)
+  forever: 'mem-sea-sunset', // two silhouettes by the sea at sunset
+  office: 'mem-forest',
+  series: 'mem-leaves-sky',
+  varun: 'mem-forest',
+  keychain: 'mem-blossom',
+  invites: 'mem-flowers-sea',
+  colours: 'mem-blossom', // pink blossoms for the pink dress
+  campus: 'nature-golden', // golden light through the trees
+  aviary: 'nature-sky', // open sky and trees, where the birds live
+  yes: 'wheat-sun', // gold for the sunflower morning
+  beach: 'balloon-sky', // palms, sea and sky
+  desk: 'blossom-dusk', // flowers at dusk
 };
+const POOL = ['mem-flowers-sea', 'mem-leaves-sky', 'mem-forest', 'mem-blossom'];
+const bgFor = (i: number): BgLayer => {
+  const c = chapters[i];
+  const v = CHAPTER_VIDEO[c.id];
+  if (v && hasVideo(v)) return { key: v, video: v };
+  const id = chapterBg[c.id];
+  if (id) return { key: id, img: id };
+  const pool = POOL.filter((p) => hasVideo(p));
+  if (pool.length) return { key: pool[i % pool.length], video: pool[i % pool.length] };
+  return { key: 'none' };
+};
+
+function MemBg({ layer }: { layer: BgLayer }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    ref.current?.play().catch(() => {});
+  }, [layer.key]);
+  if (layer.video) {
+    const v = videoSource(layer.video);
+    return (
+      <>
+        <img className="mem-bg-media" src={v.poster} alt="" style={{ objectPosition: v.position }} />
+        <video
+          ref={ref}
+          className={`mem-bg-media mem-bg-video${live ? ' is-live' : ''}`}
+          src={v.src}
+          muted
+          loop
+          playsInline
+          autoPlay
+          preload="auto"
+          disablePictureInPicture
+          onPlaying={() => setLive(true)}
+          style={{ objectPosition: v.position }}
+        />
+      </>
+    );
+  }
+  if (layer.img) {
+    const b = backgrounds[layer.img];
+    return (
+      <img
+        className="mem-bg-media"
+        src={b.src}
+        srcSet={b.src2x ? `${b.src} ${b.w}w, ${b.src2x} ${b.w2x}w` : undefined}
+        sizes={`(min-aspect-ratio: ${b.w}/${b.h}) 100vw, ${((b.w / b.h) * 100).toFixed(1)}vh`}
+        alt=""
+        style={{ objectPosition: `${b.focal[0] * 100}% ${b.focal[1] * 100}%` }}
+      />
+    );
+  }
+  return null;
+}
+
 let burnFlip = 0;
 
 function useViewport() {
@@ -74,14 +146,69 @@ export default function MemoryScene({ next }: SceneProps) {
       { x: (i: number) => window.innerWidth * 0.9 + i * 30, rotation: (i: number) => 18 + i * 4, opacity: 1 },
       { x: 0, rotation: 0, duration: 0.75, ease: 'power3.out', stagger: { each: 0.06, from: 'end' }, clearProps: 'x,rotation' },
     );
-    if (textRef.current) gsap.fromTo(textRef.current.children, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: 'power2.out' });
+    if (textRef.current) gsap.fromTo(textRef.current.children, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: 'power2.out', clearProps: 'transform' });
+    // instant film: the top photo develops in front of her, from a pale wash to full colour
+    const top = stackRef.current?.querySelector<HTMLElement>('.mem-card.is-top .polaroid-photo');
+    if (top && !reducedMotion)
+      gsap.fromTo(
+        top,
+        { filter: 'sepia(0.5) saturate(0.2) brightness(1.6) contrast(0.72)' },
+        { filter: 'sepia(0) saturate(1) brightness(1) contrast(1)', duration: 2.1, delay: 0.3, ease: 'power2.out', clearProps: 'filter' },
+      );
   }, []);
 
+  // desktop: the stack leans toward the pointer and a sheen slides across the photo
+  const tiltTo = useRef<{ rx: gsap.QuickToFunc; ry: gsap.QuickToFunc } | null>(null);
   useEffect(() => {
+    const el = stackRef.current;
+    if (!wide || reducedMotion || !el) return;
+    gsap.set(el, { transformPerspective: 1300 });
+    tiltTo.current = { rx: gsap.quickTo(el, 'rotationX', { duration: 0.7, ease: 'power3' }), ry: gsap.quickTo(el, 'rotationY', { duration: 0.7, ease: 'power3' }) };
+    return () => {
+      tiltTo.current = null;
+      gsap.set(el, { rotationX: 0, rotationY: 0 });
+    };
+  }, [wide]);
+  const onTilt = (e: React.PointerEvent) => {
+    const t = tiltTo.current;
+    const el = stackRef.current;
+    if (!t || !el || e.pointerType !== 'mouse') return;
+    const r = el.getBoundingClientRect();
+    const nx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 0.9)));
+    const ny = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 0.9)));
+    t.rx(-ny * 5);
+    t.ry(nx * 7);
+    el.style.setProperty('--gx', `${50 + nx * 45}%`);
+    el.style.setProperty('--gy', `${50 + ny * 45}%`);
+  };
+  const onTiltEnd = () => {
+    tiltTo.current?.rx(0);
+    tiltTo.current?.ry(0);
+  };
+
+  // a breath before the photos: your own clip of trees in the wind, with its own soothing music
+  const [intro, setIntro] = useState(() => hasVideo('nature-sky'));
+  const introRef = useRef<HTMLDivElement>(null);
+  const endIntro = useCallback(() => {
+    if (!introRef.current) return setIntro(false);
+    gsap.to(introRef.current, { opacity: 0, duration: 0.9, ease: 'power2.inOut', onComplete: () => setIntro(false) });
+  }, []);
+  useEffect(() => {
+    if (!intro) return;
+    music.play('breeze', 1.5);
+    const el = introRef.current;
+    if (el) gsap.fromTo(el.querySelectorAll('.mem-intro-in'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.25, ease: 'power2.out', delay: 0.3, clearProps: 'transform' });
+    // tap anywhere or wait for the clip to end
+    const t = window.setTimeout(endIntro, 16000);
+    return () => clearTimeout(t);
+  }, [intro, endIntro]);
+
+  useEffect(() => {
+    if (intro) return;
     music.play(chapters[ci].mood, 2.4);
     // buffer the next two chapters' tracks
     music.prefetch(chapters.slice(ci + 1, ci + 3).map((c) => c.mood));
-  }, [ci]);
+  }, [ci, intro]);
 
   useLayoutEffect(() => {
     dealIn();
@@ -186,7 +313,9 @@ export default function MemoryScene({ next }: SceneProps) {
   useEffect(() => {
     let t = 0;
     let t2 = 0;
-    if (photo(ch.photos[0].id).live) {
+    if (photo(ch.photos[0].id).clip) {
+      // a story plays on its own
+    } else if (photo(ch.photos[0].id).live) {
       t = window.setTimeout(() => setPlaying(true), 1300);
       t2 = window.setTimeout(() => setPlaying(false), 1300 + 3800);
     } else if (ch.mode === 'flipbook') {
@@ -259,18 +388,20 @@ export default function MemoryScene({ next }: SceneProps) {
     return () => window.removeEventListener('keydown', k);
   });
 
-  const hint = photo(ch.photos[0].id).live ? content.memories.holdLive : ch.mode === 'flipbook' ? content.memories.holdFlip : n > 1 ? content.memories.tapMore : '';
+  const hint = photo(ch.photos[0].id).clip ? (n > 1 ? content.memories.tapMore : '') : photo(ch.photos[0].id).live ? content.memories.holdLive : ch.mode === 'flipbook' ? content.memories.holdFlip : n > 1 ? content.memories.tapMore : '';
   const last = ci === chapters.length - 1;
 
   return (
     <section className={`scene memories ${wide ? 'is-wide' : ''}`}>
       {bgs.map((b, i) => (
-        <div key={i} className={`mem-bg ${b?.stock ? 'is-stock' : ''}`} style={{ backgroundImage: b ? `url(${b.src})` : 'none', opacity: bgFront === i ? 1 : 0 }} />
+        <div key={i} className="mem-bg" style={{ opacity: bgFront === i ? 1 : 0 }}>
+          {b && <MemBg key={b.key} layer={b} />}
+        </div>
       ))}
       <div className="mem-shade" />
       <div className="mem-grain" />
 
-      <div className="mem-layout">
+      <div className="mem-layout" onPointerMove={onTilt} onPointerLeave={onTiltEnd} style={{ visibility: intro ? 'hidden' : 'visible' }}>
         <div ref={textRef} className="mem-text">
           <p className="mem-when">{ch.when}</p>
           <h2 className="mem-title">{ch.title}</h2>
@@ -280,7 +411,7 @@ export default function MemoryScene({ next }: SceneProps) {
         </div>
 
         <div ref={stackRef} className={`mem-stack ${flipping ? 'is-flipping' : ''}`} style={{ height: stackH }} onPointerDown={onPointerDown}>
-          {(ch.id === 'varun' || ch.id === 'keychain') && <ChapterExtras key={`x-${ch.id}`} chapter={ch.id} />}
+          {(ch.id === 'varun' || ch.id === 'keychain') && <ChapterExtras key={`x-${ch.id}`} chapter={ch.id} top={ch.photos[top].id} />}
           {ch.photos.map((p, i) => {
             const pos = (i - top + n) % n;
             const st = STACK[Math.min(pos, STACK.length - 1)];
@@ -298,7 +429,8 @@ export default function MemoryScene({ next }: SceneProps) {
                 }}
               >
                 <div className="mem-card-inner">
-                  <Polaroid photoId={p.id} note={p.note} width={W} live={pos === 0} playing={pos === 0 && playing} showLiveBadge={pos === 0} eager={ci < 2} />
+                  <Polaroid photoId={p.id} note={p.note} width={W} live={pos === 0} playing={pos === 0 && (playing || !!photo(p.id).clip)} showLiveBadge={pos === 0} liveLabel={photo(p.id).clip ? content.memories.storyBadge : undefined} eager={ci < 2} />
+                  {pos === 0 && <span className="mem-glare" aria-hidden="true" />}
                 </div>
               </div>
             );
@@ -306,13 +438,26 @@ export default function MemoryScene({ next }: SceneProps) {
         </div>
       </div>
 
-      <nav className="mem-nav" aria-label="Memories">
+      {intro && (
+        <div ref={introRef} className="mem-intro" onClick={endIntro}>
+          <div className="mem-intro-frame mem-intro-in">
+            <video src={videoSource('nature-sky', false).src} poster={videoSource('nature-sky', false).poster} muted autoPlay playsInline preload="auto" disablePictureInPicture onEnded={endIntro} />
+          </div>
+          <h2 className="mem-intro-title mem-intro-in">{content.memories.introTitle}</h2>
+          <p className="mem-intro-line hand mem-intro-in">{content.memories.introLine}</p>
+          <button className="btn-plain btn mem-intro-in" onClick={endIntro}>
+            {content.memories.begin}
+          </button>
+        </div>
+      )}
+
+      <nav className="mem-nav" aria-label="Memories" style={{ visibility: intro ? 'hidden' : 'visible' }}>
         <button className="icon-btn" aria-label={content.memories.prev} disabled={ci === 0} onClick={() => goChapter(-1)}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
             <path d="M15 5l-7 7 7 7" />
           </svg>
         </button>
-        <ol className="mem-dots">
+        <ol className={`mem-dots ${chapters.length > 16 ? 'is-many' : ''}`}>
           {chapters.map((c, i) => (
             <li key={c.id} className={i === ci ? 'is-on' : i < ci ? 'is-past' : ''} />
           ))}
@@ -329,8 +474,8 @@ export default function MemoryScene({ next }: SceneProps) {
           </button>
         )}
       </nav>
-      {!wide && chapterKurals[ch.id] && <KuralCard key={`k-${ch.id}`} kural={chapterKurals[ch.id]} variant="float" delay={1700} foldAfter={9000} />}
-      {(ch.id === 'treats' || ch.id === 'series') && <ChapterExtras key={`x-${ch.id}`} chapter={ch.id} />}
+      {!intro && !wide && chapterKurals[ch.id] && <KuralCard key={`k-${ch.id}`} kural={chapterKurals[ch.id]} variant="float" delay={1700} foldAfter={9000} />}
+      {!intro && (ch.id === 'treats' || ch.id === 'series') && <ChapterExtras key={`x-${ch.id}`} chapter={ch.id} />}
       <div ref={burnRef} className="mem-burn" aria-hidden="true">
         <div className="mem-burn-film" style={{ backgroundImage: `url(${backgrounds.film.src})` }} />
         <div className="mem-burn-leak" />

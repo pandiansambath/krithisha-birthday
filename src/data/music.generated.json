@@ -54,6 +54,11 @@
   "duration": 178.55,
   "credit": "Alex Morgan"
  },
+ "kalla": {
+  "src": "audio/tracks/kalla.mp3",
+  "duration": 16.61,
+  "credit": "Kalla Nikkiriye, Anbil Avan (2026), sung by Sid Sriram"
+ },
  "gira-gira": {
   "src": "audio/tracks/gira-gira.mp3",
   "duration": 76.51,

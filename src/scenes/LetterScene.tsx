@@ -3,10 +3,10 @@ import gsap from 'gsap';
 import type { SceneProps } from '../App';
 import { audio } from '../audio/engine';
 import { music } from '../audio/music';
+import { config } from '../config';
 import { content } from '../content';
 import { letterPhoto } from '../data/story';
 import { vibrate } from '../lib/util';
-import { Kolam } from '../components/Kolam';
 import { Polaroid } from '../components/Polaroid';
 import './letter.css';
 import { KuralCard } from '../components/KuralCard';
@@ -129,12 +129,16 @@ export default function LetterScene({ next }: SceneProps) {
           <button className="seal" onClick={crack} aria-label={content.letter.tapSeal}>
             <span className="seal-half seal-l">
               <span className="seal-wax">
-                <Kolam cols={2} rows={3} size={W * 0.075} still glow={false} color="rgba(70,0,12,0.65)" dotColor="rgba(255,190,200,0.55)" stroke={5} />
+                <span className="seal-mark" style={{ fontSize: W * 0.13 }}>
+                  {config.name.charAt(0)}
+                </span>
               </span>
             </span>
             <span className="seal-half seal-r">
               <span className="seal-wax">
-                <Kolam cols={2} rows={3} size={W * 0.075} still glow={false} color="rgba(70,0,12,0.65)" dotColor="rgba(255,190,200,0.55)" stroke={5} />
+                <span className="seal-mark" style={{ fontSize: W * 0.13 }}>
+                  {config.name.charAt(0)}
+                </span>
               </span>
             </span>
           </button>
@@ -161,9 +165,10 @@ export default function LetterScene({ next }: SceneProps) {
             <Words text={content.letter.closing} className="l-close" />
           </div>
           <KuralCard kural={kuralLetter} variant="paper" delay={0} className="letter-kural" />
-          <div className="letter-kolam">
-            <Kolam cols={3} rows={4} size={64} still glow={false} color="rgba(160,110,60,0.28)" dotColor="rgba(160,110,60,0.3)" />
-          </div>
+          <svg className="letter-flourish" viewBox="0 0 220 24" aria-hidden="true">
+            <path d="M8 12 H92 M128 12 H212" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+            <path d="M110 19 C 101 13, 98 9, 101 6 C 103.5 3.5, 107.5 4.5, 110 8 C 112.5 4.5, 116.5 3.5, 119 6 C 122 9, 119 13, 110 19 Z" fill="currentColor" />
+          </svg>
           <div className="letter-actions">
             <button
               className="btn btn-solid letter-next"

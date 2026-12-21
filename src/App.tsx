@@ -30,18 +30,19 @@ const STARS: Partial<Record<SceneId, number>> = { gate: 0.55, intro: 0.6, lock: 
 
 /** the photograph behind each scene (scenes with their own world set none) */
 const LOOKS: Record<SceneId, BackdropLook> = {
-  gate: { id: 'night-sea', dim: 0.22, drift: 'in' },
-  intro: { id: 'night-sea', dim: 0.42, drift: 'in' },
-  lock: { id: 'night-purple', dim: 0.3, drift: 'out' },
-  date: { id: null },
-  kural: { id: 'kolam-floor', dim: 0.6, blur: 3, tint: '#120806', drift: 'in' },
-  balloons: { id: null },
+  // one day, midnight to midnight: every chapter is lit by its hour
+  gate: { id: 'night-sea', video: ['night-moon'], dim: 0.16, drift: 'in', pos: '45% 96%' }, // 11:59 pm, the moon over the city (kept above the words)
+  intro: { id: 'night-sea', video: ['night-tree'], dim: 0.36, drift: 'in' }, // 12:00 am
+  lock: { id: 'night-purple', dim: 0.22, drift: 'none' }, // the padlock's reflections are made from this sky
+  date: { id: null }, // its own black, its own fireworks
+  kural: { id: 'diya', video: ['diya-flame'], dim: 0.34, tint: '#0c0503', drift: 'in' }, // 5:30 am, the lamp
+  balloons: { id: null, video: ['balloon-sky'] }, // morning, by the sea (the balloon world draws over it)
   memories: { id: null },
-  book: { id: null },
-  littleone: { id: 'pink-bokeh', dim: 0.58, tint: '#1c0a18', drift: 'in' },
-  letter: { id: 'desk-coffee', dim: 0.3, tint: '#1a0d06', drift: 'none' },
-  wish: { id: 'bokeh-row', dim: 0.3, tint: '#060305', drift: 'none' },
-  finale: { id: 'night-palms', portrait: 'palms-up', dim: 0.12, drift: 'none' },
+  book: { id: null }, // 5 pm: the book on the beach is part of the scene
+  littleone: { id: 'pink-bokeh', video: ['blossom-dusk'], dim: 0.42, tint: '#1c0a18', drift: 'in' }, // dusk
+  letter: { id: 'desk-coffee', video: ['wheat-sun'], dim: 0.38, tint: '#1a0d06', drift: 'none' }, // evening
+  wish: { id: 'bokeh-row', video: ['gold-bokeh'], dim: 0.3, tint: '#060305', drift: 'none' }, // night
+  finale: { id: 'night-palms', portrait: 'palms-up', video: ['night-moon'], dim: 0.12, drift: 'none' }, // 11:59 pm again
 };
 
 export interface Transition {
@@ -114,19 +115,36 @@ export function App() {
     [scene, goto],
   );
 
-  // Deep links (?scene=...) skip the gate, so unlock audio on the first touch anywhere.
+  // Music starts on the very first touch, click or key anywhere (browsers allow sound only after one).
+  // pointerup/touchend/click count as that gesture on phones; pointerdown alone doesn't on Android.
   useEffect(() => {
+    const EVENTS = ['pointerup', 'touchend', 'click', 'keydown', 'mousedown'] as const;
+    let done = false;
     const unlock = () => {
-      immersive();
       audio.init();
-      music.preload();
-      music.resume();
+      if (done) return;
+      done = true;
+      immersive();
       startPreload();
-      if (config.music) audio.playTrack(config.music);
+      audio
+        .whenRunning()
+        .then(() => {
+          music.preload();
+          music.resume();
+          if (config.music) audio.playTrack(config.music);
+        })
+        .catch(() => {
+          done = false; // the browser said no this time: the next gesture tries again
+        });
     };
-    window.addEventListener('pointerdown', unlock, { once: true });
+    EVENTS.forEach((e) => window.addEventListener(e, unlock, { capture: true }));
+    // some browsers (a returning visitor) allow sound right away: try without waiting for a tap
+    audio.init();
+    window.setTimeout(() => {
+      if (audio.ready) unlock();
+    }, 120);
     if (initial !== 'gate') startPreload();
-    return () => window.removeEventListener('pointerdown', unlock);
+    return () => EVENTS.forEach((e) => window.removeEventListener(e, unlock, { capture: true }));
   }, [initial]);
 
   useEffect(() => {

@@ -7,15 +7,62 @@
   padding-left: 16px;
   padding-right: 16px;
 }
+/* a dried palm leaf (olai): fibres along its length, darker ends, two binding holes, a red cord */
+.olai {
+  position: relative;
+  padding: clamp(20px, 3.4vh, 34px) clamp(54px, 7.5vw, 104px);
+  border-radius: 22px / 46%;
+  background:
+    radial-gradient(130% 160% at 50% 50%, rgba(0, 0, 0, 0) 58%, rgba(96, 58, 18, 0.42) 100%),
+    repeating-linear-gradient(0deg, rgba(110, 72, 26, 0.13) 0 1px, transparent 1px 3px, rgba(255, 244, 214, 0.08) 3px 4px, transparent 4px 6px),
+    linear-gradient(180deg, rgba(255, 246, 220, 0.28), rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0) 70%, rgba(90, 52, 14, 0.22)),
+    linear-gradient(90deg, #b88f52, #d8b77d 10%, #e6cc98 45%, #e2c48e 60%, #d2ae73 90%, #b3894b);
+  box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.65), 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 248, 225, 0.55), inset 0 -2px 6px rgba(80, 45, 10, 0.3);
+}
+.olai::before {
+  /* the leaf's own mottling */
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.09' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.22 0 0 0 0 0.08 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='600' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
+  background-size: 600px 240px;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.olai-hole {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #1a0e05 55%, #4a2c0e 100%);
+  box-shadow: 0 1px 0 rgba(255, 240, 205, 0.6), inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.olai-thread {
+  position: absolute;
+  left: calc(7% - 24px);
+  top: calc(50% - 6px);
+  width: 54px;
+  height: 135px;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45));
+}
 .kural-quote {
+  position: relative;
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 2.3rem;
+  gap: 2px;
+  font-size: 2.15rem;
+  font-weight: 600;
+  line-height: 1.55;
   align-items: center;
-  color: var(--zari-light);
-  text-shadow: 0 0 30px rgba(216, 162, 74, 0.25);
+  color: #2b1607;
+  /* etched: a hairline of light under each stroke */
+  text-shadow: 0 1px 0 rgba(255, 238, 200, 0.6);
 }
 .kural-line {
   --p: 0;
@@ -25,7 +72,20 @@
   mask-image: linear-gradient(90deg, #000 calc(var(--p) * 120% - 20%), transparent calc(var(--p) * 120%));
 }
 .kural-quote.is-wrapped {
-  font-size: clamp(1.2rem, 5.2vw, 1.5rem);
+  font-size: clamp(1.15rem, 5vw, 1.45rem);
+}
+@media (max-width: 600px) {
+  .olai {
+    padding: 22px 34px;
+    border-radius: 16px / 22%;
+  }
+  .olai-hole {
+    top: 16px;
+    margin-top: 0;
+  }
+  .olai-thread {
+    top: 10px;
+  }
 }
 .kural-quote.is-wrapped .kural-line {
   white-space: normal;

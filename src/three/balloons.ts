@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { makeRenderer, noiseNormalMap, canvasTexture, disposeScene } from './common';
+import { makeRenderer, makeStudioEnv, noiseNormalMap, canvasTexture, disposeScene } from './common';
 import { clamp, rand, pick, tier } from '../lib/util';
 
 export interface PopInfo {
@@ -534,6 +534,9 @@ export class BalloonWorld {
   private quality: 'high' | 'mid' | 'low';
   private envAspect = 0;
   private tune: number[] | null = null;
+  /** a real sky (video) plays behind a transparent canvas; reflections are built from its poster */
+  private videoSky = false;
+  private backTex: THREE.Texture | null = null;
 
   // memories
   private photos: MemoryPhoto[] = [];
@@ -544,7 +547,7 @@ export class BalloonWorld {
 
   onPop: (p: PopInfo) => void = () => {};
 
-  constructor(private canvas: HTMLCanvasElement, dpr: number) {
+  constructor(private canvas: HTMLCanvasElement, dpr: number, opts: { skyImage?: string } = {}) {
     this.quality = tier;
     this.renderer = makeRenderer(canvas, dpr);
     this.renderer.toneMappingExposure = 1.0;
@@ -608,7 +611,22 @@ void main() {
     fill.position.set(2, 3, 10);
     this.scene.add(fill);
     this.scene.add(this.flareAnchor);
-    if (this.quality !== 'low') {
+    if (opts.skyImage) {
+      // daylight by the sea: the sun is high behind the viewer, nothing to flare
+      this.videoSky = true;
+      this.bg.visible = false;
+      this.sun.color.set(0xfff4e4);
+      this.sun.intensity = 2.2;
+      fill.intensity = 0.9;
+      // a bright sky until the real one has loaded
+      this.envTex = makeStudioEnv(this.renderer, { top: '#e6f3ff', mid: '#9cc8ec', bottom: '#4d6e4a', warm: 0.8 });
+      this.scene.environment = this.envTex;
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => this.buildImageEnvironment(img);
+      img.src = opts.skyImage;
+    }
+    if (this.quality !== 'low' && !this.videoSky) {
       const lf = new Lensflare();
       lf.addElement(new LensflareElement(this.flareTex.glow, 380, 0, new THREE.Color(1, 0.9, 0.78)));
       this.flareAnchor.add(lf);
@@ -653,6 +671,10 @@ void main() {
     // direction in camera space; the balloon camera looks straight ahead, the sky camera looks up
     const dCam = new THREE.Vector3(nx * tanH, ny * tanV, -1).normalize();
     const sunSky = dCam.clone().applyQuaternion(this.skyCam.quaternion);
+    if (this.videoSky) {
+      this.sun.position.set(-0.45, 0.8, 0.55).multiplyScalar(30);
+      return;
+    }
     this.sky.material.uniforms.sunPosition.value.copy(sunSky);
     this.sun.position.copy(dCam).multiplyScalar(30);
     this.flareAnchor.position.copy(dCam).multiplyScalar(300);
@@ -662,6 +684,92 @@ void main() {
       this.envAspect = a;
       this.buildEnvironment(sunSky);
     }
+  }
+
+  /**
+   * Reflections for daylight by the sea: a bright sky dome, a white haze at the horizon, the sea's blue and the
+   * palms' green kept low and dim (so foil stays gold, not olive), a few soft clouds and the sun behind the viewer.
+   * The photo itself only tints the horizon band.
+   */
+  private buildImageEnvironment(img: HTMLImageElement) {
+    const env = new THREE.Scene();
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(500, 48, 24),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+        fragmentShader: `varying vec3 vP;
+void main(){
+  float y = vP.y;
+  vec3 zenith = vec3(0.42, 0.66, 1.0) * 1.35;
+  vec3 haze = vec3(1.0, 0.98, 0.95) * 1.9;
+  vec3 sea = vec3(0.10, 0.28, 0.48) * 0.9;
+  vec3 ground = vec3(0.22, 0.27, 0.18) * 0.8;
+  vec3 c = y > 0.0 ? mix(haze, zenith, smoothstep(0.0, 0.55, y)) : mix(sea, ground, smoothstep(0.0, 0.5, -y));
+  c = mix(c, haze, exp(-abs(y) * 14.0) * 0.6);
+  gl_FragColor = vec4(c, 1.0);
+}`,
+      }),
+    );
+    env.add(dome);
+    // the real photo, faint, in a band round the horizon so the colours belong to this place
+    const tex = new THREE.Texture(img);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(470, 470, 260, 64, 1, true), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, transparent: true, opacity: 0.35 }));
+    band.position.y = -20;
+    env.add(band);
+    const cloud = (x: number, y: number, z: number, w: number, h: number, k: number) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 1).multiplyScalar(k), side: THREE.DoubleSide }));
+      m.position.set(x, y, z);
+      m.lookAt(0, 0, 0);
+      env.add(m);
+    };
+    cloud(-160, 190, 330, 260, 120, 2.6); // the bright sky behind her, top left
+    cloud(220, 120, 300, 200, 90, 1.8);
+    cloud(0, 320, -200, 340, 120, 1.5); // overhead
+    const sun = new THREE.Mesh(new THREE.SphereGeometry(22, 16, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.97, 0.9).multiplyScalar(30) }));
+    sun.position.set(-0.45, 0.8, 0.55).normalize().multiplyScalar(420);
+    env.add(sun);
+    const pm = new THREE.PMREMGenerator(this.renderer);
+    const rt = pm.fromScene(env, 0.02, 0.1, 3000, { size: this.quality === 'low' ? 128 : 256 });
+    pm.dispose();
+    disposeScene(env);
+    tex.dispose();
+    this.envTex?.dispose();
+    this.envTex = rt.texture;
+    this.scene.environment = rt.texture;
+    this.scene.environmentIntensity = 1;
+    this.scene.environmentRotation.set(0, 0, 0);
+  }
+
+  /** The back of a polaroid: cream card, a little gold heart. */
+  private cardBack() {
+    if (this.backTex) return this.backTex;
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const x = c.getContext('2d')!;
+    const g = x.createLinearGradient(0, 0, 256, 256);
+    g.addColorStop(0, '#fbf6ec');
+    g.addColorStop(1, '#efe6d4');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 256, 256);
+    x.fillStyle = '#d4a24c';
+    x.save();
+    x.translate(128, 120);
+    x.scale(2.6, 2.6);
+    x.beginPath();
+    x.moveTo(0, 12);
+    x.bezierCurveTo(-14, 2, -16, -10, -8, -14);
+    x.bezierCurveTo(-3, -16, 0, -12, 0, -9);
+    x.bezierCurveTo(0, -12, 3, -16, 8, -14);
+    x.bezierCurveTo(16, -10, 14, 2, 0, 12);
+    x.fill();
+    x.restore();
+    this.backTex = new THREE.CanvasTexture(c);
+    this.backTex.colorSpace = THREE.SRGBColorSpace;
+    return this.backTex;
   }
 
   private buildEnvironment(sunSky: THREE.Vector3) {
@@ -834,7 +942,9 @@ void main() {
   private makeInner(index: number, s: number) {
     const g = new THREE.Group();
     const frame = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.74, 0.012), this.paperMat);
-    const photo = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.54), new THREE.MeshBasicMaterial({ map: this.photoTexture(index), color: new THREE.Color(0.93, 0.93, 0.93), toneMapped: false }));
+    // the card shows its back: which memory is inside stays a surprise until it pops (and the first one is always "the red")
+    void index;
+    const photo = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.54), new THREE.MeshBasicMaterial({ map: this.cardBack(), color: new THREE.Color(0.95, 0.95, 0.95), toneMapped: false }));
     photo.position.set(0, 0.06, 0.0075);
     g.add(frame, photo);
     g.scale.setScalar(s * 0.95);
@@ -934,7 +1044,7 @@ void main() {
     };
     this.far = new THREE.InstancedMesh(geo, mat, n);
     this.far.frustumCulled = false;
-    const haze = new THREE.Color('#f3c9a6');
+    const haze = new THREE.Color(this.videoSky ? '#d9e9f4' : '#f3c9a6');
     for (let i = 0; i < n; i++) {
       const z = rand(-90, -40);
       const spread = (16 - z) * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect;
@@ -1021,8 +1131,19 @@ void main() {
       b.knotMesh = km;
     }
     if (b.inner) b.inner.visible = false;
-    const memoryIndex = b.memoryIndex;
-    if (memoryIndex !== null) this.found.add(memoryIndex);
+    // memories come out in their set order, whichever clear balloon she pops: the next unfound one
+    let memoryIndex = b.memoryIndex;
+    if (memoryIndex !== null) {
+      let reveal = memoryIndex;
+      for (let i = 0; i < this.photos.length; i++) if (!this.found.has(i)) { reveal = i; break; }
+      if (reveal !== memoryIndex) {
+        const other = this.balloons.find((o) => o !== b && o.alive && o.memoryIndex === reveal);
+        if (other) other.memoryIndex = memoryIndex;
+        b.memoryIndex = reveal;
+        memoryIndex = reveal;
+      }
+      this.found.add(memoryIndex);
+    }
     this.onPop({ x: scr.x, y: scr.y, color: b.look.color, memoryIndex });
     if (this.respawn) {
       setTimeout(() => {
@@ -1305,7 +1426,7 @@ void main() {
   }
 
   render() {
-    if (this.frame++ % 3 === 0) {
+    if (!this.videoSky && this.frame++ % 3 === 0) {
       this.renderer.setRenderTarget(this.skyRT);
       this.renderer.render(this.skyScene, this.skyCam);
       this.renderer.setRenderTarget(null);
@@ -1319,6 +1440,7 @@ void main() {
     disposeScene(this.scene);
     Object.values(this.sharedGeo).forEach((g) => g.dispose());
     this.photoTex.forEach((t) => t.dispose());
+    this.backTex?.dispose();
     this.foilNormal.dispose();
     this.puffTex.dispose();
     this.flareTex.glow.dispose();

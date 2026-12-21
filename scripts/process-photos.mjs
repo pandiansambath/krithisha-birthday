@@ -22,15 +22,21 @@ const previous = fss.existsSync(manifestPath) ? JSON.parse(await fs.readFile(man
 const only = process.argv.slice(2);
 const manifest = {};
 for (const p of cfg.photos) {
-  const file = path.join(rawDir, p.src);
+  let file = path.join(rawDir, p.src ?? p.clip);
   const keep = () => {
     if (previous[p.id] && fss.existsSync(path.join(outDir, `${p.id}.webp`))) manifest[p.id] = previous[p.id];
   };
   if (only.length && !only.includes(p.id)) { keep(); continue; }
-  if (!fss.existsSync(file)) {
-    if (!p.optional) console.warn(`! missing ${p.src} (kept the existing version)`);
+  if (!fss.existsSync(file) || (p.clip && !hasFfmpeg)) {
+    if (!p.optional) console.warn(`! missing ${p.src ?? p.clip} (kept the existing version)`);
     keep();
     continue;
+  }
+  // a short video (an Instagram story) instead of a photo: one frame becomes the photo, the clip plays in the polaroid
+  const clipFile = p.clip ? file : null;
+  if (clipFile) {
+    file = path.join(outDir, `.${p.id}.poster.png`);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(p.poster ?? 1), '-i', clipFile, '-frames:v', '1', file]);
   }
   const base = sharp(file, { failOn: 'none' }).rotate(); // auto-rotate from EXIF, then EXIF is dropped on output
   const meta = await sharp(file).rotate().toBuffer({ resolveWithObject: true }).then(r => r.info);
@@ -85,6 +91,16 @@ for (const p of cfg.photos) {
       await fs.unlink(tmp);
       entry.live = `photos/${p.id}.mp4`;
     }
+  }
+  if (clipFile) {
+    const tmp = path.join(outDir, `.${p.id}.tmp.mp4`);
+    const cropVf = p.crop ? `crop=iw*${(r - l).toFixed(4)}:ih*${(b - t).toFixed(4)}:iw*${l.toFixed(4)}:ih*${t.toFixed(4)},` : '';
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', clipFile, '-an', '-vf', `${cropVf}scale='min(720,iw)':-2:flags=lanczos,format=yuv420p`,
+      '-c:v', 'libx264', '-profile:v', 'main', '-crf', '24', '-preset', 'slow', '-movflags', '+faststart', '-map_metadata', '-1', tmp]);
+    await fs.rename(tmp, path.join(outDir, `${p.id}.mp4`));
+    await fs.unlink(file);
+    entry.live = `photos/${p.id}.mp4`;
+    entry.clip = true;
   }
   manifest[p.id] = entry;
   console.log(`✓ ${p.id.padEnd(11)} ${entry.w}x${entry.h}${entry.live ? '  + live clip' : ''}`);

@@ -1,0 +1,159 @@
+/* An airport split-flap board: charcoal cards, gold numerals, a hinge line, real 3D falls. */
+.board {
+  display: flex;
+  gap: clamp(10px, 2.2vw, 22px);
+  align-items: flex-start;
+  justify-content: center;
+}
+.board-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.board-cards {
+  display: flex;
+  gap: 0.06em;
+  font-size: var(--board-size, clamp(40px, 6.6vw, 84px));
+}
+.board-label {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: lowercase;
+  color: rgba(251, 246, 234, 0.62);
+}
+
+.flap {
+  position: relative;
+  display: inline-block;
+  width: 0.74em;
+  height: 1.16em;
+  perspective: 3.2em;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  line-height: 1.16em;
+  color: #f4d58f;
+  border-radius: 0.08em;
+  box-shadow:
+    0 0.04em 0 rgba(0, 0, 0, 0.6),
+    0 0.12em 0.28em rgba(0, 0, 0, 0.55);
+}
+.flap-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flap-top {
+  top: 0;
+  border-radius: 0.08em 0.08em 0 0;
+  background: linear-gradient(180deg, #34303b 0%, #24212a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.flap-bottom {
+  bottom: 0;
+  border-radius: 0 0 0.08em 0.08em;
+  background: linear-gradient(180deg, #1b1920 0%, #25222b 100%);
+}
+.flap-half > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.flap-top > span {
+  top: 0;
+}
+.flap-bottom > span {
+  bottom: 0;
+}
+/* the hinge, with its two little pins */
+.flap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 0.5px);
+  height: 1px;
+  background: rgba(0, 0, 0, 0.85);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
+  z-index: 4;
+}
+.flap::before {
+  content: '';
+  position: absolute;
+  left: -0.03em;
+  right: -0.03em;
+  top: calc(50% - 0.06em);
+  height: 0.12em;
+  background:
+    radial-gradient(circle at 0.03em 50%, #6b6470 0 0.03em, transparent 0.035em),
+    radial-gradient(circle at calc(100% - 0.03em) 50%, #6b6470 0 0.03em, transparent 0.035em);
+  z-index: 5;
+}
+
+.flap-fold-top {
+  z-index: 3;
+  transform-origin: 50% 100%;
+  animation: flap-fall 0.3s cubic-bezier(0.55, 0, 0.9, 0.45) forwards;
+}
+.flap-fold-top::after,
+.flap-fold-bottom::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+.flap-fold-top::after {
+  animation: flap-shade-in 0.3s linear forwards;
+}
+.flap-fold-bottom {
+  z-index: 3;
+  transform-origin: 50% 0%;
+  transform: rotateX(90deg);
+  animation: flap-land 0.34s cubic-bezier(0.15, 0.6, 0.35, 1.25) 0.27s forwards;
+}
+.flap-fold-bottom::after {
+  opacity: 0.45;
+  animation: flap-shade-out 0.34s linear 0.27s forwards;
+}
+@keyframes flap-fall {
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+@keyframes flap-land {
+  from {
+    transform: rotateX(90deg);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}
+@keyframes flap-shade-in {
+  to {
+    opacity: 0.5;
+  }
+}
+@keyframes flap-shade-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flap-fold-top,
+  .flap-fold-bottom {
+    display: none;
+  }
+}

@@ -17,6 +17,7 @@ film-build
 public/photos
 public/film
 public/audio
+public/video
 public/og.jpg
 
 # terraform: state and personal settings stay on the laptop

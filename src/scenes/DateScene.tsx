@@ -6,6 +6,8 @@ import { music } from '../audio/music';
 import { content } from '../content';
 import { fx } from '../fx/confetti';
 import { reducedMotion, vibrate } from '../lib/util';
+import { Warp } from '../fx/warp';
+import { hasVideo, videoSource } from '../data/videos';
 import './date.css';
 
 // Straight after the lock opens: her date, one word at a time. Each word is pulled in from far away by a
@@ -32,8 +34,22 @@ export default function DateScene({ next }: SceneProps) {
     const flash = r.querySelector<HTMLElement>('.ds-flash')!;
     const lines = Array.from(r.querySelectorAll<HTMLElement>('.ds-line, .ds-tamil'));
     const zero = r.querySelector<HTMLElement>('.ds-zero')!;
+    const dust = r.querySelector<HTMLVideoElement>('.ds-dust');
+    const burst = r.querySelector<HTMLVideoElement>('.ds-burst');
     gsap.set([...words, ...lines], { opacity: 0 });
     let killed = false;
+    // light-speed stars: every word arrives out of a rush of them
+    const warpCanvas = r.querySelector<HTMLCanvasElement>('.ds-warp')!;
+    const warp = new Warp(warpCanvas, reducedMotion ? 160 : 420);
+    if (!reducedMotion) warp.start();
+    const onResize = () => warp.resize();
+    window.addEventListener('resize', onResize);
+    // real footage, blended onto the black: drifting gold dust, and one giant burst for the year
+    if (dust) {
+      dust.play().catch(() => {});
+      gsap.set(dust, { opacity: 0 });
+    }
+    if (burst) burst.load();
 
     fly.current = () => {
       if (done.current) return;
@@ -45,6 +61,7 @@ export default function DateScene({ next }: SceneProps) {
       audio.whoosh(1.1);
       gsap.to(lines, { opacity: 0, duration: 0.3 });
       gsap.to(words, { opacity: 1, filter: 'blur(0px)', duration: 0.2 });
+      if (!reducedMotion) warp.surge(5, 1.2);
       gsap.to(stage, { scale: reducedMotion ? 1 : 30, duration: 1.1, ease: 'expo.in' });
       gsap.to(stage, { opacity: 0, duration: 0.3, delay: 0.8 });
       window.setTimeout(() => next({ color: '#f7e7c0', out: 0.3, in: 1.5 }), 950);
@@ -81,6 +98,8 @@ export default function DateScene({ next }: SceneProps) {
         gsap.fromTo(cr, { x: -11 * big, opacity: 0.85 }, { x: 0, opacity: 0, duration: 0.55, ease: 'power2.out' });
         gsap.fromTo(cb, { x: 11 * big, opacity: 0.85 }, { x: 0, opacity: 0, duration: 0.55, ease: 'power2.out' });
         fx.glint(W / 2, H / 2, 24 + i * 10, '#FFE7A8', Math.min(W, H) * 0.42);
+        // each hit lifts the gold dust a little higher
+        if (dust) gsap.to(dust, { opacity: [0.35, 0.6, 0.9][i], duration: 0.6, ease: 'power2.out' });
         // the earlier words step back, out of focus
         words.slice(0, i).forEach((w) => gsap.to(w, { opacity: 0.2, filter: 'blur(6px)', duration: 0.3 }));
       };
@@ -90,7 +109,17 @@ export default function DateScene({ next }: SceneProps) {
       words.forEach((el, i) => {
         const h = hero[i];
         const t = IMPACT[i];
-        tl.call(() => audio.riser(0.5), [], Math.max(0, t - 0.5));
+        tl.call(() => {
+          audio.riser(0.5);
+          if (!reducedMotion) warp.surge(i === 2 ? 3.4 : 2.4, 0.5);
+        }, [], Math.max(0, t - 0.5));
+        // the year: a real firework bursts behind it, its flash landing exactly on the hit
+        if (i === 2 && burst)
+          tl.call(() => {
+            burst.currentTime = 0;
+            burst.play().catch(() => {});
+            gsap.fromTo(burst, { opacity: 0 }, { opacity: 1, duration: 0.12 });
+          }, [], Math.max(0, t - 0.2));
         tl.fromTo(
           el,
           { x: h.x, y: h.y, scale: h.s * 0.03, opacity: 0, filter: reducedMotion ? 'blur(0px)' : 'blur(16px)' },
@@ -111,6 +140,8 @@ export default function DateScene({ next }: SceneProps) {
         audio.chime();
       }, [], locked + 0.5);
       tl.fromTo(lines, { opacity: 0, y: 12, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.1, stagger: 0.45, ease: 'power2.out' }, locked + 0.7);
+      // after the lockup the camera keeps breathing in, very slowly
+      tl.to(stage, { scale: 1.035, duration: 3.4, ease: 'sine.inOut' }, locked + 0.2);
       tl.call(() => fly.current(), [], locked + 3.6);
     };
 
@@ -120,6 +151,8 @@ export default function DateScene({ next }: SceneProps) {
     return () => {
       killed = true;
       clearTimeout(t0);
+      warp.stop();
+      window.removeEventListener('resize', onResize);
       tlRef.current?.kill();
       gsap.killTweensOf([stage, ring, rays, flash, ...words, ...lines]);
     };
@@ -134,8 +167,13 @@ export default function DateScene({ next }: SceneProps) {
   };
 
   const year = content.date.year;
+  const dust = hasVideo('date-dust') ? videoSource('date-dust') : null;
+  const burst = hasVideo('date-burst') ? videoSource('date-burst') : null;
   return (
     <section ref={root} className="scene date-scene" onClick={onTap}>
+      <canvas className="ds-warp" aria-hidden="true" />
+      {dust && <video className="ds-film ds-dust" src={dust.src} muted loop playsInline preload="auto" disablePictureInPicture aria-hidden="true" style={{ objectPosition: dust.position }} />}
+      {burst && <video className="ds-film ds-burst" src={burst.src} muted playsInline preload="auto" disablePictureInPicture aria-hidden="true" style={{ objectPosition: burst.position }} />}
       <div className="ds-stage">
         <div className="ds-rays" />
         <div className="ds-ring" />

@@ -1,14 +1,16 @@
 """
 The birthday film: a 1080x1920 beat-cut montage of her year, cut on the beat grid of Gira Gira
 (src/data/music.generated.json), with Ken Burns moves, polaroid cards, her live laugh, light leaks,
-kinetic gold titles and fireworks on the drop.
+kinetic gold titles and fireworks on the drop. When it has faded out, a second little film starts on its own:
+Kalla Nikkiriye over her newest photos.
 
 Every frame is a pure function of the song clock (fireworks use closed-form trajectories), so stills can
 be drawn at any moment and the film renders in independent pieces.
 
   python3 scripts/film/layers.py                 # text + polaroid layers (Chrome)
-  python3 scripts/film/render.py stills 6.2 47   # look at a few frames
-  python3 scripts/film/render.py film            # render public/film/birthday-film.mp4
+  python3 scripts/film/render.py stills 6.2 47 e3.5   # look at a few frames (e3.5 = 3.5 s into Kalla Nikkiriye)
+  python3 scripts/film/render.py film                 # render public/film/birthday-film.mp4 (Gira Gira, then Kalla Nikkiriye)
+  python3 scripts/film/render.py all                  # the same, re-rendering Gira Gira's pieces too
 """
 import json, math, os, pathlib, subprocess, sys
 import numpy as np
@@ -705,58 +707,310 @@ def kinetic(frame, t, items):
             place(frame, lay, W / 2, y + (1 - u) * 22, opacity=u)
 
 
+# ── the second film: Kalla Nikkiriye, its own little edit after Gira Gira has ended ─────────────────
+# Gira Gira plays exactly as it was cut (same sync), with a soft fade in and out. A breath of black, then this
+# edit fades in on Kalla Nikkiriye: her newest photos, one line of a small poem on each phrase of the song,
+# crystal glints on the hits, a sweep of light on every cut, and a pull back into a wall of the whole year.
+KALLA_FILE = ROOT / 'public' / 'audio' / 'tracks' / 'kalla.mp3'
+GIRA_FILE = ROOT / 'public' / 'audio' / 'tracks' / 'gira-gira.mp3'
+KALLA_DUR = 16.58                    # the clip Ravi sent
+G_FRAMES = int(round(DUR * FPS))     # the Gira Gira edit, frame for frame as before
+G_END = G_FRAMES / FPS
+GAP = 1.2                            # black and silence between the two films
+E_END = 16.9                         # song time when the picture has faded out (the song is silent by 16.58)
+E_LEN = GAP + 17.0                   # length of the second film on its own clock
+E_FRAMES = int(round(E_LEN * FPS))
+E_SHOTS = [  # song time, photo ('wall' = the pull back), line, line time
+    (0.0, 'campus-1', 'e-one', 0.63),
+    (2.11, 'yes-1', 'e-little', 2.38),
+    (4.11, 'aviary-1', 'e-birds', 4.38),
+    (6.10, 'desk-1', 'e-desk', 6.37),
+    (8.09, 'toy-1', 'e-heart', 8.36),
+    (10.11, 'beach-1', 'e-sea', 10.38),
+    (12.11, 'yes-3', 'e-garlands', 12.38),
+    (14.12, 'wall', 'e-you', 14.62),
+]
+E_GLINTS = [0.63, 2.11, 4.11, 4.62, 6.10, 8.09, 10.11, 12.11, 12.62, 14.12]
+E_XF = 0.32
+WALL_ZOOM = (14.62, 16.3)
+# 7 x 7 prints; the centre one (index 24) is where the last shot starts
+WALL = [
+    'aviary-3', 'red-1', 'campus-2', 'toy-3', 'laugh-1', 'desk-2', 'yellow-1',
+    'giggle-1', 'beach-3', 'pink-2', 'flowers-2', 'aviary-5', 'invites-6', 'campus-4',
+    'treats-4', 'toy-2', 'yes-1', 'beach-1', 'aviary-1', 'forever-2', 'diwali-1',
+    'lastyear-1', 'campus-1', 'desk-1', 'yes-2', 'toy-1', 'pink-1', 'kids-1',
+    'drinks-1', 'aviary-2', 'flowers-1', 'yes-3', 'beach-2', 'red-5', 'little-1',
+    'campus-3', 'keychain-2', 'aviary-4', 'forever-1', 'toy-4', 'office-3', 'treats-6',
+    'invites-4', 'aviary-6', 'laugh-3', 'desk-3', 'toy-5', 'campus-5', 'treats-1',
+]
+TILE_W, TILE_H, GUT = 540, 960, 16
+
+
+def k_lines(frame, t, lines, y0, gap=118):
+    for i, (name, t_in) in enumerate(lines):
+        a = t - t_in
+        if a < 0:
+            continue
+        u = ease_out(a / 0.95)
+        place(frame, layer(name), W / 2, y0 + i * gap + (1 - u) * 20, opacity=u)
+
+
+def tile_crop(img, focal, tw, th):
+    """Cover-crop a photo to tw x th around its focal point."""
+    h, w = img.shape[:2]
+    s = max(tw / w, th / h)
+    cw, ch = tw / s, th / s
+    cx = min(max(focal[0] * w, cw / 2), w - cw / 2)
+    cy = min(max(focal[1] * h, ch / 2), h - ch / 2)
+    x0, y0 = int(round(cx - cw / 2)), int(round(cy - ch / 2))
+    crop = img[y0:y0 + max(1, int(round(ch))), x0:x0 + max(1, int(round(cw)))]
+    return cv2.resize(crop, (tw, th), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
+
+
+def wall_layers():
+    """The wall of prints, plus a sharp full-size copy of the centre print so the pull back starts crisp."""
+    k = ('wall',)
+    if k not in _cache:
+        cols = rows = 7
+        mw, mh = cols * TILE_W + (cols + 1) * GUT, rows * TILE_H + (rows + 1) * GUT
+        m = np.zeros((mh, mw, 4), np.uint8)
+        m[:, :, :3] = (16, 12, 18)
+        m[:, :, 3] = 255
+        for i, pid in enumerate(WALL):
+            r, c = divmod(i, cols)
+            x, y = GUT + c * (TILE_W + GUT), GUT + r * (TILE_H + GUT)
+            m[y:y + TILE_H, x:x + TILE_W, :3] = tile_crop(photo(pid), META[pid]['focal'], TILE_W, TILE_H)
+        mid = WALL[len(WALL) // 2]
+        centre = tile_crop(photo(mid), META[mid]['focal'], W, H)
+        cb = np.dstack([centre, np.full((H, W), 255, np.uint8)])
+        _cache[k] = (Layer(m, base_scale=1.0), Layer(cb, base_scale=TILE_W / W), (mw, mh))
+    return _cache[k]
+
+
+def wall_scale(s):
+    """Output pixels per wall pixel: 2 = the centre print fills the frame."""
+    _, _, (mw, mh) = wall_layers()
+    end = H / mh
+    z0, z1 = WALL_ZOOM
+    if s < z0:
+        return 2.0 * (1 + 0.04 * (1 - clamp((s - E_SHOTS[-1][0]) / (z0 - E_SHOTS[-1][0]))))
+    u = ease_in_out(clamp((s - z0) / (z1 - z0)))
+    return math.exp(math.log(2.0) + (math.log(end) - math.log(2.0)) * u)
+
+
+def wall_frame(s):
+    mos, mid, _ = wall_layers()
+    frame = np.zeros((H, W, 3), np.uint8)
+    frame[:] = (16, 12, 18)
+    sc = wall_scale(s)
+    place(frame, mos, W / 2, H / 2, scale=sc)
+    place(frame, mid, W / 2, H / 2, scale=sc)
+    return frame
+
+
+def e_shot_frame(i, s):
+    """Shot i of the second film at song time s (shots render past their end so cuts can dissolve)."""
+    t0, pid, line, t_line = E_SHOTS[i]
+    t1 = E_SHOTS[i + 1][0] if i + 1 < len(E_SHOTS) else E_END
+    u = clamp((s - t0) / max(0.01, t1 - t0))
+    if pid == 'wall':
+        frame = wall_frame(s)
+        scrim(frame, top=0.62, strength=0.8)
+    else:
+        frame = kenburns(pid, u, 1.0, 1.07)
+        scrim(frame, top=0.58, strength=0.9)
+    if pid == 'wall':  # a busy wall needs a deeper pool behind the last line
+        shade(frame, W / 2, H * 0.84, 640, 210, 0.78)
+    else:
+        shade(frame, W / 2, H * 0.84, 560, 170, 0.55)
+    k_lines(frame, s, [(line, t_line)], H * 0.84)
+    return frame
+
+
+def star_sprite():
+    k = ('star',)
+    if k not in _cache:
+        r = 90
+        yy, xx = np.mgrid[-r:r + 1, -r:r + 1].astype(np.float32)
+        d = np.sqrt(xx ** 2 + yy ** 2)
+        core = np.exp(-(d / 6.5) ** 2) + 0.35 * np.exp(-(d / 20.0) ** 2)
+        cross = np.exp(-(yy / 1.5) ** 2) * np.exp(-np.abs(xx) / (r * 0.36)) + np.exp(-(xx / 1.5) ** 2) * np.exp(-np.abs(yy) / (r * 0.36))
+        a, b = (xx + yy) / math.sqrt(2), (xx - yy) / math.sqrt(2)
+        diag = 0.4 * (np.exp(-(a / 1.1) ** 2) * np.exp(-np.abs(b) / (r * 0.16)) + np.exp(-(b / 1.1) ** 2) * np.exp(-np.abs(a) / (r * 0.16)))
+        s = np.clip(core + cross + diag, 0, 1)
+        _cache[k] = np.clip(np.dstack([s * 238, s * 247, s * 255]), 0, 255).astype(np.uint8)
+    return _cache[k]
+
+
+def shot_at(s):
+    return max(i for i, sh in enumerate(E_SHOTS) if sh[0] <= s + 1e-6)
+
+
+def glint_points(gi):
+    """Where glint gi sparkles: the brightest spots of the shot at the moment it lands (above the text)."""
+    k = ('gpts', gi)
+    if k not in _cache:
+        tg = E_GLINTS[gi]
+        base = e_shot_frame(shot_at(tg), tg)
+        small = cv2.cvtColor(cv2.resize(base, (W // 12, H // 12), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+        small[int(H * 0.7) // 12:] = 0
+        # sparkle where a highlight stands out from its surroundings (not in a flat bright sky)
+        local = cv2.subtract(small, cv2.GaussianBlur(small, (0, 0), 4))
+        score = cv2.addWeighted(local, 2.0, small, 0.35, 0)
+        dil = cv2.dilate(score, np.ones((9, 9), np.uint8))
+        peaks = np.argwhere((score == dil) & (small > 110) & (local > 12))
+        pts = []
+        if len(peaks):
+            vals = score[peaks[:, 0], peaks[:, 1]]
+            order = np.argsort(-vals)[:10]
+            rng = np.random.default_rng(gi + 7)
+            pick = rng.choice(order, size=min(3 if gi % 2 else 5, len(order)), replace=False)
+            pts = [((peaks[i][1] + 0.5) * 12, (peaks[i][0] + 0.5) * 12) for i in pick]
+        _cache[k] = pts
+    return _cache[k]
+
+
+def glints(frame, s):
+    spr = star_sprite()
+    sh, sw = spr.shape[:2]
+    for gi, tg in enumerate(E_GLINTS):
+        a = s - tg
+        if a < 0 or a > 1.1:
+            continue
+        env = math.sin(math.pi * clamp(a / 1.1)) ** 1.4
+        for j, (x, y) in enumerate(glint_points(gi)):
+            sc = (0.35 + 0.75 * env) * (0.7 + 0.55 * ((j * 37 + gi * 11) % 7) / 7)
+            ang = (a * 36 + j * 23) % 90
+            M = cv2.getRotationMatrix2D((sw / 2, sh / 2), ang, sc)
+            half = int(sw * sc * 0.75) + 2
+            x0, y0 = int(x - half), int(y - half)
+            x1, y1 = min(W, x0 + 2 * half), min(H, y0 + 2 * half)
+            x0c, y0c = max(0, x0), max(0, y0)
+            if x1 <= x0c or y1 <= y0c:
+                continue
+            M[0, 2] += x - sw / 2 - x0c
+            M[1, 2] += y - sh / 2 - y0c
+            star = cv2.warpAffine(spr, M, (x1 - x0c, y1 - y0c), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0))
+            roi = frame[y0c:y1, x0c:x1]
+            roi[:] = cv2.add(roi, cv2.convertScaleAbs(star, alpha=env))
+    return frame
+
+
+def shine(frame, s):
+    """A sweep of light across the frame on every cut, like light catching a glass."""
+    for t0, _, _, _ in E_SHOTS[1:]:
+        a = s - (t0 - 0.12)
+        if a < 0 or a > 0.62:
+            continue
+        k = ('shinegrid',)
+        if k not in _cache:
+            yy, xx = np.mgrid[0:H // 4, 0:W // 4].astype(np.float32)
+            _cache[k] = xx * 4 * math.cos(math.radians(24)) + yy * 4 * math.sin(math.radians(24))
+        proj = _cache[k]
+        span = W * math.cos(math.radians(24)) + H * math.sin(math.radians(24))
+        c = -0.15 * span + ease_in_out(a / 0.62) * 1.3 * span
+        m = np.exp(-((proj - c) / 110.0) ** 2) * 0.5 * math.sin(math.pi * clamp(a / 0.62))
+        m = cv2.resize(m.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+        frame = cv2.add(frame, (m[:, :, None] * np.array([228, 242, 255], np.float32)).astype(np.uint8))
+    return frame
+
+
+def bloom(frame, k=0.5):
+    small = cv2.resize(frame, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+    hi = cv2.GaussianBlur(cv2.subtract(small, np.full_like(small, 150)), (0, 0), 6)
+    return cv2.addWeighted(frame, 1.0, cv2.resize(hi, (W, H), interpolation=cv2.INTER_LINEAR), k, 0)
+
+
+def render_encore(k):
+    """The second film at time k on its own clock (song time is k - GAP)."""
+    s = k - GAP
+    if s < 0 or s >= E_END:
+        return np.zeros((H, W, 3), np.uint8)
+    idx = shot_at(s)
+    frame = e_shot_frame(idx, s)
+    lt = s - E_SHOTS[idx][0]
+    if idx >= 1 and lt < E_XF:  # dissolve from the shot before
+        prev = e_shot_frame(idx - 1, s)
+        frame = cv2.addWeighted(prev, 1 - ease_in_out(lt / E_XF), frame, ease_in_out(lt / E_XF), 0)
+    frame = bloom(frame, 0.3 if E_SHOTS[idx][1] == 'wall' else 0.5)
+    frame = glints(frame, s)
+    frame = shine(frame, s)
+    # up from black with the song, down to black as it fades away
+    fade = ease_in_out(clamp(s / 0.63)) * (1 - ease_in_out(clamp((s - 16.1) / (E_END - 16.1))))
+    if fade < 1:
+        frame = cv2.convertScaleAbs(frame, alpha=fade)
+    return finish(frame, -100.0)
+
+
+def render_index(i):
+    """Frame i of the whole film: the Gira Gira edit, then the second film."""
+    return render_frame(i / FPS) if i < G_FRAMES else render_encore((i - G_FRAMES) / FPS)
+
+
 # ── output ─────────────────────────────────────────────────────────────────────────────────────────
 def stills(times):
+    """Look at a few frames. Times on the film's clock; 'e3.5' means 3.5 s into Kalla Nikkiriye (song time)."""
     out = BUILD / 'stills'
     out.mkdir(parents=True, exist_ok=True)
     for t in times:
-        f = render_frame(t)
-        cv2.imwrite(str(out / f'{t:06.2f}.jpg'), f, [cv2.IMWRITE_JPEG_QUALITY, 92])
-        print('still', t)
+        if t.startswith('e'):
+            f, name = render_encore(float(t[1:]) + GAP), f'e{float(t[1:]):05.2f}'
+        else:
+            f, name = render_index(int(round(float(t) * FPS))), f'{float(t):06.2f}'
+        cv2.imwrite(str(out / f'{name}.jpg'), f, [cv2.IMWRITE_JPEG_QUALITY, 92])
+        print('still', name)
 
 
-PIECES = [0.0, 5.04, 18.52, 23.91, 45.37, DROP, DUR + 1]
+# Gira Gira in the same pieces as before (gira-N.mp4), the second film in two more
+PIECES = [('gira', j, a, b) for j, (a, b) in enumerate(zip([0.0, 5.04, 18.52, 23.91, 45.37, DROP], [5.04, 18.52, 23.91, 45.37, DROP, G_END]))]
+PIECES += [('encore', 0, 0.0, 9.1), ('encore', 1, 9.1, E_LEN)]
 
 
-def piece_frames(i):
-    a = int(math.ceil(PIECES[i] * FPS - 1e-6))
-    b = min(NFRAMES, int(math.ceil(PIECES[i + 1] * FPS - 1e-6)))
-    return a, b
+def piece_path(kind, j):
+    return BUILD / f'{kind}-{j}.mp4'
 
 
-def render_piece(i, crf, preset):
-    a, b = piece_frames(i)
-    dst = BUILD / f'piece-{i}.mp4'
-    tmp = BUILD / f'piece-{i}.tmp.mp4'
+def render_piece(kind, j, t0, t1, crf, preset):
+    off, n = (0, G_FRAMES) if kind == 'gira' else (G_FRAMES, E_FRAMES)
+    a = int(math.ceil(t0 * FPS - 1e-6))
+    b = min(n, int(math.ceil(t1 * FPS - 1e-6)))
+    dst = piece_path(kind, j)
+    tmp = BUILD / f'{kind}-{j}.tmp.mp4'
     cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
            '-c:v', 'libx264', '-preset', preset, '-crf', str(crf), '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-tune', 'film',
            '-x264-params', 'keyint=60:min-keyint=30', str(tmp)]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for fi in range(a, b):
-        p.stdin.write(render_frame(fi / FPS).tobytes())
+        p.stdin.write(render_index(off + fi).tobytes())
     p.stdin.close()
     if p.wait() == 0:
         tmp.replace(dst)
     else:
-        raise SystemExit(f'piece {i} failed')
-    print('piece', i, 'frames', a, b)
+        raise SystemExit(f'{kind} piece {j} failed')
+    print(kind, 'piece', j, 'frames', a, b, flush=True)
 
 
-def film(crf=18, preset='medium', pieces=None):
+def film(crf=18, preset='medium', redo=('encore',)):
+    """Render the pieces asked for (and any that are missing), then join them and lay the two songs under them."""
     BUILD.mkdir(exist_ok=True)
-    idx = pieces if pieces is not None else range(len(PIECES) - 1)
-    for i in idx:
-        render_piece(i, crf, preset)
+    for kind, j, t0, t1 in PIECES:
+        if kind in redo or not piece_path(kind, j).exists():
+            render_piece(kind, j, t0, t1, crf, preset)
     lst = BUILD / 'pieces.txt'
-    lst.write_text(''.join(f"file '{BUILD / f'piece-{i}.mp4'}'\n" for i in range(len(PIECES) - 1)))
+    lst.write_text(''.join(f"file '{piece_path(kind, j)}'\n" for kind, j, _, _ in PIECES))
     silent = BUILD / 'film-silent.mp4'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(silent)], check=True)
     outdir = ROOT / 'public' / 'film'
     outdir.mkdir(parents=True, exist_ok=True)
     final = outdir / 'birthday-film.mp4'
     tmp = outdir / 'birthday-film.tmp.mp4'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(silent), '-i', str(ROOT / 'public' / 'audio' / 'tracks' / 'gira-gira.mp3'),
-                    '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', str(tmp)], check=True)
+    # Gira Gira fades in to its first hit and out over its last bars; Kalla Nikkiriye fades in after the gap
+    ms = int(round((G_END + GAP) * 1000))
+    mix = (f'[1:a]afade=t=in:st=0:d=0.85,afade=t=out:st={G_END - 3.0:.2f}:d=3.0[g];'
+           f'[2:a]volume=2dB,afade=t=in:st=0:d=1.6,afade=t=out:st={KALLA_DUR - 2.2:.2f}:d=2.2,adelay={ms}|{ms}[k];'
+           f'[g][k]amix=inputs=2:normalize=0:duration=longest,apad[a]')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(silent), '-i', str(GIRA_FILE), '-i', str(KALLA_FILE),
+                    '-filter_complex', mix, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', str(tmp)], check=True)
     tmp.replace(final)
     # a lighter copy that streams in the page (the full-quality one is what she saves)
     web = outdir / 'birthday-film-web.mp4'
@@ -771,9 +1025,11 @@ def film(crf=18, preset='medium', pieces=None):
 
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'film'
-    if cmd == 'stills':
-        stills([float(x) for x in sys.argv[2:]])
-    elif cmd == 'piece':
-        film(pieces=[int(x) for x in sys.argv[2:]])
-    else:
+    if cmd == 'mux':  # only redo the soundtrack, web copy and poster from the rendered pieces
+        film(redo=())
+    elif cmd == 'stills':
+        stills(sys.argv[2:])
+    elif cmd == 'all':  # every piece, Gira Gira included (about 10 minutes)
+        film(redo=('gira', 'encore'))
+    else:  # the second film's pieces (Gira Gira's are reused when they exist)
         film()

@@ -54,6 +54,8 @@ put photos "*.mp4" video/mp4
 put bg "*.webp" image/webp
 put audio "*.mp3" audio/mpeg
 put film "*.mp4" video/mp4
+put video "*.mp4" video/mp4
+put video "*.webp" image/webp
 put film "*.jpg" image/jpeg
 aws s3 cp dist/og.jpg "$S3/og.jpg" --content-type image/jpeg --cache-control "$WEEK" $Q 2>/dev/null || true
 aws s3 cp dist/favicon.svg "$S3/favicon.svg" --content-type image/svg+xml --cache-control "$WEEK" $Q

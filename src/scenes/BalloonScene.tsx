@@ -5,6 +5,7 @@ import { audio } from '../audio/engine';
 import { music } from '../audio/music';
 import { content } from '../content';
 import { balloonMemories, photo } from '../data/story';
+import { hasVideo, videoSource } from '../data/videos';
 import { fx } from '../fx/confetti';
 import { BalloonWorld } from '../three/balloons';
 import { webglAvailable } from '../three/common';
@@ -88,7 +89,9 @@ export default function BalloonScene({ next }: SceneProps) {
       return;
     }
     const canvas = canvasRef.current!;
-    const world = new BalloonWorld(canvas, Math.min(pixelRatio(), 2));
+    // the real sky by the sea plays behind (BackdropLayer); the balloons' reflections are made from it
+    const sky = hasVideo('balloon-sky') ? videoSource('balloon-sky').poster : undefined;
+    const world = new BalloonWorld(canvas, Math.min(pixelRatio(), 2), { skyImage: sky });
     worldRef.current = world;
     const resize = () => world.resize(window.innerWidth, window.innerHeight);
     resize();
@@ -148,8 +151,8 @@ export default function BalloonScene({ next }: SceneProps) {
   };
 
   return (
-    <section ref={root} className="scene balloons" onPointerDown={onPointerDown}>
-      <div className="balloon-sky" />
+    <section ref={root} className={`scene balloons${hasVideo('balloon-sky') ? ' has-sky' : ''}`} onPointerDown={onPointerDown}>
+      {!hasVideo('balloon-sky') && <div className="balloon-sky" />}
       <canvas ref={canvasRef} className="balloon-canvas" />
       <div className="balloon-shade" />
       <div className="balloon-top">

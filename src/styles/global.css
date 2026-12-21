@@ -11,8 +11,15 @@
   --paper: #fbf8f1;
   --ink: #2a1b14;
 
-  --serif: 'Tiro Tamil', 'Noto Serif Tamil', Georgia, 'Times New Roman', serif;
-  --hand: 'Kavivanar', 'Segoe Print', 'Bradley Hand', cursive;
+  /* type: Bodoni Moda (optical sizes keep it crisp from 14px to 200px), Great Vibes for her name,
+     Jost for buttons and labels, Caveat for handwriting, Noto Serif Tamil for every Tamil line */
+  --serif: 'Bodoni Moda Variable', 'Noto Serif Tamil Variable', Georgia, serif;
+  --script: 'Great Vibes', 'Bodoni Moda Variable', cursive;
+  --sans: 'Jost Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hand: 'Caveat Variable', 'Kavivanar', cursive;
+  --tamil: 'Noto Serif Tamil Variable', serif;
+  /* gold leaf that keeps its edges against the night */
+  --gold-text: linear-gradient(180deg, #fff6dc 0%, #f6d796 34%, #e7b65e 62%, #c98f37 100%);
 
   --fs-xs: 0.8125rem;
   --fs-s: 0.9375rem;
@@ -25,6 +32,17 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* big screens get a bigger, more editorial type scale */
+@media (min-width: 1200px) and (min-height: 700px) {
+  :root {
+    --fs-m: 1.2rem;
+    --fs-l: 1.6rem;
+    --fs-xl: 2.35rem;
+    --fs-2xl: 3.5rem;
+    --fs-3xl: 5rem;
+  }
 }
 
 *,
@@ -47,6 +65,9 @@ body {
   font-family: var(--serif);
   font-size: var(--fs-m);
   line-height: 1.55;
+  font-optical-sizing: auto;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
@@ -130,11 +151,15 @@ button {
   font-family: var(--hand);
 }
 .tamil {
-  line-height: 1.6;
+  font-family: var(--tamil);
+  line-height: 1.7;
+}
+:lang(ta) {
+  font-family: var(--tamil);
 }
 
 /* ── Buttons ────────────────────────────────────────────── */
-/* "Kolam" button: thread of zari with a rice-flour dot at each end */
+/* plain button: a thread of zari with a dot at each end */
 .btn {
   position: relative;
   display: inline-flex;
@@ -149,8 +174,10 @@ button {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   color: var(--malli);
-  font-size: var(--fs-m);
-  letter-spacing: 0.01em;
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   cursor: pointer;
   transition: background 0.35s var(--ease-out), color 0.35s var(--ease-out), transform 0.2s var(--ease-out), border-color 0.35s;
 }
@@ -237,7 +264,6 @@ button {
   border-radius: 2px;
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.18), 0 6px 12px rgba(0, 0, 0, 0.18), 0 22px 44px -8px rgba(0, 0, 0, 0.45);
   transform: rotate(var(--tilt, 0deg));
-  will-change: transform;
 }
 .polaroid::after {
   /* faint paper fibre + edge darkening */
@@ -295,8 +321,9 @@ button {
   align-items: center;
   justify-content: center;
   font-family: var(--hand);
-  color: #3b2a20;
-  font-size: calc(var(--w) * 0.068);
+  font-weight: 600;
+  color: #2d2118;
+  font-size: calc(var(--w) * 0.088);
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
@@ -313,7 +340,7 @@ button {
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.35);
   color: #fff;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 12px;
   letter-spacing: 0.02em;
   backdrop-filter: blur(4px);
@@ -384,7 +411,6 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  will-change: transform;
 }
 .bd-img.drift-in {
   animation: bd-in 42s ease-in-out infinite alternate;
@@ -392,21 +418,33 @@ button {
 .bd-img.drift-out {
   animation: bd-out 42s ease-in-out infinite alternate;
 }
+/* the drift stays within the picture's own resolution (BackdropLayer turns it off when it can't) */
 @keyframes bd-in {
   from {
-    transform: scale(1.03);
+    transform: scale(1);
   }
   to {
-    transform: scale(1.12);
+    transform: scale(1.05);
   }
 }
 @keyframes bd-out {
   from {
-    transform: scale(1.12);
+    transform: scale(1.05);
   }
   to {
-    transform: scale(1.03);
+    transform: scale(1);
   }
+}
+.bd-img.no-drift {
+  animation: none !important;
+}
+/* a clip fades in over its own poster once it is really playing, so there is never a black flash */
+.bd-video {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.bd-video.is-live {
+  opacity: 1;
 }
 .bd-shade {
   position: absolute;
@@ -436,5 +474,34 @@ button {
 }
 .scrim .display,
 .scrim .lede {
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65), 0 0 2px rgba(0, 0, 0, 0.4);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 2px 14px rgba(0, 0, 0, 0.28);
+}
+
+/* An entrance that ends on "blur(0px)" would leave the text on its own soft layer: drop it. */
+[style*='blur(0px)'] {
+  filter: none !important;
+}
+
+/* labels and small print */
+.label {
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: rgba(251, 246, 234, 0.7);
+}
+.gold {
+  color: #f2cd83;
+  background: var(--gold-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* every scene can scroll if a screen is too short for it: nothing is ever stuck below the fold */
+.scene.scrolls {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }

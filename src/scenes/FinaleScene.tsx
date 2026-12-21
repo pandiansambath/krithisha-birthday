@@ -14,6 +14,7 @@ import { Polaroid } from '../components/Polaroid';
 import { KuralCard } from '../components/KuralCard';
 import { Credits } from '../components/Credits';
 import { FilmOverlay, filmAvailable } from '../components/FilmOverlay';
+import { hasVideo, videoSource } from '../data/videos';
 import { kuralFuture } from '../data/kurals';
 import './finale.css';
 
@@ -47,7 +48,7 @@ export default function FinaleScene({ goto }: SceneProps) {
   const [showKural, setShowKural] = useState(false);
   const song = useRef<ReturnType<typeof music.finaleSong>>(null);
   const beatIdx = useRef(0);
-  const songMarks = useRef({ future: false, drop: false, end: false });
+  const songMarks = useRef({ future: false, drop: false, fade: false, end: false });
   const nameHold = useRef(0);
   const [tool, setTool] = useState<Tool>('rocket');
   const toolRef = useRef<Tool>('rocket');
@@ -187,6 +188,7 @@ export default function FinaleScene({ goto }: SceneProps) {
       fx.cannons();
       vibrate([40, 30, 70]);
       setTamil(true);
+      realFireworks(0.5, 2.5);
       nameHold.current = performance.now() + 4600;
     });
     cue(12.10, () => f.fountain(portrait ? 0.3 : 0.22, 8));
@@ -236,6 +238,11 @@ export default function FinaleScene({ goto }: SceneProps) {
       m.drop = true;
       grandFinale(f);
     }
+    // the song fades away over its last bars instead of stopping dead
+    if (!m.fade && st >= info.duration - 3.2) {
+      m.fade = true;
+      s.stop(3.0);
+    }
     if (!m.end && (st >= info.duration - 0.35 || s.el.ended)) {
       m.end = true;
       endShow();
@@ -254,10 +261,19 @@ export default function FinaleScene({ goto }: SceneProps) {
     else if (strong && !soft) f.burstAt(x(), y(), pick(['strobe', 'ring', 'peony'] as ShellKind[]), pick(PAL_NAMES), rand(0.32, 0.5), false);
   };
 
+  /** A real fireworks show over the water, blended under the drawn ones: half in for her name, full on the drop. */
+  const realFireworks = (to: number, dur: number) => {
+    const v = root.current?.querySelector<HTMLVideoElement>('.fin-real');
+    if (!v) return;
+    if (v.paused) v.play().catch(() => {});
+    gsap.to(v, { opacity: to, duration: dur, ease: 'power1.inOut' });
+  };
+
   /** On the song's drop: everything at once. */
   const grandFinale = (f: Fireworks) => {
     setLine(-1);
     setShowKural(false);
+    realFireworks(1, 0.6);
     fx.cannons();
     vibrate([60, 40, 60, 40, 120]);
     for (let i = 0; i < 26; i++) cue(i * 0.13, () => f.burstAt(rand(0.08, 0.92), rand(0.08, 0.4), pick(KINDS.filter((k) => k !== 'heart')), pick(PAL_NAMES), rand(0.8, 1.25), i % 4 === 0));
@@ -270,6 +286,7 @@ export default function FinaleScene({ goto }: SceneProps) {
     setLine(-1);
     setShowKural(false);
     setTamil(false);
+    realFireworks(0.35, 4);
     setPhase('end');
     music.play('ending', 3);
   };
@@ -290,7 +307,7 @@ export default function FinaleScene({ goto }: SceneProps) {
     });
     // without the song (no audio), end by the clock
     cue(kAt + 9, () => {
-      if (!song.current || song.current.el.paused) {
+      if (!songMarks.current.end && (!song.current || song.current.el.paused)) {
         songMarks.current.end = true;
         endShow();
       }
@@ -391,6 +408,9 @@ export default function FinaleScene({ goto }: SceneProps) {
   return (
     <section ref={root} className={`scene finale phase-${phase}`} onPointerDown={onPointerDown}>
       <div className="fin-sky" />
+      {hasVideo('fireworks-show') && (
+        <video className="fin-real" src={videoSource('fireworks-show').src} muted loop playsInline preload="auto" disablePictureInPicture aria-hidden="true" style={{ objectPosition: videoSource('fireworks-show').position }} />
+      )}
       <canvas ref={skyRef} className="fin-canvas" />
       <canvas ref={skylineRef} className="fin-canvas fin-skyline" />
       <canvas ref={groundRef} className="fin-canvas" />
@@ -426,7 +446,7 @@ export default function FinaleScene({ goto }: SceneProps) {
           </p>
           <div className="fin-actions">
             {hasFilm && (
-              <button className="btn btn-solid" onClick={() => setPhase('film')}>
+              <button className="btn btn-solid fin-film-btn" onClick={() => setPhase('film')}>
                 {content.film.open}
               </button>
             )}

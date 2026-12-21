@@ -75,10 +75,9 @@ export default function LittleOneScene({ next }: SceneProps) {
   const portrait = vw / vh < 0.9;
   const n = config.littleOne ? 3 : 2;
   const bigW = Math.round(Math.min(vw * (portrait ? 0.56 : 0.26), 300, vh * 0.42));
-  const rowW = Math.round(Math.min((vw - 40) / (n + 0.6), portrait ? 150 : 200, vh * 0.24));
+  const rowW0 = Math.round(Math.min((vw - 40) / (n + 0.6), portrait ? 150 : 200, vh * 0.24));
   const steps = content.journey.slice(0, n);
-  const cards: { id?: string; note?: string }[] = [{ id: 'office-1', note: 'deadline mode' }, { id: 'forever-2', note: 'you two ♡' }, {}].slice(0, n);
-  const rowCardH = rowW * (0.89 / 0.82 + 0.255);
+  const cards: { id?: string; note?: string }[] = [{ id: 'pink-1', note: 'badge on ✌' }, { id: 'forever-2', note: 'you two ♡' }, {}].slice(0, n);
 
   useEffect(() => {
     music.play('emotional', 3);
@@ -92,16 +91,24 @@ export default function LittleOneScene({ next }: SceneProps) {
     const cx = vw / 2;
     const cy = vh * (portrait ? 0.41 : 0.42);
     const gap = portrait ? 12 : 40;
+    // Lay out the final composition from measured heights (the couplet and the button included), so the
+    // whole thing — cards, words, couplet, button — fits the screen. Smaller cards before anything spills.
+    const textEl = root.current!.querySelector<HTMLElement>('.jr-text')!;
+    const gap2 = portrait ? 30 : 26;
+    const capK = 2 * 34 * 1.12 + 12;
+    const room = vh - 36 - 24 - gap2 - textEl.offsetHeight;
+    const fitW = Math.floor(room / (0.89 / 0.82 + 0.255 + capK / bigW));
+    const rowW = Math.max(88, Math.min(rowW0, fitW));
+    const overflow = fitW < 88; // a really short screen: let it scroll rather than hide the button
+    if (overflow) root.current!.classList.add('scrolls');
+    const rowCardH = rowW * (0.89 / 0.82 + 0.255);
     const rowX = (i: number) => vw / 2 + (i - (n - 1) / 2) * (rowW + gap);
     const s = rowW / bigW;
-    // lay out the final composition from measured heights so it never spills off short laptop screens
-    const textEl = root.current!.querySelector<HTMLElement>('.jr-text')!;
-    const capH = (2 * 34 * 1.12 + 12) * s;
-    const gap2 = portrait ? 30 : 26;
+    const capH = capK * s;
     const blockH = rowCardH + capH + gap2 + textEl.offsetHeight;
-    const rowY = Math.max(52 + rowCardH / 2, (vh - blockH) / 2 + rowCardH / 2);
+    const rowY = Math.max(36 + rowCardH / 2, (vh - blockH) / 2 + rowCardH / 2);
     textEl.style.top = `${rowY + rowCardH / 2 + capH + gap2}px`;
-    gsap.set(q('.jr-arrow'), { top: rowY });
+    q<HTMLElement>('.jr-arrow').forEach((a, i) => gsap.set(a, { top: rowY, left: vw / 2 + (i - (n - 1) / 2 + 0.5) * (rowW + gap) }));
     let stopBeat = () => {};
     gsap.set(els, { x: cx, y: cy, xPercent: -50, yPercent: -50, opacity: 0 });
     const tl = gsap.timeline({ delay: 1.0 });
@@ -134,6 +141,10 @@ export default function LittleOneScene({ next }: SceneProps) {
     if (config.littleOne) tl.fromTo(q('.jr-promo'), { opacity: 0, y: 10, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.3, immediateRender: false }, end + 2.0);
     tl.fromTo(q('.lo-word'), { opacity: 0, y: 8, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9, stagger: 0.16, ease: 'power2.out', immediateRender: false }, end + (config.littleOne ? 4.4 : 2.2));
     tl.add(() => setShowBtn(true), '+=1.2');
+    tl.add(() => {
+      const btn = root.current?.querySelector<HTMLElement>('.lo-btn');
+      if (btn && btn.getBoundingClientRect().bottom > window.innerHeight - 8) btn.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    }, '+=0.3');
     return () => {
       tl.kill();
       stopBeat();
@@ -145,7 +156,6 @@ export default function LittleOneScene({ next }: SceneProps) {
   }, []);
 
   const words = content.littleOne.split(' ');
-  const arrowX = (i: number) => vw / 2 + (i - (n - 1) / 2 + 0.5) * (rowW + (portrait ? 12 : 40));
 
   return (
     <section ref={root} className="scene littleone">
@@ -163,7 +173,7 @@ export default function LittleOneScene({ next }: SceneProps) {
       ))}
 
       {Array.from({ length: n - 1 }, (_, i) => (
-        <span key={i} className="jr-arrow" style={{ left: arrowX(i) }} aria-hidden="true">
+        <span key={i} className="jr-arrow" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
             <path d="M5 12h13M13 6l6 6-6 6" />
           </svg>
@@ -179,7 +189,12 @@ export default function LittleOneScene({ next }: SceneProps) {
             </span>
           ))}
         </p>
-        {config.littleOne && showBtn && <KuralCard kural={kuralLittleOne} variant="inline" delay={0} className="lo-kural" />}
+        {/* mounted from the start (hidden) so the layout above already counts its height */}
+        {config.littleOne && (
+          <div className="lo-kural-slot" style={{ opacity: showBtn ? 1 : 0 }} aria-hidden={!showBtn}>
+            <KuralCard kural={kuralLittleOne} variant="inline" delay={0} className="lo-kural" />
+          </div>
+        )}
         <button
           className="btn lo-btn"
           style={{ opacity: showBtn ? 1 : 0, pointerEvents: showBtn ? 'auto' : 'none' }}

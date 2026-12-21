@@ -10,6 +10,8 @@ export interface PhotoMeta {
   lqip: string;
   focal: [number, number];
   live?: string;
+  /** the live clip is a whole story (plays forward, by itself) rather than a motion photo */
+  clip?: boolean;
 }
 
 export const photos = generated as unknown as Record<string, PhotoMeta>;
@@ -23,7 +25,8 @@ export function photo(id: string): PhotoMeta {
 export type ChapterMode = 'stack' | 'flipbook';
 export type MoodName =
   | 'night' | 'playful' | 'party' | 'festive' | 'tender' | 'nostalgic' | 'warm' | 'dreamy' | 'fun' | 'sneaky'
-  | 'sweet' | 'romantic' | 'emotional' | 'letter' | 'book' | 'ending';
+  | 'sweet' | 'romantic' | 'emotional' | 'letter' | 'book' | 'ending'
+  | 'breeze';
 
 export interface Chapter {
   id: string;
@@ -96,6 +99,9 @@ export const chapters: Chapter[] = [
       { id: 'treats-1', note: 'your treat (again)' },
       { id: 'treats-2', note: 'snack run ✓' },
       { id: 'treats-3', note: 'on you. always.' },
+      { id: 'treats-4', note: 'the vending machine knew you' },
+      { id: 'treats-5', note: 'four bites, five stars' },
+      { id: 'treats-6', note: 'snack run, take two' },
     ],
   },
   {
@@ -125,6 +131,7 @@ export const chapters: Chapter[] = [
       { id: 'red-2', note: 'golden hour' },
       { id: 'red-3', note: 'partners in red' },
       { id: 'red-4', note: 'merry & bright' },
+      { id: 'red-5', note: 'the shy pose ☺' },
     ],
   },
   {
@@ -149,6 +156,32 @@ export const chapters: Chapter[] = [
     ],
   },
   {
+    id: 'colours',
+    mood: 'playful',
+    when: 'February to June 2025',
+    title: 'Pink, then yellow',
+    caption: 'Pink dress and a peace sign at the office mirror, then yellow on a windy terrace. Every outfit got its own photoshoot.',
+    photos: [
+      { id: 'pink-1', note: 'badge on ✌' },
+      { id: 'pink-2', note: 'one more, for luck' },
+      { id: 'yellow-1', note: 'sunshine on a cloudy day' },
+    ],
+  },
+  {
+    id: 'campus',
+    mood: 'dreamy',
+    when: '2025 to 2026',
+    title: 'Golden hour on campus',
+    caption: 'The lake at sunset, the long steel canopy, glass towers catching the sun, the walk out after dark. And one photo with your name in the credits.',
+    photos: [
+      { id: 'campus-1', note: 'the lake at 6 pm' },
+      { id: 'campus-2', note: 'the long walk in' },
+      { id: 'campus-3', note: 'sun on the glass' },
+      { id: 'campus-4', note: 'logging off' },
+      { id: 'campus-5', note: 'photo credit: you 📸' },
+    ],
+  },
+  {
     id: 'series',
     mood: 'fun',
     when: 'Binge season',
@@ -157,20 +190,65 @@ export const chapters: Chapter[] = [
     photos: [{ id: 'series-1', note: 'season 2 when?!' }],
   },
   {
-    id: 'varun',
-    mood: 'sneaky',
-    when: 'Top secret',
-    title: 'Operation Unmask',
-    caption: 'A celebrity who always hides his girlfriend’s face, two detectives with screenshots, and one very confused AI. The case is still open.',
-    photos: [{ id: 'varun-1', note: 'case #1: unsolved 🕵️' }],
+    id: 'aviary',
+    mood: 'fun',
+    when: '27 August 2025',
+    title: 'The bird whisperer',
+    caption: 'A holiday at the aviary: parakeets queuing up on your fingers, a conure that refused to leave your hand, and cats acting like they weren’t impressed.',
+    photos: [
+      { id: 'aviary-1', note: 'fan club' },
+      { id: 'aviary-2', note: 'they chose you' },
+      { id: 'aviary-3', note: 'lunch is served' },
+      { id: 'aviary-4', note: 'the day-out squad' },
+      { id: 'aviary-5', note: 'not impressed (impressed)' },
+      { id: 'aviary-6', note: 'nap time' },
+    ],
   },
   {
-    id: 'keychain',
-    mood: 'sweet',
-    when: 'A few months later',
-    title: 'The keychain theory',
-    caption: 'You once said gifting a keychain starts a fight. Then you gifted one anyway. Still no fight. Still kept safe.',
-    photos: [{ id: 'keychain-1', note: 'sanda varuma? 🙂' }],
+    id: 'varun',
+    mood: 'sneaky',
+    when: 'Top secret, 14 November 2025',
+    title: 'Operation Unmask',
+    caption: 'A celebrity who always hides his girlfriend’s face. Two detectives, five exhibits and one very obliging AI. Tap through the evidence.',
+    photos: [
+      { id: 'varun-2', note: 'exhibit A: the reel' },
+      { id: 'varun-3', note: 'exhibit B: the request' },
+      { id: 'varun-1', note: 'exhibit C: first attempt' },
+      { id: 'varun-4', note: 'exhibit D: “here’s the updated image”' },
+      { id: 'varun-5', note: 'exhibit E: case closed? 🤐' },
+    ],
+  },
+  {
+    id: 'kids',
+    mood: 'playful',
+    when: '14 November 2025',
+    title: 'Happy Children’s Day',
+    caption: 'Same day, different case: one paper napkin, two stick figures nobody can explain, and a very official verdict in your handwriting.',
+    photos: [{ id: 'kids-1', note: 'signed, sealed, on a napkin' }],
+  },
+  {
+    id: 'yes',
+    mood: 'romantic',
+    when: '4 December 2025',
+    title: 'Sunflower morning',
+    caption: 'A sunflower tucked behind your ear on the way there, garlands by evening. The day it all became real.',
+    photos: [
+      { id: 'yes-1', note: 'sunflower girl' },
+      { id: 'yes-2', note: 'deep breath 🌼' },
+      { id: 'yes-3', note: 'and then, garlands' },
+    ],
+  },
+  {
+    id: 'beach',
+    mood: 'warm',
+    when: '28 to 30 December 2025',
+    title: 'Salt air',
+    caption: 'A welcome-home sign, a bench under the ivy, a café on the sand and the sea right behind you. The last days of the year, spent well.',
+    photos: [
+      { id: 'beach-1', note: 'sea breeze' },
+      { id: 'beach-2', note: 'under the ivy' },
+      { id: 'beach-3', note: 'welcome home' },
+    ],
   },
   {
     id: 'invites',
@@ -180,6 +258,7 @@ export const chapters: Chapter[] = [
     caption: 'The day the whole office found out.',
     photos: [
       { id: 'invites-3', note: 'save the date!' },
+      { id: 'invites-6', note: 'how am I dressed?' },
       { id: 'invites-2', note: 'you’re invited' },
       { id: 'invites-4', note: 'winning ✌' },
       { id: 'invites-5', note: 'aim…' },
@@ -196,21 +275,60 @@ export const chapters: Chapter[] = [
       { id: 'forever-2', note: 'you two ♡' },
     ],
   },
+  {
+    id: 'toy',
+    mood: 'sweet',
+    when: 'March 2026',
+    title: 'The little couple',
+    caption: 'Remember the two tiny ones at the lock? A boy in a red hoodie holding out a big red heart, a girl in a red cap pretending not to notice. Months later they’re still on the shelf, still holding on.',
+    photos: [
+      { id: 'toy-1', note: 'for you ♥' },
+      { id: 'toy-2', note: 'pretending not to notice' },
+      { id: 'toy-3', note: 'eye level' },
+      { id: 'toy-4', note: 'still holding on' },
+      { id: 'toy-5', note: 'their spot on the shelf' },
+    ],
+  },
+  {
+    id: 'desk',
+    mood: 'tender',
+    when: 'Between meetings, 2026',
+    title: 'The desk garden',
+    caption: 'Jasmine and kanakambaram strung by hand between meetings, roses in a glass bottle, then a money plant smuggled in from the office garden to keep them company. Mission accomplished.',
+    photos: [
+      { id: 'desk-1', note: 'one flower at a time' },
+      { id: 'desk-2', note: 'almost done' },
+      { id: 'rakhi-1', note: 'roses on the desk 🌹' },
+      { id: 'desk-3', note: 'mission accomplished 🌱' },
+    ],
+  },
+  {
+    id: 'keychain',
+    mood: 'sweet',
+    when: 'This week',
+    title: 'The keychain theory',
+    caption: 'You once said gifting a keychain starts a fight. Then you gifted one anyway. Still no fight. Still kept safe.',
+    photos: [
+      { id: 'keychain-1', note: 'sanda varuma? 🙂' },
+      { id: 'keychain-2', note: 'still safe 🦄' },
+    ],
+  },
 ];
 
 /** Six memories hidden inside balloons. */
+/** In the order they come out of the balloons: the first one popped is always "the red". */
 export const balloonMemories: { id: string; note: string }[] = [
+  { id: 'red-1', note: 'in red' },
   { id: 'laugh-1', note: 'that laugh' },
   { id: 'giggle-1', note: 'caught giggling' },
   { id: 'drinks-1', note: 'drinks first, always' },
   { id: 'flowers-1', note: 'flower girl' },
-  { id: 'red-1', note: 'in red' },
   { id: 'invites-4', note: 'carrom champion' },
 ];
 
 export const letterPhoto = { id: 'flowers-2', note: 'you' };
 export const cakeFramePhoto = 'lastyear-1';
-export const endingPhoto = { id: 'flowers-1', note: 'make it come true' };
+export const endingPhoto = { id: 'yes-1', note: 'make it come true' };
 
 /** Every image the experience needs, for preloading. */
 export function allPhotoUrls(size: 'src' | 'sm' = 'src'): string[] {
@@ -225,6 +343,7 @@ export const chapterBg: Partial<Record<string, BgId>> = {
   lastyear: 'star-jar',
   red: 'xmas-gold',
   flowers: 'cosmos',
-  invites: 'rangoli-hands',
   forever: 'heart-lights',
+  toy: 'heart-lights',
+  kids: 'desk-coffee',
 };

@@ -488,12 +488,418 @@
     {
       "id": "toy-heart",
       "src": "toy-heart.jpg",
-      "optional": true,
+      "focal": [
+        0.5,
+        0.56
+      ]
+    },
+    {
+      "id": "pink-1",
+      "src": "kri2/pink-1.jpg",
+      "focal": [
+        0.5,
+        0.3
+      ],
+      "_from": "IMG-20250220-WA0059(1).jpg"
+    },
+    {
+      "id": "pink-2",
+      "src": "kri2/pink-2.jpg",
+      "focal": [
+        0.5,
+        0.3
+      ],
+      "_from": "IMG-20250220-WA0060.jpg"
+    },
+    {
+      "id": "yellow-1",
+      "src": "kri2/yellow-1.jpg",
+      "focal": [
+        0.5,
+        0.42
+      ],
+      "_from": "IMG-20250606-WA0027.jpg"
+    },
+    {
+      "id": "campus-1",
+      "src": "kri2/campus-1.jpg",
+      "focal": [
+        0.5,
+        0.45
+      ],
+      "_from": "IMG-20250306-WA0013.jpg"
+    },
+    {
+      "id": "campus-2",
+      "src": "kri2/campus-2.jpg",
+      "focal": [
+        0.5,
+        0.45
+      ],
+      "_from": "IMG-20250225-WA0030.jpg"
+    },
+    {
+      "id": "campus-3",
+      "src": "kri2/campus-3.jpg",
+      "crop": [
+        0,
+        0.085,
+        1,
+        0.885
+      ],
+      "focal": [
+        0.5,
+        0.42
+      ],
+      "_from": "Screenshot_2026-12-20-21-26-30-55_1c337646f29875672b5a61192b9010f9.jpg"
+    },
+    {
+      "id": "campus-4",
+      "src": "kri2/campus-4.jpg",
       "focal": [
         0.5,
         0.5
       ],
-      "_note": "The toy of a boy giving a heart to a girl. Save the photo as photos-raw/toy-heart.jpg and run npm run photos: it appears tucked into the padlock."
+      "_from": "IMG-20260311-WA0026.jpg"
+    },
+    {
+      "id": "campus-5",
+      "src": "kri2/campus-5.jpg",
+      "crop": [
+        0.02,
+        0.215,
+        0.98,
+        0.9
+      ],
+      "focal": [
+        0.5,
+        0.6
+      ],
+      "_from": "Screenshot_2026-12-20-21-26-23-95_1c337646f29875672b5a61192b9010f9.jpg"
+    },
+    {
+      "id": "aviary-1",
+      "src": "kri2/aviary-1.jpg",
+      "focal": [
+        0.3,
+        0.5
+      ],
+      "_from": "IMG-20250827-WA0041.jpg"
+    },
+    {
+      "id": "aviary-2",
+      "src": "kri2/aviary-2.jpg",
+      "focal": [
+        0.6,
+        0.45
+      ],
+      "_from": "IMG-20250827-WA0038.jpg"
+    },
+    {
+      "id": "aviary-3",
+      "src": "kri2/aviary-3.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "_from": "IMG-20250827-WA0045.jpg"
+    },
+    {
+      "id": "aviary-4",
+      "src": "kri2/aviary-4.jpg",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "_from": "IMG-20250827-WA0042.jpg"
+    },
+    {
+      "id": "aviary-5",
+      "src": "kri2/aviary-5.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "_from": "IMG-20250827-WA0043.jpg"
+    },
+    {
+      "id": "aviary-6",
+      "src": "kri2/aviary-6.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "_from": "IMG-20250827-WA0044.jpg"
+    },
+    {
+      "id": "treats-4",
+      "src": "kri2/treats-4.jpg",
+      "focal": [
+        0.5,
+        0.4
+      ],
+      "_from": "IMG-20250228-WA0012.jpg"
+    },
+    {
+      "id": "treats-5",
+      "src": "kri2/treats-5.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "_from": "IMG-20251106-WA0018.jpg"
+    },
+    {
+      "id": "treats-6",
+      "src": "kri2/treats-6.jpg",
+      "focal": [
+        0.55,
+        0.35
+      ],
+      "_from": "IMG-20260129-WA0040.jpg"
+    },
+    {
+      "id": "varun-2",
+      "src": "kri2/varun-2.jpg",
+      "focal": [
+        0.5,
+        0.6
+      ],
+      "_from": "IMG-20251114-WA0017.jpg"
+    },
+    {
+      "id": "varun-3",
+      "src": "kri2/varun-3.jpg",
+      "focal": [
+        0.5,
+        0.6
+      ],
+      "_from": "IMG-20251114-WA0018.jpg"
+    },
+    {
+      "id": "varun-4",
+      "src": "kri2/varun-4.jpg",
+      "focal": [
+        0.5,
+        0.55
+      ],
+      "redact": [
+        [
+          0.32,
+          0.535,
+          0.44,
+          0.625
+        ]
+      ],
+      "_from": "IMG-20251114-WA0020.jpg"
+    },
+    {
+      "id": "varun-5",
+      "src": "kri2/varun-5.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "redact": [
+        [
+          0.3,
+          0.515,
+          0.45,
+          0.64
+        ]
+      ],
+      "_from": "IMG-20251114-WA0021.jpg"
+    },
+    {
+      "id": "yes-1",
+      "src": "kri2/yes-1.jpg",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "_from": "IMG-20251204-WA0043.jpg"
+    },
+    {
+      "id": "yes-2",
+      "src": "kri2/yes-2.jpg",
+      "focal": [
+        0.5,
+        0.4
+      ],
+      "_from": "IMG-20251204-WA0044.jpg"
+    },
+    {
+      "id": "yes-3",
+      "src": "kri2/yes-3.jpg",
+      "focal": [
+        0.5,
+        0.4
+      ],
+      "_from": "IMG-20251204-WA0019.jpg"
+    },
+    {
+      "id": "beach-1",
+      "src": "kri2/beach-1.jpg",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "_from": "IMG-20251230-WA0022.jpg"
+    },
+    {
+      "id": "beach-2",
+      "src": "kri2/beach-2.jpg",
+      "focal": [
+        0.5,
+        0.45
+      ],
+      "_from": "IMG-20251230-WA0018.jpg"
+    },
+    {
+      "id": "beach-3",
+      "src": "kri2/beach-3.jpg",
+      "focal": [
+        0.65,
+        0.45
+      ],
+      "_from": "IMG-20251228-WA0003.jpg"
+    },
+    {
+      "id": "invites-6",
+      "src": "kri2/invites-6.jpg",
+      "focal": [
+        0.5,
+        0.12
+      ],
+      "_from": "IMG-20260129-WA0011.jpg"
+    },
+    {
+      "id": "toy-1",
+      "src": "kri2/toy-1.jpg",
+      "focal": [
+        0.5,
+        0.45
+      ],
+      "_from": "IMG-20260311-WA0013.jpg"
+    },
+    {
+      "id": "toy-2",
+      "src": "kri2/toy-2.jpg",
+      "focal": [
+        0.5,
+        0.55
+      ],
+      "_from": "IMG-20260311-WA0008.jpg"
+    },
+    {
+      "id": "toy-3",
+      "src": "kri2/toy-3.jpg",
+      "focal": [
+        0.5,
+        0.4
+      ],
+      "_from": "IMG-20260311-WA0010.jpg"
+    },
+    {
+      "id": "toy-4",
+      "src": "kri2/toy-4.jpg",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "_from": "IMG-20260311-WA0011.jpg"
+    },
+    {
+      "id": "toy-5",
+      "src": "kri2/toy-5.jpg",
+      "crop": [
+        0.04,
+        0.06,
+        0.98,
+        0.94
+      ],
+      "focal": [
+        0.42,
+        0.5
+      ],
+      "_from": "IMG-20261118-WA0023.jpg"
+    },
+    {
+      "id": "desk-1",
+      "src": "kri2/desk-1.jpg",
+      "focal": [
+        0.6,
+        0.6
+      ],
+      "_from": "IMG-20260526-WA0025.jpg"
+    },
+    {
+      "id": "desk-2",
+      "src": "kri2/desk-2.jpg",
+      "focal": [
+        0.5,
+        0.55
+      ],
+      "_from": "IMG-20260526-WA0026.jpg"
+    },
+    {
+      "id": "keychain-2",
+      "src": "kri2/keychain-2.jpg",
+      "crop": [
+        0,
+        0.085,
+        1,
+        0.885
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "_from": "Screenshot_2026-12-20-20-55-53-23_1c337646f29875672b5a61192b9010f9.jpg"
+    },
+    {
+      "id": "kids-1",
+      "clip": "kri2/kids-1.mp4",
+      "poster": 14.6,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "_from": "AQOapvRyILpP7Ca8dFs8fj6r….mp4"
+    },
+    {
+      "id": "rakhi-1",
+      "clip": "kri2/rakhi-1.mp4",
+      "poster": 2.0,
+      "crop": [
+        0.07,
+        0.105,
+        0.93,
+        0.95
+      ],
+      "focal": [
+        0.5,
+        0.55
+      ],
+      "_from": "AQPMV-hfxu3s47qDJUSR3q9m….mp4"
+    },
+    {
+      "id": "desk-3",
+      "clip": "kri2/desk-3.mp4",
+      "poster": 17.6,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "_from": "snapgram.io_343935271634….mp4"
+    },
+    {
+      "id": "red-5",
+      "src": "IMG-20241227-WA0020.jpg",
+      "focal": [
+        0.5,
+        0.32
+      ]
     }
   ]
 }

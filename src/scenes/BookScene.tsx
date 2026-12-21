@@ -3,6 +3,8 @@ import gsap from 'gsap';
 import type { SceneProps } from '../App';
 import { audio } from '../audio/engine';
 import { music } from '../audio/music';
+import { hasVideo, videoSource } from '../data/videos';
+import { FONTS, fontReady } from '../lib/fonts';
 import { content } from '../content';
 import { backgrounds } from '../data/backgrounds';
 import { chapters, photo } from '../data/story';
@@ -122,14 +124,14 @@ function photoPage(img: HTMLImageElement, caption: string, seed: number, spine: 
   ctx.translate(cx, cy + h / 2 + 62);
   ctx.rotate((r() - 0.5) * 0.06);
   ctx.fillStyle = 'rgba(30, 40, 72, 0.9)';
-  ctx.font = '34px Kavivanar';
+  ctx.font = `600 40px ${FONTS.hand}`;
   ctx.textAlign = 'center';
   ctx.fillText(caption, 0, 0);
   ctx.restore();
   return c;
 }
 
-/** The first page: an ex libris with a little kolam. */
+/** The first page: an ex libris, in ink, with a small heart. */
 function prologuePage(line1: string, name: string) {
   const c = document.createElement('canvas');
   c.width = PW;
@@ -138,28 +140,28 @@ function prologuePage(line1: string, name: string) {
   paper(ctx, 'right');
   ctx.fillStyle = 'rgba(30, 40, 72, 0.88)';
   ctx.textAlign = 'center';
-  ctx.font = '30px Kavivanar';
+  ctx.font = `500 36px ${FONTS.hand}`;
   ctx.fillText(line1, PW * 0.6, PH * 0.36);
-  ctx.font = '62px Kavivanar';
-  ctx.fillText(name, PW * 0.6, PH * 0.45);
-  // a small pulli kolam: 3x3 dots with loops
+  ctx.font = `600 76px ${FONTS.hand}`;
+  ctx.fillText(name, PW * 0.6, PH * 0.46);
+  // a small inked heart on a short rule
   const cx = PW * 0.6;
-  const cy = PH * 0.62;
-  const gap = 30;
-  ctx.strokeStyle = 'rgba(30, 40, 72, 0.75)';
+  const cy = PH * 0.6;
+  ctx.strokeStyle = 'rgba(30, 40, 72, 0.7)';
   ctx.lineWidth = 2;
-  for (let i = -1; i <= 1; i++)
-    for (let j = -1; j <= 1; j++) {
-      ctx.beginPath();
-      ctx.arc(cx + i * gap, cy + j * gap, 2.6, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(30, 40, 72, 0.8)';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(cx + i * gap, cy + j * gap, gap * 0.48, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(cx, cy, gap * 1.95, 0, Math.PI * 2);
+  ctx.moveTo(cx - 110, cy);
+  ctx.lineTo(cx - 28, cy);
+  ctx.moveTo(cx + 28, cy);
+  ctx.lineTo(cx + 110, cy);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + 14);
+  ctx.bezierCurveTo(cx - 20, cy + 2, cx - 18, cy - 14, cx - 8, cy - 14);
+  ctx.bezierCurveTo(cx - 3, cy - 14, cx, cy - 10, cx, cy - 7);
+  ctx.bezierCurveTo(cx, cy - 10, cx + 3, cy - 14, cx + 8, cy - 14);
+  ctx.bezierCurveTo(cx + 18, cy - 14, cx + 20, cy + 2, cx, cy + 14);
   ctx.stroke();
   return c;
 }
@@ -212,9 +214,9 @@ export default function BookScene({ next }: SceneProps) {
     music.play('book', 2.5);
     let alive = true;
     (async () => {
-      await document.fonts.load('34px Kavivanar').catch(() => {});
+      await Promise.all([fontReady(`600 40px ${FONTS.hand}`), fontReady(`500 36px ${FONTS.hand}`)]);
       const ids: { id: string; note: string }[] = [];
-      for (const ch of chapters) for (const p of ch.photos) if (!['series-1', 'varun-1', 'keychain-1'].includes(p.id)) ids.push(p);
+      for (const ch of chapters) for (const p of ch.photos) if (!/^(series-|varun-|keychain-|campus-5|kids-|rakhi-|desk-3)/.test(p.id)) ids.push(p); // screenshots and stories stay out of the notebook
       const pick = ids.filter((_, i) => i % Math.max(1, Math.floor(ids.length / 27)) === 0).slice(0, 27);
       const [open, ...imgs] = await Promise.all([load(backgrounds['book-open'].src), ...pick.map((p) => load(photo(p.id).sm).catch(() => null))]);
       if (!alive) return;
@@ -252,8 +254,8 @@ export default function BookScene({ next }: SceneProps) {
       setTimeout(() => setStage('landed'), 450);
     };
     const stop = rafLoop((dt) => r.update(dt));
-    // let the open spread settle into view, then riffle
-    const t = setTimeout(() => r.start(), 900);
+    // let the open spread settle into view, then riffle (straight away when the wind was already turning them)
+    const t = setTimeout(() => r.start(), hasVideo('book-wind') ? 350 : 900);
     return () => {
       clearTimeout(t);
       stop();
@@ -293,32 +295,38 @@ export default function BookScene({ next }: SceneProps) {
     if (stage !== 'cover' || !ready) return;
     audio.paper(0.1);
     vibrate(12);
-    gsap.to(coverRef.current, { opacity: 0, scale: 1.06, duration: 0.9, ease: 'power2.in' });
-    gsap.fromTo(openRef.current, { opacity: 0 }, { opacity: 1, duration: 0.9, delay: 0.35, ease: 'power1.out' });
-    setTimeout(() => setStage('riffle'), 400);
+    // push in on the fluttering pages and match-cut into her own pages riffling
+    gsap.to(coverRef.current, { opacity: 0, scale: wind ? 1.14 : 1.06, duration: wind ? 1.2 : 0.9, ease: 'power2.in' });
+    gsap.fromTo(openRef.current, { opacity: 0 }, { opacity: 1, duration: 0.9, delay: wind ? 0.45 : 0.35, ease: 'power1.out' });
+    setTimeout(() => setStage('riffle'), wind ? 250 : 400);
   };
 
   const coverImg = backgrounds['book-closed'];
+  const wind = hasVideo('book-wind') ? videoSource('book-wind', portrait) : null;
   const openImg = backgrounds['book-open'];
 
   return (
     <section className={`scene book stage-${stage}`}>
-      {/* the closed book */}
+      {/* 5 pm, on the beach: the wind is already turning the pages (falls back to the closed book photo) */}
       <div ref={coverRef} className="bk-layer" aria-hidden={stage !== 'cover'} style={{ pointerEvents: stage === 'cover' ? 'auto' : 'none' }}>
-        {coverFrame.letterbox && <div className="bk-fill" style={{ backgroundImage: `url(${coverImg.src})` }} />}
+        {wind ? (
+          <div className="bk-wind" onClick={openBook}>
+            <img className="bk-wind-media" src={wind.poster} alt="" style={{ objectPosition: wind.position }} />
+            <video className="bk-wind-media" src={wind.src} poster={wind.poster} muted loop playsInline autoPlay preload="auto" disablePictureInPicture style={{ objectPosition: wind.position }} />
+            <div className="bk-wind-shade" />
+          </div>
+        ) : (
+          <>
+        {coverFrame.letterbox && <div className="bk-fill" />}
         <div className="bk-photo" style={{ transform: tf(coverFrame) }} onClick={openBook}>
           <img src={coverImg.src} alt="" width={1920} height={1920} draggable={false} className={coverFrame.letterbox ? 'is-boxed' : ''} />
           <div className="bk-title" style={{ width: TITLE_W, height: TITLE_H, transform: quadTransform(TITLE_W, TITLE_H, COVER) }}>
-            <span className="bk-emblem" aria-hidden="true">
-              <svg viewBox="-60 -60 120 120" width="150" height="150">
-                {[-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => <circle key={`${i}${j}`} cx={i * 34} cy={j * 34} r="15" />))}
-                <circle cx="0" cy="0" r="56" />
-              </svg>
-            </span>
             <span className="bk-name">{content.finale.name}</span>
             <span className="bk-vol">{c.volume}</span>
           </div>
         </div>
+          </>
+        )}
         <div className="bk-cover-ui">
           <p className="lede bk-lede">{c.lede}</p>
           <button className="btn btn-solid" onClick={openBook} disabled={!ready}>
@@ -329,7 +337,7 @@ export default function BookScene({ next }: SceneProps) {
 
       {/* the open book: real photograph underneath, 3D pages on top while riffling */}
       <div ref={openRef} className="bk-layer bk-open" style={{ opacity: 0, pointerEvents: stage === 'cover' ? 'none' : 'auto' }}>
-        {openFrame.letterbox && <div className="bk-fill" style={{ backgroundImage: `url(${openImg.src})` }} />}
+        {openFrame.letterbox && <div className="bk-fill" />}
         <div ref={openPhotoRef} className="bk-photo" style={{ transform: tf(openFrame) }}>
           <img src={openImg.src} alt="" width={1920} height={1920} draggable={false} className={openFrame.letterbox ? 'is-boxed' : ''} />
           <div ref={writeRef} className="bk-writing" aria-label={c.write.join(' ')}>

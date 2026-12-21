@@ -23,7 +23,7 @@ export function FilmOverlay({ onClose }: { onClose: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    music.stop(0.5);
+    music.stop(0.9); // the film's own song fades in under it
     const v = video.current!;
     v.play().catch(() => {
       /* the controls are there if autoplay with sound is refused */

@@ -54,6 +54,8 @@ Put 'photos' '*.mp4' 'video/mp4'
 Put 'bg' '*.webp' 'image/webp'
 Put 'audio' '*.mp3' 'audio/mpeg'
 Put 'film' '*.mp4' 'video/mp4'
+Put 'video' '*.mp4' 'video/mp4'
+Put 'video' '*.webp' 'image/webp'
 Put 'film' '*.jpg' 'image/jpeg'
 if (Test-Path 'dist/og.jpg') { aws s3 cp dist/og.jpg "$S3/og.jpg" --content-type image/jpeg --cache-control $Week --only-show-errors }
 aws s3 cp dist/favicon.svg "$S3/favicon.svg" --content-type image/svg+xml --cache-control $Week --only-show-errors

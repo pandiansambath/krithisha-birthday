@@ -27,7 +27,10 @@
   including the film, credits, alt text and the link preview.
 - Keep her name spelled **Krithisha**. Tamil text must stay in Tamil script (Tiro Tamil / Kavivanar fonts).
 - Thirukkural verses are quoted exactly as in `src/data/kurals.ts`; English lines there are renderings.
-- The `varun-1` photo stays pixelated (a private person's face). Keep the `redact` entry in `photos.config.json`.
+- The Operation Unmask photos `varun-1`, `varun-4` and `varun-5` stay pixelated (a private person's face, and an AI's
+  guess at it). Keep their `redact` entries in `photos.config.json`.
+- Ravi asked for the Children's Day napkin and the Raksha Bandhan story (21 Dec): they are in, as her own stories.
+  Our own words (captions, notes, the film) still never mention the sender.
 
 ## Code
 - TypeScript strict; `npm run build:check` must pass.

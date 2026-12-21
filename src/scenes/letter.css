@@ -131,6 +131,16 @@
   background: radial-gradient(circle at 34% 30%, #ec5a70 0%, #c22740 30%, #93142b 66%, #6c0b1c 100%);
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4), inset 0 2px 3px rgba(255, 190, 200, 0.4), inset 0 -4px 8px rgba(60, 0, 10, 0.55);
 }
+/* her initial, pressed into the wax */
+.seal-mark {
+  position: relative;
+  z-index: 1;
+  font-family: var(--script);
+  line-height: 1;
+  margin-top: 0.08em;
+  color: #7a0d20;
+  text-shadow: 0 1px 0 rgba(255, 170, 182, 0.55), 0 -1px 0 rgba(60, 0, 10, 0.5);
+}
 .seal-wax::before {
   content: '';
   position: absolute;
@@ -239,11 +249,12 @@
   -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--p) * 130% - 30%), transparent calc(var(--p) * 130%));
   mask-image: linear-gradient(90deg, #000 calc(var(--p) * 130% - 30%), transparent calc(var(--p) * 130%));
 }
-.letter-kolam {
-  position: absolute;
-  left: 18px;
-  bottom: 18px;
-  pointer-events: none;
+.letter-flourish {
+  display: block;
+  width: min(220px, 60%);
+  height: auto;
+  margin: 18px auto 0;
+  color: rgba(176, 124, 56, 0.55);
 }
 .letter-actions {
   clear: both;

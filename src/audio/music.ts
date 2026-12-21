@@ -8,6 +8,7 @@
 import { audio } from './engine';
 import { config } from '../config';
 import type { MoodName } from '../data/story';
+import { videos } from '../data/videos';
 import musicData from '../data/music.generated.json';
 
 export interface TrackInfo {
@@ -160,7 +161,7 @@ interface Mood {
   gain: number;
 }
 
-const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending'>, Mood> = {
+const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending' | 'breeze'>, Mood> = {
   night: {
     bpm: 54, meter: 4, key: 62, scale: 'major', prog: [0, 3, 5, 3], reverb: 0.75, gain: 0.85,
     layers: [
@@ -270,7 +271,7 @@ const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending'>, Mood> =
   },
 };
 
-const MOODS: Record<MoodName, Mood> = { ...MOODS_BASE, party: MOODS_BASE.playful, book: MOODS_BASE.nostalgic, ending: MOODS_BASE.romantic };
+const MOODS: Record<MoodName, Mood> = { ...MOODS_BASE, party: MOODS_BASE.playful, book: MOODS_BASE.nostalgic, ending: MOODS_BASE.romantic, breeze: MOODS_BASE.nostalgic };
 
 // ── melody writer ───────────────────────────────────────────
 const RHYTHMS: Record<3 | 4, Record<'sparse' | 'medium' | 'busy', number[][]>> = {
@@ -591,6 +592,11 @@ class Music {
   }
 
   private trackFor(mood: MoodName): { id: string; src: string } | null {
+    // the breeze: the soundtrack of your own nature clip (trees in the wind)
+    if (mood === 'breeze') {
+      const v = videos['nature-sky'] ?? videos['nature-golden'];
+      return v?.audio ? { id: 'breeze', src: v.audio } : null;
+    }
     const custom = (config.moodTracks as Partial<Record<MoodName, string>>)[mood];
     if (custom) return { id: custom, src: custom };
     const id = TRACK_FOR[mood];
@@ -620,7 +626,8 @@ class Music {
     const ctx = audio.context;
     const bus = audio.musicBus?.();
     if (ctx && bus && !this.ducked) bus.gain.setTargetAtTime(MUSIC_LEVEL, ctx.currentTime, 0.3);
-    if (!ctx) {
+    if (!ctx || ctx.state !== 'running') {
+      // no gesture yet: play it the moment the first tap unlocks sound
       this.pending = { mood, fade };
       return;
     }
@@ -660,7 +667,7 @@ class Music {
       start: () => {
         this.stop(0.6);
         t.el.currentTime = 0;
-        t.fadeIn(ctx, 0.02);
+        t.fadeIn(ctx, 0.85); // a soft rise that reaches full volume on the first hit
       },
       stop: (fade: number) => t.fadeOut(ctx, fade),
     };

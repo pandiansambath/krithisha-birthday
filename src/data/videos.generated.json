@@ -1,0 +1,312 @@
+{
+ "night-moon": {
+  "src": "video/night-moon.mp4",
+  "poster": "video/night-moon.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 23.94,
+  "focal": [
+   0.45,
+   0.4
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/night-moon-p.mp4",
+  "posterP": "video/night-moon-p.webp",
+  "wP": 720,
+  "hP": 1280
+ },
+ "night-tree": {
+  "src": "video/night-tree.mp4",
+  "poster": "video/night-tree.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 12.55,
+  "focal": [
+   0.3,
+   0.5
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/night-tree-p.mp4",
+  "posterP": "video/night-tree-p.webp",
+  "wP": 606,
+  "hP": 1080
+ },
+ "date-burst": {
+  "src": "video/date-burst.mp4",
+  "poster": "video/date-burst.webp",
+  "w": 1280,
+  "h": 720,
+  "duration": 6.5,
+  "focal": [
+   0.48,
+   0.45
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/date-burst-p.mp4",
+  "posterP": "video/date-burst-p.webp",
+  "wP": 404,
+  "hP": 720
+ },
+ "date-dust": {
+  "src": "video/date-dust.mp4",
+  "poster": "video/date-dust.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 8.8,
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/date-dust-p.mp4",
+  "posterP": "video/date-dust-p.webp",
+  "wP": 720,
+  "hP": 1280
+ },
+ "diya-flame": {
+  "src": "video/diya-flame.mp4",
+  "poster": "video/diya-flame.webp",
+  "w": 1280,
+  "h": 720,
+  "duration": 10.84,
+  "focal": [
+   0.25,
+   0.5
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/diya-flame-p.mp4",
+  "posterP": "video/diya-flame-p.webp",
+  "wP": 404,
+  "hP": 720
+ },
+ "balloon-sky": {
+  "src": "video/balloon-sky.mp4",
+  "poster": "video/balloon-sky.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 12.55,
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/balloon-sky-p.mp4",
+  "posterP": "video/balloon-sky-p.webp",
+  "wP": 720,
+  "hP": 1280
+ },
+ "mem-flowers-sea": {
+  "src": "video/mem-flowers-sea.mp4",
+  "poster": "video/mem-flowers-sea.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 10.84,
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/mem-flowers-sea-p.mp4",
+  "posterP": "video/mem-flowers-sea-p.webp",
+  "wP": 720,
+  "hP": 1280
+ },
+ "mem-leaves-sky": {
+  "src": "video/mem-leaves-sky.mp4",
+  "poster": "video/mem-leaves-sky.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 10.83,
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/mem-leaves-sky-p.mp4",
+  "posterP": "video/mem-leaves-sky-p.webp",
+  "wP": 720,
+  "hP": 1280
+ },
+ "mem-blossom": {
+  "src": "video/mem-blossom.mp4",
+  "poster": "video/mem-blossom.webp",
+  "w": 1280,
+  "h": 720,
+  "duration": 10.84,
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "credit": "Pixabay"
+ },
+ "mem-forest": {
+  "src": "video/mem-forest.mp4",
+  "poster": "video/mem-forest.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 10.8,
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/mem-forest-p.mp4",
+  "posterP": "video/mem-forest-p.webp",
+  "wP": 720,
+  "hP": 1280
+ },
+ "book-wind": {
+  "src": "video/book-wind.mp4",
+  "poster": "video/book-wind.webp",
+  "w": 1280,
+  "h": 720,
+  "duration": 14.73,
+  "focal": [
+   0.36,
+   0.5
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/book-wind-p.mp4",
+  "posterP": "video/book-wind-p.webp",
+  "wP": 404,
+  "hP": 720
+ },
+ "blossom-dusk": {
+  "src": "video/blossom-dusk.mp4",
+  "poster": "video/blossom-dusk.webp",
+  "w": 1280,
+  "h": 720,
+  "duration": 11.54,
+  "focal": [
+   0.62,
+   0.5
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/blossom-dusk-p.mp4",
+  "posterP": "video/blossom-dusk-p.webp",
+  "wP": 404,
+  "hP": 720
+ },
+ "wheat-sun": {
+  "src": "video/wheat-sun.mp4",
+  "poster": "video/wheat-sun.webp",
+  "w": 1280,
+  "h": 720,
+  "duration": 9.8,
+  "focal": [
+   0.5,
+   0.45
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/wheat-sun-p.mp4",
+  "posterP": "video/wheat-sun-p.webp",
+  "wP": 404,
+  "hP": 720
+ },
+ "gold-bokeh": {
+  "src": "video/gold-bokeh.mp4",
+  "poster": "video/gold-bokeh.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 8.83,
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/gold-bokeh-p.mp4",
+  "posterP": "video/gold-bokeh-p.webp",
+  "wP": 720,
+  "hP": 1280
+ },
+ "fireworks-show": {
+  "src": "video/fireworks-show.mp4",
+  "poster": "video/fireworks-show.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 14.35,
+  "focal": [
+   0.5,
+   0.45
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/fireworks-show-p.mp4",
+  "posterP": "video/fireworks-show-p.webp",
+  "wP": 720,
+  "hP": 1280
+ },
+ "nature-sky": {
+  "src": "video/nature-sky.mp4",
+  "poster": "video/nature-sky.webp",
+  "w": 1080,
+  "h": 720,
+  "duration": 10.53,
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "credit": "Your clip (Instagram), caption removed",
+  "audio": "audio/tracks/clip-nature-sky.mp3"
+ },
+ "nature-golden": {
+  "src": "video/nature-golden.mp4",
+  "poster": "video/nature-golden.webp",
+  "w": 944,
+  "h": 718,
+  "duration": 12.5,
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "credit": "Your clip (Instagram), caption removed",
+  "audio": "audio/tracks/clip-nature-golden.mp3"
+ },
+ "mem-sparkler": {
+  "src": "video/mem-sparkler.mp4",
+  "poster": "video/mem-sparkler.webp",
+  "w": 1920,
+  "h": 1012,
+  "duration": 12.85,
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/mem-sparkler-p.mp4",
+  "posterP": "video/mem-sparkler-p.webp",
+  "wP": 720,
+  "hP": 1280
+ },
+ "mem-coffee": {
+  "src": "video/mem-coffee.mp4",
+  "poster": "video/mem-coffee.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 12.8,
+  "focal": [
+   0.32,
+   0.6
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/mem-coffee-p.mp4",
+  "posterP": "video/mem-coffee-p.webp",
+  "wP": 720,
+  "hP": 1280
+ },
+ "mem-sea-sunset": {
+  "src": "video/mem-sea-sunset.mp4",
+  "poster": "video/mem-sea-sunset.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 12.52,
+  "focal": [
+   0.62,
+   0.45
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/mem-sea-sunset-p.mp4",
+  "posterP": "video/mem-sea-sunset-p.webp",
+  "wP": 720,
+  "hP": 1280
+ }
+}

@@ -3,6 +3,7 @@
 // geometry is lathed, piped along spirals, or extruded.
 
 import * as THREE from 'three';
+import { FONTS, fontReady } from '../lib/fonts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -343,7 +344,7 @@ export function nameTopper(name: string, mat: THREE.MeshStandardMaterial) {
   g.lineWidth = 16;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = '210px Kavivanar';
+  g.font = `230px ${FONTS.script}`;
   g.strokeText(name, 512, 168);
   g.fillText(name, 512, 168);
   // a little heart over the end
@@ -359,7 +360,7 @@ export function nameTopper(name: string, mat: THREE.MeshStandardMaterial) {
   draw();
   const alpha = new THREE.CanvasTexture(c);
   // redraw once the handwriting font has arrived
-  document.fonts?.load('210px Kavivanar').then(() => {
+  fontReady(`230px ${FONTS.script}`, name).then(() => {
     draw();
     alpha.needsUpdate = true;
   });
