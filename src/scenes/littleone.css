@@ -1,0 +1,234 @@
+.littleone {
+  background: radial-gradient(90% 60% at 50% 40%, rgba(58, 24, 48, 0.25) 0%, rgba(28, 12, 28, 0.4) 55%, rgba(11, 6, 16, 0.75) 100%);
+}
+.lo-bokeh {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: blur(0.5px);
+}
+.jr-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform;
+  z-index: 3;
+}
+.jr-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 18px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  opacity: 0;
+}
+.jr-cap {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: calc(100% + 12px);
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.12;
+  text-align: center;
+  color: var(--zari-light);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+  text-wrap: balance;
+  opacity: 0;
+}
+.jr-title {
+  margin: 0;
+  font-size: clamp(26px, 7.6vw, 34px);
+  line-height: 1.1;
+  color: var(--zari-light);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+.jr-sub {
+  margin: 6px 0 0;
+  font-family: var(--hand);
+  font-size: 20px;
+  color: rgba(255, 236, 222, 0.82);
+  white-space: nowrap;
+}
+.jr-arrow {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--zari-light);
+  opacity: 0;
+  z-index: 4;
+  filter: drop-shadow(0 0 6px rgba(243, 217, 155, 0.6));
+}
+.jr-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 0 26px;
+  text-align: center;
+  z-index: 5;
+}
+.jr-promo {
+  margin: 0;
+  max-width: 30ch;
+  font-style: italic;
+  font-size: var(--fs-l);
+  line-height: 1.35;
+  color: rgba(255, 236, 222, 0.92);
+  opacity: 0;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
+}
+.lo-line {
+  margin: 0;
+  max-width: 22ch;
+  font-size: var(--fs-xl);
+  line-height: 1.3;
+  color: var(--malli);
+  text-wrap: balance;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.7), 0 0 40px rgba(255, 170, 190, 0.25);
+}
+@media (min-aspect-ratio: 9/10) {
+  .lo-line {
+    max-width: 30ch;
+  }
+}
+.lo-word {
+  display: inline-block;
+  opacity: 0;
+  white-space: pre;
+}
+.lo-btn {
+  transition: opacity 1s ease;
+}
+
+/* ── the Amma card: a scan monitor inside a polaroid ── */
+.amma-card {
+  transform: none;
+}
+.amma-screen {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(80% 70% at 50% 45%, #2c1423 0%, #12080f 70%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3), inset 0 2px 14px rgba(0, 0, 0, 0.6);
+}
+.amma-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(40% 32% at 50% 40%, rgba(255, 150, 175, 0.35), transparent 70%);
+  animation: amma-beat 0.42s ease-out infinite;
+}
+.amma-heart {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: 26%;
+  transform: translate(-50%, -50%);
+  fill: #ff8fae;
+  filter: drop-shadow(0 0 10px rgba(255, 140, 170, 0.9));
+  animation: amma-beat 0.42s ease-out infinite;
+}
+@keyframes amma-beat {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  18% {
+    transform: translate(-50%, -50%) scale(1.16);
+  }
+  34% {
+    transform: translate(-50%, -50%) scale(1.02);
+  }
+  48% {
+    transform: translate(-50%, -50%) scale(1.09);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+.amma-glow {
+  transform-origin: center;
+}
+.amma-glow {
+  animation-name: amma-glow;
+}
+@keyframes amma-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+.ecg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58%;
+  width: 100%;
+  height: 22%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+.ecg path {
+  fill: none;
+  stroke: #7dffc8;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px rgba(125, 255, 200, 0.9));
+  vector-effect: non-scaling-stroke;
+}
+.ecg-scroll {
+  animation: ecg-move 3.36s linear infinite;
+}
+@keyframes ecg-move {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-320px);
+  }
+}
+.feet {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 26%;
+  transform: translateX(-50%);
+  fill: rgba(255, 214, 226, 0.85);
+  filter: drop-shadow(0 0 6px rgba(255, 170, 200, 0.6));
+}
+.amma-note {
+  font-family: var(--hand);
+  color: #8a2a4a;
+  font-size: calc(var(--w) * 0.09);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ecg-scroll,
+  .amma-heart,
+  .amma-glow,
+  .lo-bokeh {
+    filter: none;
+  }
+}
+
+.lo-kural {
+  border-left: none !important;
+  padding-left: 0 !important;
+  margin-top: 0 !important;
+  text-align: center !important;
+  max-width: 38ch !important;
+}
+.lo-kural .kcard-ta {
+  font-size: clamp(0.98rem, 4vw, 1.15rem);
+}
+.lo-kural .kcard-en {
+  font-size: clamp(0.86rem, 3.4vw, 0.98rem);
+}

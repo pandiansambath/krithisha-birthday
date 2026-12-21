@@ -1,0 +1,37 @@
+{
+  "name": "krithisha-birthday",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A locked little universe for Krithisha's birthday \u2014 23 December.",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "build:check": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "photos": "node scripts/process-photos.mjs",
+    "typecheck": "tsc --noEmit",
+    "assets": "node scripts/process-assets.mjs"
+  },
+  "dependencies": {
+    "@fontsource/kavivanar": "^5.3.1",
+    "@fontsource/tiro-tamil": "^5.3.1",
+    "gsap": "^3.15.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

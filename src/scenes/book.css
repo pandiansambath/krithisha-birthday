@@ -1,0 +1,169 @@
+.book {
+  background: #120b08;
+}
+.bk-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 45%;
+}
+.bk-fill {
+  position: absolute;
+  inset: -40px;
+  background: center / cover no-repeat;
+  filter: blur(40px) brightness(0.38) saturate(1.05);
+}
+.bk-photo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1920px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+/* soft edges where the photo meets the blurred fill */
+.bk-photo.is-boxed {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%), linear-gradient(180deg, transparent 0, #000 4%, #000 96%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%), linear-gradient(180deg, transparent 0, #000 4%, #000 96%, transparent 100%);
+  mask-composite: intersect;
+}
+.stage-cover .bk-photo {
+  cursor: pointer;
+}
+.bk-photo img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1920px;
+  user-select: none;
+}
+.bk-photo img.is-boxed {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%), linear-gradient(180deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%), linear-gradient(180deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* gold foil hot-stamped onto the linen */
+.bk-title {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 230px;
+  gap: 40px;
+  pointer-events: none;
+}
+.bk-name,
+.bk-vol,
+.bk-emblem {
+  background: linear-gradient(112deg, #7d5a20 0%, #d9b066 18%, #fff2c8 28%, #c9963f 40%, #f3d48a 54%, #9a6f2c 70%, #ecc97f 86%, #8a6424 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foil 7s linear infinite;
+  filter: drop-shadow(0 1.5px 0 rgba(255, 255, 255, 0.45)) drop-shadow(0 -1.5px 0 rgba(80, 55, 20, 0.35)) drop-shadow(0 3px 4px rgba(60, 40, 10, 0.18));
+}
+@keyframes foil {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 260% 0;
+  }
+}
+.bk-emblem {
+  display: block;
+}
+.bk-emblem svg {
+  display: block;
+  fill: none;
+  stroke: #c9963f;
+  stroke-width: 4;
+}
+.bk-name {
+  font-family: var(--serif);
+  font-size: 168px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.bk-vol {
+  font-family: var(--serif);
+  font-size: 46px;
+  letter-spacing: 0.14em;
+}
+
+.bk-cover-ui {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(40px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 0 24px;
+  text-align: center;
+}
+.bk-lede {
+  margin: 0;
+  color: rgba(255, 244, 228, 0.94);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+}
+
+.bk-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ink on the real notebook page */
+.bk-writing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bk-ink {
+  position: absolute;
+  font-family: var(--hand);
+  font-size: 37px;
+  line-height: 50px;
+  white-space: nowrap;
+  color: rgba(26, 36, 70, 0.9);
+  text-shadow: 0 0 0.6px rgba(26, 36, 70, 0.55);
+  clip-path: inset(-20% 100% -20% 0);
+  transform: rotate(-0.6deg);
+  transform-origin: 0 50%;
+}
+
+.bk-next {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(36px + var(--safe-bottom));
+  display: flex;
+  justify-content: center;
+  animation: bk-up 0.9s ease both;
+}
+@keyframes bk-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bk-name,
+  .bk-vol,
+  .bk-emblem {
+    animation: none;
+  }
+}

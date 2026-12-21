@@ -1,0 +1,48 @@
+.kural {
+  cursor: pointer;
+  background: radial-gradient(80% 60% at 50% 45%, rgba(243, 217, 155, 0.08), transparent 70%);
+}
+.kural .center-stack {
+  gap: 24px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.kural-quote {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 2.3rem;
+  align-items: center;
+  color: var(--zari-light);
+  text-shadow: 0 0 30px rgba(216, 162, 74, 0.25);
+}
+.kural-line {
+  --p: 0;
+  display: block;
+  white-space: nowrap;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--p) * 120% - 20%), transparent calc(var(--p) * 120%));
+  mask-image: linear-gradient(90deg, #000 calc(var(--p) * 120% - 20%), transparent calc(var(--p) * 120%));
+}
+.kural-quote.is-wrapped {
+  font-size: clamp(1.2rem, 5.2vw, 1.5rem);
+}
+.kural-quote.is-wrapped .kural-line {
+  white-space: normal;
+  text-wrap: balance;
+}
+.kural-en {
+  font-style: italic;
+  font-size: var(--fs-l);
+  line-height: 1.45;
+  color: rgba(251, 246, 234, 0.9);
+  opacity: 0;
+  max-width: 28ch;
+}
+.kural-src {
+  opacity: 0;
+  margin-top: -8px;
+}
+.kural-next {
+  transition: opacity 0.8s ease;
+}

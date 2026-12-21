@@ -1,0 +1,203 @@
+.gate .center-stack {
+  gap: 26px;
+}
+.gate-kolam {
+  touch-action: none;
+  transition: filter 1.2s ease;
+}
+.gate-kolam.is-ready {
+  animation: kolam-breathe 4.2s ease-in-out infinite;
+}
+@keyframes kolam-breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(216, 162, 74, 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 18px rgba(243, 217, 155, 0.45));
+  }
+}
+.gate .display {
+  max-width: 14ch;
+  color: var(--zari-light);
+}
+.gate-open {
+  margin-top: 6px;
+  font-size: var(--fs-l);
+  padding: 0.75em 2.2em;
+}
+.gate-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.countdown {
+  display: flex;
+  gap: clamp(14px, 4vw, 30px);
+  justify-content: center;
+  align-items: flex-start;
+}
+.cd-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 2.4ch;
+}
+.cd-num {
+  display: inline-flex;
+  font-size: clamp(2.6rem, 11vw, 4.2rem);
+  line-height: 1;
+  color: var(--zari);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 24px rgba(216, 162, 74, 0.35);
+}
+.cd-digit {
+  display: inline-block;
+  min-width: 0.6em;
+  text-align: center;
+  animation: digit-in 0.5s var(--ease-out);
+}
+@keyframes digit-in {
+  from {
+    transform: translateY(-0.35em);
+    opacity: 0;
+    filter: blur(3px);
+  }
+  to {
+    transform: none;
+    opacity: 1;
+    filter: none;
+  }
+}
+.cd-label {
+  margin-top: 8px;
+  font-style: italic;
+  font-size: var(--fs-s);
+  color: rgba(251, 246, 234, 0.6);
+}
+
+/* ── live countdown ── */
+.gate.is-locked .center-stack {
+  gap: clamp(8px, 1.6vh, 20px);
+}
+.gate-live {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2vh, 20px);
+}
+@media (min-aspect-ratio: 6/5) {
+  .gate-live {
+    flex-direction: row;
+    gap: clamp(28px, 5vw, 64px);
+  }
+  .gate-side {
+    align-items: flex-start !important;
+    text-align: left;
+  }
+}
+.gate-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.teaser img {
+  filter: var(--dev);
+  transition: filter 2s linear;
+}
+.develop-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 40% 35%, #4a3a26 0%, #2b2218 55%, #17120d 100%);
+  mix-blend-mode: multiply;
+  transition: opacity 2s linear;
+  pointer-events: none;
+}
+.gate-daily {
+  margin: 0;
+  font-style: italic;
+  color: rgba(255, 238, 214, 0.92);
+}
+.gate-lamps {
+  display: flex;
+  gap: 10px;
+}
+.diya {
+  width: 46px;
+  height: 46px;
+  overflow: visible;
+}
+.diya .diya-flame {
+  opacity: 0;
+  transform-origin: 34px 30px;
+  transition: opacity 1.2s ease;
+}
+.diya.is-lit .diya-flame {
+  opacity: 1;
+  animation: flicker 1.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.4s);
+  filter: drop-shadow(0 0 6px rgba(255, 180, 60, 0.85));
+}
+.diya:not(.is-lit) {
+  filter: saturate(0.4) brightness(0.7);
+}
+@keyframes flicker {
+  0% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  35% {
+    transform: scale(0.94, 1.06) skewX(-3deg);
+  }
+  70% {
+    transform: scale(1.04, 0.96) skewX(2deg);
+  }
+  100% {
+    transform: scale(0.97, 1.03) skewX(-1deg);
+  }
+}
+.gate-lamps-note {
+  margin: 0;
+  max-width: 30ch;
+}
+.gate-wait {
+  font-size: 0.88rem;
+}
+.gate-wait.is-on {
+  opacity: 0.75;
+}
+/* the last ten seconds */
+.final-count {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(60% 50% at 50% 50%, rgba(5, 6, 18, 0.55), rgba(5, 6, 18, 0.92));
+  animation: final-in 0.8s ease both;
+}
+@keyframes final-in {
+  from {
+    opacity: 0;
+  }
+}
+.final-num {
+  font-family: var(--serif);
+  font-size: min(46vh, 70vw);
+  line-height: 1;
+  color: var(--zari-light);
+  text-shadow: 0 0 60px rgba(243, 217, 155, 0.55), 0 0 120px rgba(216, 162, 74, 0.35);
+}
+.final-hold {
+  font-style: italic;
+  color: rgba(255, 238, 214, 0.85);
+}
+.gate.is-final .center-stack {
+  filter: blur(6px);
+  opacity: 0.35;
+  transition: filter 0.8s ease, opacity 0.8s ease;
+}

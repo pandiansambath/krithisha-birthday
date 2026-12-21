@@ -1,0 +1,120 @@
+.kcard {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.9s ease, transform 0.9s var(--ease-out);
+  pointer-events: none;
+}
+.kcard.is-shown {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.kcard-ta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--serif);
+  color: var(--zari-light);
+  line-height: 1.55;
+}
+.kcard-en {
+  margin: 8px 0 0;
+  font-style: italic;
+  line-height: 1.45;
+  color: rgba(255, 242, 226, 0.9);
+  text-wrap: pretty;
+}
+.kcard-num {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: rgba(243, 217, 155, 0.7);
+}
+.kcard-chip {
+  display: none;
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--zari-light);
+}
+
+/* inline: sits in a column of text */
+.kcard-inline {
+  margin-top: 18px;
+  padding-left: 14px;
+  border-left: 2px solid rgba(216, 162, 74, 0.55);
+  max-width: 36ch;
+  text-align: left;
+}
+.kcard-inline .kcard-ta {
+  font-size: 1.02rem;
+}
+.kcard-inline .kcard-en {
+  font-size: 0.92rem;
+}
+
+/* float: a frosted card over the photo on phones, folds into a chip */
+.kcard-float {
+  position: absolute;
+  left: 50%;
+  bottom: calc(96px + var(--safe-bottom));
+  width: min(94vw, 440px);
+  padding: 11px 14px 9px;
+  border-radius: 16px;
+  background: rgba(22, 12, 26, 0.68);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(243, 217, 155, 0.22);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, 12px);
+  text-align: center;
+  z-index: 40;
+  cursor: pointer;
+}
+.kcard-float.is-shown {
+  transform: translate(-50%, 0);
+}
+.kcard-float .kcard-ta {
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+.kcard-float .kcard-en {
+  margin-top: 6px;
+  font-size: 0.78rem;
+}
+.kcard-float .kcard-num {
+  margin-top: 4px;
+  font-size: 0.66rem;
+}
+.kcard-float.is-folded {
+  width: auto;
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+.kcard-float.is-folded .kcard-body {
+  display: none;
+}
+.kcard-float.is-folded .kcard-chip {
+  display: block;
+}
+
+/* paper: printed on paper (letter, receipt) */
+.kcard-paper {
+  text-align: center;
+}
+.kcard-paper .kcard-ta {
+  color: #5a3a1e;
+  font-size: 1rem;
+}
+.kcard-paper .kcard-en {
+  color: #6b5034;
+  font-size: 0.88rem;
+}
+.kcard-paper .kcard-num {
+  color: #9a7a50;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kcard {
+    transition: opacity 0.4s ease;
+    transform: none !important;
+  }
+}

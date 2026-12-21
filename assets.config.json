@@ -1,0 +1,383 @@
+{
+  "_about": "Backgrounds and music from Pixabay (free licence). Originals live in assets-raw/ (not in git). Run: npm run assets",
+  "backgrounds": [
+    {
+      "id": "night-sea",
+      "src": "pixabay/jplenio-milky-way-3605547_1920.jpg",
+      "focal": [
+        0.5,
+        0.42
+      ],
+      "credit": "jplenio",
+      "use": "countdown, intro"
+    },
+    {
+      "id": "night-purple",
+      "src": "pixabay/stocksnap-star-2616537_1920.jpg",
+      "focal": [
+        0.5,
+        0.6
+      ],
+      "credit": "StockSnap",
+      "use": "lock"
+    },
+    {
+      "id": "night-palms",
+      "src": "pixabay/syahirhakim-milky-way-888197_1920.jpg",
+      "focal": [
+        0.5,
+        0.55
+      ],
+      "credit": "syahirhakim",
+      "use": "finale sky"
+    },
+    {
+      "id": "palms-up",
+      "src": "pixabay/thilina_alagiyawanna-palms-10419935_1920.jpg",
+      "focal": [
+        0.5,
+        0.45
+      ],
+      "credit": "thilina_alagiyawanna",
+      "use": "finale (portrait)"
+    },
+    {
+      "id": "kolam-floor",
+      "src": "pixabay/vijayanarasimha-rangoli-246009_1920.jpg",
+      "focal": [
+        0.47,
+        0.42
+      ],
+      "credit": "vijayanarasimha",
+      "use": "kural"
+    },
+    {
+      "id": "kolam-girl",
+      "src": "pixabay/loggawiggler-kolam-52008_1920.jpg",
+      "focal": [
+        0.55,
+        0.5
+      ],
+      "credit": "loggawiggler",
+      "use": "book prologue page"
+    },
+    {
+      "id": "book-closed",
+      "src": "pixabay/edenmoon-book-8824097_1920.jpg",
+      "focal": [
+        0.52,
+        0.5
+      ],
+      "credit": "edenmoon",
+      "use": "memory book cover"
+    },
+    {
+      "id": "book-open",
+      "src": "pixabay/zoeysmom-mockup-8235418_1920.jpg",
+      "focal": [
+        0.53,
+        0.71
+      ],
+      "credit": "zoeysmom",
+      "use": "memory book landing"
+    },
+    {
+      "id": "book-lights",
+      "src": "pixabay/svetlanabar-fairy-lights-6611595_1920.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "credit": "svetlanabar",
+      "use": "memory book backdrop"
+    },
+    {
+      "id": "desk-coffee",
+      "src": "pixabay/goumbik-coffee-2734122_1920.jpg",
+      "focal": [
+        0.5,
+        0.55
+      ],
+      "credit": "Goumbik",
+      "use": "letter desk"
+    },
+    {
+      "id": "gingham",
+      "src": "pixabay/engin_akyurt-tablecloth-2776389_1920.jpg",
+      "focal": [
+        0.62,
+        0.5
+      ],
+      "credit": "engin_akyurt",
+      "use": "treats receipt"
+    },
+    {
+      "id": "diwali-hand",
+      "src": "pixabay/pradippal-diwali-1035834_1920.jpg",
+      "focal": [
+        0.62,
+        0.45
+      ],
+      "credit": "pradippal",
+      "use": "Diwali chapter"
+    },
+    {
+      "id": "diya",
+      "src": "pixabay/4717770-diya-8329248_1920.jpg",
+      "focal": [
+        0.5,
+        0.4
+      ],
+      "credit": "4717770",
+      "use": "kural of light"
+    },
+    {
+      "id": "heart-lights",
+      "src": "pixabay/congerdesign-heart-639169_1920.jpg",
+      "focal": [
+        0.36,
+        0.5
+      ],
+      "credit": "congerdesign",
+      "use": "forever chapter"
+    },
+    {
+      "id": "cosmos",
+      "src": "pixabay/shell_ghostcage-cosmos-2837468_1920.jpg",
+      "focal": [
+        0.55,
+        0.45
+      ],
+      "credit": "Shell_ghostcage",
+      "use": "flowers chapter"
+    },
+    {
+      "id": "xmas-gold",
+      "src": "pixabay/alexman89-christmas-tree-6924746_1920.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "credit": "Alexman89",
+      "use": "Christmas in red chapter"
+    },
+    {
+      "id": "star-jar",
+      "src": "pixabay/pixel2013-autumn-3777397_1920.jpg",
+      "focal": [
+        0.45,
+        0.55
+      ],
+      "credit": "pixel2013",
+      "use": "last-year chapter"
+    },
+    {
+      "id": "pink-bokeh",
+      "src": "pixabay/kytalpa-bokeh-2072271_1920.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "credit": "kytalpa",
+      "use": "little one"
+    },
+    {
+      "id": "water-drop",
+      "src": "pixabay/512893-water-drop-3054803_1920.jpg",
+      "focal": [
+        0.62,
+        0.5
+      ],
+      "credit": "512893",
+      "use": "tender chapter"
+    },
+    {
+      "id": "rangoli-hands",
+      "src": "pixabay/u_r82prshjj6-ai-generated-9137726_1920.jpg",
+      "focal": [
+        0.6,
+        0.5
+      ],
+      "credit": "u_r82prshjj6",
+      "use": "wedding invites chapter"
+    },
+    {
+      "id": "sunset-sea",
+      "src": "pixabay/elg21-landscape-9169529_1920.jpg",
+      "focal": [
+        0.5,
+        0.4
+      ],
+      "credit": "ELG21",
+      "use": "warm chapter"
+    },
+    {
+      "id": "sky-clouds",
+      "src": "pixabay/elg21-clouds-9524254_1920.jpg",
+      "focal": [
+        0.5,
+        0.4
+      ],
+      "credit": "ELG21",
+      "use": "playful chapters"
+    },
+    {
+      "id": "bokeh-row",
+      "src": "pixabay/trostle-bokeh-484260_1920.jpg",
+      "focal": [
+        0.5,
+        0.45
+      ],
+      "credit": "Trostle",
+      "use": "cake"
+    },
+    {
+      "id": "bokeh-gold",
+      "src": "pixabay/publicdomainpictures-bokeh-163883_1920.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "credit": "PublicDomainPictures",
+      "use": "letter glow"
+    },
+    {
+      "id": "hand-lights",
+      "src": "pixabay/stocksnap-hand-2599141_1920.jpg",
+      "focal": [
+        0.42,
+        0.55
+      ],
+      "credit": "StockSnap",
+      "use": "little one ending"
+    },
+    {
+      "id": "sunrise",
+      "src": "pixabay/mollyroselee-sunrise-9045144_1920.jpg",
+      "focal": [
+        0.5,
+        0.55
+      ],
+      "credit": "mollyroselee",
+      "use": "finale dawn"
+    },
+    {
+      "id": "lanterns",
+      "src": "pixabay/jillwellington-lantern-1088141_1920.jpg",
+      "focal": [
+        0.5,
+        0.6
+      ],
+      "credit": "JillWellington",
+      "use": "countdown wishes"
+    },
+    {
+      "id": "film",
+      "src": "pixabay/imgmidi-film-overlay-9428741_1920.png",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "credit": "imgmidi",
+      "use": "film burn transition"
+    },
+    {
+      "id": "leak-1",
+      "src": "pixabay/universtock-abstract-10106945_1920.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "credit": "universtock",
+      "use": "light leak"
+    },
+    {
+      "id": "leak-2",
+      "src": "pixabay/universtock-light-10106948_1920.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "credit": "universtock",
+      "use": "light leak"
+    }
+  ],
+  "music": [
+    {
+      "id": "music-box",
+      "src": "music/tunetank-music-box-sleep-lullaby-349471.mp3",
+      "lufs": -17,
+      "credit": "Tunetank"
+    },
+    {
+      "id": "ukulele-a",
+      "src": "music/atlasaudio-happy-ukulele-617574.mp3",
+      "lufs": -17.5,
+      "credit": "AtlasAudio"
+    },
+    {
+      "id": "ukulele-b",
+      "src": "music/bombinsound-happy-ukulele-512480.mp3",
+      "lufs": -17.5,
+      "credit": "BombinSound"
+    },
+    {
+      "id": "ukulele-kids",
+      "src": "music/ikoliks-children-ukulele-upbeat-positive-pop-rock-622115.mp3",
+      "lufs": -18,
+      "credit": "Ikoliks"
+    },
+    {
+      "id": "festive",
+      "src": "music/jonasblakewood-indian-festive-indian-festive-music-327739.mp3",
+      "lufs": -17.5,
+      "credit": "JonasBlakewood"
+    },
+    {
+      "id": "creepy-box",
+      "src": "music/lilliben-creeping-music-box-horror-lullaby-365186.mp3",
+      "lufs": -18,
+      "credit": "Lilliben"
+    },
+    {
+      "id": "romantic-a",
+      "src": "music/nastelbom-romantic-romantic-music-636136.mp3",
+      "lufs": -17,
+      "credit": "Nastelbom"
+    },
+    {
+      "id": "romantic-b",
+      "src": "music/nastelbom-romantic-romantic-music-638599.mp3",
+      "lufs": -17,
+      "credit": "Nastelbom"
+    },
+    {
+      "id": "piano-emotional",
+      "src": "music/atlasaudio-emotional-piano-510218.mp3",
+      "lufs": -16.5,
+      "credit": "AtlasAudio"
+    },
+    {
+      "id": "piano-letter",
+      "src": "music/atlasaudio-piano-emotional-647567.mp3",
+      "lufs": -17,
+      "credit": "AtlasAudio"
+    },
+    {
+      "id": "lullaby",
+      "src": "music/alex-morgan-gentle-baby-sleep-lullaby-dream-530944.mp3",
+      "lufs": -17.5,
+      "credit": "Alex Morgan"
+    }
+  ],
+  "finaleSong": {
+    "id": "gira-gira",
+    "parts": [
+      "music/gira-gira-part0.mp3",
+      "music/gira-gira-part1.mp3",
+      "music/gira-gira-part2.mp3"
+    ],
+    "lufs": -12,
+    "hit": 0.9
+  }
+}

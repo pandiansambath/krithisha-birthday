@@ -1,0 +1,499 @@
+{
+  "_readme": "Photo pipeline input. Put the original photos in ./photos-raw (same file names), then run `npm run photos`. crop = [left, top, right, bottom] as fractions of the (auto-rotated) original. focal = [x, y] fraction inside the cropped image that must stay visible (her face).",
+  "photos": [
+    {
+      "id": "laugh-1",
+      "src": "IMG_20240712_181217236_MP.jpg",
+      "crop": [
+        0.31,
+        0.33,
+        0.69,
+        0.55
+      ],
+      "live": true,
+      "focal": [
+        0.42,
+        0.3
+      ]
+    },
+    {
+      "id": "laugh-2",
+      "src": "IMG_20240712_181220157_MP.jpg",
+      "crop": [
+        0.31,
+        0.33,
+        0.69,
+        0.55
+      ],
+      "live": true,
+      "focal": [
+        0.45,
+        0.3
+      ]
+    },
+    {
+      "id": "laugh-3",
+      "src": "IMG_20240712_181159051.jpg",
+      "crop": [
+        0.14,
+        0.17,
+        0.96,
+        0.62
+      ]
+    },
+    {
+      "id": "giggle-1",
+      "src": "IMG-20241008-WA0022.jpg",
+      "crop": [
+        0.04,
+        0.1,
+        0.96,
+        0.84
+      ]
+    },
+    {
+      "id": "giggle-2",
+      "src": "IMG-20241008-WA0017.jpg",
+      "crop": [
+        0.04,
+        0.1,
+        0.96,
+        0.88
+      ]
+    },
+    {
+      "id": "diwali-1",
+      "src": "IMG-20241109-WA0041.jpg",
+      "crop": [
+        0.0,
+        0.1,
+        0.6,
+        1.0
+      ],
+      "focal": [
+        0.4,
+        0.35
+      ]
+    },
+    {
+      "id": "diwali-2",
+      "src": "IMG-20241109-WA0040.jpg",
+      "crop": [
+        0.06,
+        0.06,
+        0.96,
+        0.97
+      ]
+    },
+    {
+      "id": "drinks-1",
+      "src": "IMG-20241109-WA0059.jpg",
+      "crop": [
+        0.0,
+        0.02,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "drinks-2",
+      "src": "IMG-20241109-WA0058.jpg",
+      "crop": [
+        0.0,
+        0.02,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "drinks-3",
+      "src": "IMG-20241109-WA0060.jpg",
+      "crop": [
+        0.0,
+        0.02,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "drinks-4",
+      "src": "IMG_20250526_200942.jpg",
+      "crop": [
+        0.0,
+        0.02,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "little-1",
+      "src": "IMG-20241118-WA0021~3.jpg",
+      "crop": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "focal": [
+        0.5,
+        0.3
+      ]
+    },
+    {
+      "id": "lastyear-1",
+      "src": "IMG-20241223-WA0128.jpg",
+      "crop": [
+        0.04,
+        0.03,
+        0.98,
+        1.0
+      ]
+    },
+    {
+      "id": "red-1",
+      "src": "IMG-20241226-WA0058.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        0.92
+      ]
+    },
+    {
+      "id": "red-2",
+      "src": "IMG-20241226-WA0055.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        0.92
+      ]
+    },
+    {
+      "id": "red-3",
+      "src": "IMG-20241226-WA0036.jpg",
+      "crop": [
+        0.0,
+        0.1,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "red-4",
+      "src": "IMG-20241226-WA0020.jpg",
+      "crop": [
+        0.345,
+        0.14,
+        0.615,
+        1.0
+      ],
+      "focal": [
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "flowers-1",
+      "src": "IMG-20241231-WA0045.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        0.86
+      ]
+    },
+    {
+      "id": "flowers-2",
+      "src": "IMG-20241231-WA0038.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        0.86
+      ]
+    },
+    {
+      "id": "flowers-3",
+      "src": "IMG-20241231-WA0040.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        0.86
+      ]
+    },
+    {
+      "id": "flowers-4",
+      "src": "IMG-20241231-WA0046.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        0.86
+      ]
+    },
+    {
+      "id": "flowers-5",
+      "src": "IMG-20241231-WA0041.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        0.86
+      ]
+    },
+    {
+      "id": "flowers-6",
+      "src": "IMG-20241231-WA0050.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        0.86
+      ]
+    },
+    {
+      "id": "flowers-7",
+      "src": "IMG-20241231-WA0051.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        0.86
+      ]
+    },
+    {
+      "id": "flowers-8",
+      "src": "IMG-20241231-WA0052.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        0.86
+      ]
+    },
+    {
+      "id": "flowers-9",
+      "src": "IMG-20241231-WA0053.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        0.86
+      ]
+    },
+    {
+      "id": "office-1",
+      "src": "IMG-20241231-WA0073.jpg",
+      "crop": [
+        0.0,
+        0.08,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "office-2",
+      "src": "IMG-20241231-WA0055.jpg",
+      "crop": [
+        0.12,
+        0.26,
+        0.92,
+        0.62
+      ]
+    },
+    {
+      "id": "office-3",
+      "src": "IMG_20250308_172337.jpg",
+      "crop": [
+        0.0,
+        0.06,
+        0.6,
+        1.0
+      ],
+      "focal": [
+        0.4,
+        0.45
+      ]
+    },
+    {
+      "id": "invites-2",
+      "src": "IMG_20260129_180200.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "invites-3",
+      "src": "IMG_20260129_180133.jpg",
+      "crop": [
+        0.33,
+        0.06,
+        0.585,
+        0.98
+      ],
+      "focal": [
+        0.55,
+        0.3
+      ]
+    },
+    {
+      "id": "invites-4",
+      "src": "IMG_20260129_220401.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        0.5,
+        1.0
+      ],
+      "focal": [
+        0.5,
+        0.28
+      ]
+    },
+    {
+      "id": "invites-5",
+      "src": "IMG_20260129_220013.jpg",
+      "crop": [
+        0.0,
+        0.1,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "forever-1",
+      "src": "IMG20260219205728.jpg",
+      "crop": [
+        0.255,
+        0.05,
+        0.505,
+        0.99
+      ],
+      "focal": [
+        0.6,
+        0.32
+      ]
+    },
+    {
+      "id": "treats-1",
+      "src": "new/treat-coffee.jpg",
+      "crop": [
+        0.0,
+        0.03,
+        1.0,
+        1.0
+      ],
+      "focal": [
+        0.5,
+        0.3
+      ]
+    },
+    {
+      "id": "treats-2",
+      "src": "new/treat-lift.jpg",
+      "crop": [
+        0.0,
+        0.06,
+        1.0,
+        0.94
+      ],
+      "focal": [
+        0.55,
+        0.3
+      ]
+    },
+    {
+      "id": "treats-3",
+      "src": "new/treat-noodles.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "focal": [
+        0.5,
+        0.6
+      ]
+    },
+    {
+      "id": "keychain-1",
+      "src": "new/keychain-story.jpg",
+      "crop": [
+        0.0,
+        0.0875,
+        1.0,
+        0.8875
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "varun-1",
+      "src": "new/varun-gemini.jpg",
+      "crop": [
+        0.0417,
+        0.1117,
+        0.9583,
+        0.8422
+      ],
+      "focal": [
+        0.5,
+        0.55
+      ],
+      "redact": [
+        [
+          0.3,
+          0.475,
+          0.535,
+          0.59
+        ]
+      ]
+    },
+    {
+      "id": "series-1",
+      "src": "new/office-series.jpg",
+      "crop": [
+        0.0781,
+        0.2056,
+        0.7984,
+        0.7806
+      ],
+      "focal": [
+        0.4,
+        0.4
+      ]
+    },
+    {
+      "id": "forever-2",
+      "src": "new/couple-beach.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "focal": [
+        0.55,
+        0.35
+      ]
+    },
+    {
+      "id": "toy-heart",
+      "src": "toy-heart.jpg",
+      "optional": true,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "_note": "The toy of a boy giving a heart to a girl. Save the photo as photos-raw/toy-heart.jpg and run npm run photos: it appears tucked into the padlock."
+    }
+  ]
+}

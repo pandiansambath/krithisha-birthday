@@ -1,0 +1,198 @@
+import { config } from './config';
+
+// All visible words in one place. Edit freely.
+const name = config.name;
+
+export const content = {
+  gate: {
+    lockedTitle: 'Something is waiting for you.',
+    lockedSub: 'It opens at midnight on the 23rd.',
+    open: 'Tap to open',
+    soundHint: 'Sound on, if you can.',
+    itsTime: "It's time.",
+    teaserNote: 'develops at midnight',
+    lamps: 'A lamp for each night. It opens at midnight on the 23rd.',
+    waitSound: 'Wait here with sound on',
+    waitingSound: 'Sound is on. See you at midnight.',
+    finalHold: 'Stay right here…',
+    daily: [
+      [48, 'Three more sleeps.'],
+      [24, 'Two more sleeps. The lamps are getting brighter.'],
+      [3, 'Tomorrow. Keep your phone charged.'],
+      [1, 'Just a few hours now.'],
+      [0.17, 'Less than an hour. Stay close.'],
+      [0, 'Almost there. Don’t go anywhere.'],
+    ] as [number, string][],
+  },
+
+  intro: {
+    lines: ['This little universe was made for exactly one person.', 'Is it you?'],
+    yes: "Yes, it's me",
+    prove: 'Prove it.',
+  },
+
+  lock: {
+    title: 'Only you know the code.',
+    hint: 'The day you arrived: day, then month.',
+    hintToday: "Psst. It's today's date.",
+    hintDigits: 'It starts with 2 and ends with 2.',
+    help: 'Open it for me',
+  },
+
+  date: {
+    day: '23',
+    month: 'December',
+    year: '2026',
+    line: 'The day you arrived.',
+    tamil: 'நீ பிறந்த நாள்',
+  },
+
+  kural: {
+    tamil: ['அன்பிற்கும் உண்டோ அடைக்குந்தாழ் ஆர்வலர்', 'புன்கணீர் பூசல் தரும்.'],
+    english: "Is there a lock that can keep love shut in? A loving heart's small tears will always give it away.",
+    source: 'Thirukkural, 71',
+    next: 'Tap to continue',
+  },
+
+  balloons: {
+    instruction: 'Pop the balloons. The clear ones are each holding a memory.',
+    found: (n: number, total: number) => `${n} of ${total} found`,
+    done: 'All six. Now let’s go back a little further.',
+  },
+
+  memories: {
+    holdLive: 'Hold the photo to watch it move',
+    holdFlip: 'Hold the photo to play the whole shoot',
+    tapMore: 'Tap the photo for the next one',
+    prev: 'Previous memory',
+    next: 'Next memory',
+    finish: 'Continue',
+  },
+
+  littleOne: config.littleOne
+    ? 'Next December, the birthday song gets one tiny new voice.'
+    : 'And the best pages are still unwritten.',
+  journey: [
+    { title: 'Employee of the month', sub: 'the colleague who never let anyone pay' },
+    { title: 'Wife of the year', sub: 'the bride of 19 February' },
+    { title: 'Amma for a lifetime', sub: 'loading, with love' },
+  ],
+  amma: 'அம்மா',
+  promotion: 'The best promotion never comes with an appraisal letter.',
+  receipt: {
+    shop: 'THE KRITHISHA CAFÉ',
+    sub: 'office canteen · open every working day',
+    items: [
+      ['Filter coffee', '× ∞'],
+      ['Ice cream', '× ∞'],
+      ['Noodles', '× ∞'],
+      ['Dosa, extra crisp', '× ∞'],
+      ['Sweets & snacks', '× ∞'],
+    ] as [string, string][],
+    total: ['TOTAL', 'priceless'] as [string, string],
+    paid: ['PAID BY', 'Krithisha'] as [string, string],
+    change: ['ASKED IN RETURN', 'nothing'] as [string, string],
+    thanks: 'Thank you. Come again (and again).',
+    tear: 'tap to tear off',
+  },
+  stamps: {
+    varun: ['CASE STATUS', 'UNSOLVED'] as [string, string],
+    keychain: ['THEORY', 'DISPROVED'] as [string, string],
+  },
+  buffering: { title: 'Office · Season 2', status: 'buffering since the finale…' },
+  toLetter: 'Read the letter',
+
+  letter: {
+    tapSeal: 'Tap the seal',
+    greeting: `Dear ${name},`,
+    paragraphs: [
+      'Somewhere between the bench-side laughing fits, the drinks that always got the front seat, and that carrom night that went on far too long, you became the person everyone collects memories with.',
+      'You laugh with your whole face. You turn ordinary days into occasions. You make people feel at home, wherever you are.',
+      'This year, life handed you a whole new chapter. May it be gentle with you. May it surprise you. May it bring everything you’ve been quietly wishing for.',
+      'எப்போதும் இப்படியே சிரித்துக்கொண்டே இருங்கள்.',
+    ],
+    closing: 'Happy birthday.',
+    next: 'Make a wish',
+  },
+
+  wish: {
+    title: 'Make a wish.',
+    sub: 'Close your eyes for a second. Then blow out the candles.',
+    mic: 'Blow into the mic',
+    hold: 'Hold to blow',
+    listening: 'Blow gently towards your phone',
+    noMic: 'The mic isn’t available here. Hold the button and blow anyway.',
+  },
+
+  finale: {
+    skyLines: ['Happy', 'Birthday'],
+    skyLineWide: 'Happy Birthday',
+    name,
+    tamil: 'இனிய பிறந்தநாள் வாழ்த்துகள்',
+    tapHint: 'Tap the sky for more',
+  },
+
+  future: {
+    lines: [
+      'Here’s to the year ahead.',
+      'Softer mornings. Louder laughs.',
+      'More treats you’ll never let anyone else pay for.',
+      'A home that keeps getting fuller, and warmer.',
+      'Tiny socks on the line. Lullabies at 3 a.m.',
+      'And the first time someone calls you அம்மா.',
+      'Dreams that finally say yes.',
+    ],
+    final: `Happy birthday, ${name}.`,
+    blessing: 'பல்லாண்டு வாழ்க',
+    lanternHint: 'Tap to send up a wish lantern',
+    replay: 'Watch again',
+    play: 'Light more crackers',
+  },
+
+  play: {
+    rocket: 'Rocket',
+    pooVaanam: 'Poo vaanam',
+    chakkaram: 'Chakkaram',
+    sparkler: 'Kambi mathappu',
+    hint: 'Pick a cracker, then tap the sky or the ground.',
+    done: 'Done',
+  },
+
+  sound: { on: 'Turn sound on', off: 'Mute sound' },
+
+  book: {
+    lede: 'Every memory so far fits in one book.',
+    open: 'Open the book',
+    preparing: 'Binding the pages…',
+    volume: 'VOLUME I · 2024 – 2026',
+    belongs: 'This book belongs to',
+    write: ['Dear Krithisha,', 'every page so far', 'has you laughing on it.', 'The next chapter', 'is already being written', 'by someone very small. ♡'],
+    turn: 'Turn the page',
+  },
+
+  film: {
+    open: 'Watch your birthday film',
+    title: 'Your birthday film',
+    save: 'Save the film',
+    close: 'Close',
+    fileName: 'Krithisha-birthday-film.mp4',
+  },
+
+  credits: {
+    title: 'A little film for Krithisha',
+    cast: [
+      ['Starring', 'Krithisha'],
+      ['Co-starring', 'the one in the beach selfie ♡'],
+      ['And introducing', 'a tiny new co-star, coming soon'],
+    ] as [string, string][],
+    photosRole: 'Background photographs from Pixabay by',
+    musicRole: 'Music from Pixabay by',
+    songRole: 'Finale song',
+    song: 'Gira Gira Gingiraagirey (BGM)',
+    wordsRole: 'Words of wisdom',
+    words: 'Thiruvalluvar, Thirukkural',
+    thanks: 'Made with a lot of love, for exactly one person.',
+    skip: 'Skip',
+    open: 'Roll the credits',
+  },
+};

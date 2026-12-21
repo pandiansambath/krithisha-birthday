@@ -1,0 +1,66 @@
+.credits {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(3, 4, 12, 0.82), rgba(3, 4, 12, 0.66) 50%, rgba(3, 4, 12, 0.86));
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+  animation: cr-in 1.4s ease both;
+}
+@keyframes cr-in {
+  from {
+    opacity: 0;
+  }
+}
+.cr-roll {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  padding: 0 28px;
+  text-align: center;
+}
+.cr-title {
+  margin: 0 0 64px;
+  color: var(--zari-light);
+}
+.cr-block {
+  margin: 0 auto 40px;
+  max-width: 44ch;
+}
+.cr-role {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: rgba(243, 217, 155, 0.75);
+}
+.cr-name {
+  margin: 0;
+  font-size: var(--fs-l);
+  color: var(--malli);
+}
+.cr-names {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.9;
+  color: rgba(255, 244, 228, 0.92);
+}
+.cr-thanks {
+  margin: 70px auto 18px;
+  max-width: 30ch;
+  font-style: italic;
+  font-size: var(--fs-l);
+  color: rgba(255, 244, 228, 0.9);
+}
+.cr-bless {
+  margin: 0 0 40vh;
+  font-size: var(--fs-xl);
+  color: var(--zari-light);
+}
+.cr-skip {
+  position: absolute;
+  right: 18px;
+  bottom: calc(18px + var(--safe-bottom));
+  font-size: 0.85rem;
+}

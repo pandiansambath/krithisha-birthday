@@ -1,0 +1,29 @@
+node_modules
+dist
+dist-preview
+photos-raw
+.DS_Store
+*.local
+.vercel
+.netlify
+
+# media that is not ours to publish on GitHub (lives only on the laptop)
+assets-raw
+public/bg
+public/audio/tracks
+film-build
+
+# her photos, the film, music, backgrounds: laptop only (see docs/GITHUB.md)
+public/photos
+public/film
+public/audio
+public/og.jpg
+
+# terraform: state and personal settings stay on the laptop
+infra/.terraform/
+*.tfstate
+*.tfstate.*
+infra/terraform.tfvars
+crash.log
+.env
+.env.*

@@ -1,0 +1,35 @@
+import { useEffect, useRef } from 'react';
+import { Starfield } from '../fx/starfield';
+import { pixelRatio, rafLoop } from '../lib/util';
+
+export function StarfieldLayer({ visible, intensity = 1 }: { visible: boolean; intensity?: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const sf = useRef<Starfield | null>(null);
+
+  useEffect(() => {
+    const c = ref.current!;
+    const s = new Starfield(c);
+    sf.current = s;
+    const resize = () => s.resize(window.innerWidth, window.innerHeight, Math.min(pixelRatio(), 2));
+    resize();
+    window.addEventListener('resize', resize);
+    const onMove = (e: PointerEvent) => s.parallax(e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5);
+    window.addEventListener('pointermove', onMove);
+    return () => {
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', onMove);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!visible || !sf.current) return;
+    const s = sf.current;
+    return rafLoop((dt, t) => s.draw(dt, t));
+  }, [visible]);
+
+  useEffect(() => {
+    if (sf.current) sf.current.intensity = intensity;
+  }, [intensity]);
+
+  return <canvas ref={ref} className="starfield" style={{ opacity: visible ? 1 : 0 }} aria-hidden="true" />;
+}

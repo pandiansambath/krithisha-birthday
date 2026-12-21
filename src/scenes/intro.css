@@ -1,0 +1,19 @@
+.intro .center-stack {
+  gap: 28px;
+}
+.intro-l1,
+.intro-l2,
+.intro-yes {
+  opacity: 0;
+}
+.intro-l1 {
+  color: rgba(251, 246, 234, 0.86);
+}
+.intro-l2 {
+  color: var(--zari-light);
+}
+.intro-prove {
+  font-size: var(--fs-3xl);
+  color: var(--zari-light);
+  text-shadow: 0 0 40px rgba(216, 162, 74, 0.35);
+}

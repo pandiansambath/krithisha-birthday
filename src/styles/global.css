@@ -1,0 +1,440 @@
+/* ── Tokens ─────────────────────────────────────────────── */
+:root {
+  --night: #0d1330; /* Kanchipuram night */
+  --night-deep: #070a1c;
+  --silk: #2b0f2a; /* wine silk */
+  --zari: #d8a24a; /* zari gold */
+  --zari-light: #f3d99b;
+  --kumkum: #c21e3a;
+  --malli: #fbf6ea; /* jasmine white */
+  --peacock: #127a78;
+  --paper: #fbf8f1;
+  --ink: #2a1b14;
+
+  --serif: 'Tiro Tamil', 'Noto Serif Tamil', Georgia, 'Times New Roman', serif;
+  --hand: 'Kavivanar', 'Segoe Print', 'Bradley Hand', cursive;
+
+  --fs-xs: 0.8125rem;
+  --fs-s: 0.9375rem;
+  --fs-m: 1.125rem;
+  --fs-l: clamp(1.25rem, 3.6vw, 1.5rem);
+  --fs-xl: clamp(1.6rem, 5vw, 2rem);
+  --fs-2xl: clamp(2rem, 6.4vw, 3rem);
+  --fs-3xl: clamp(2.5rem, 9vw, 4.4rem);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: radial-gradient(130% 90% at 50% 0%, #18214a 0%, var(--night) 45%, #1a0d25 85%, var(--silk) 100%) fixed,
+    var(--night);
+  color: var(--malli);
+  font-family: var(--serif);
+  font-size: var(--fs-m);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--zari-light);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* ── Layers ─────────────────────────────────────────────── */
+.app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.starfield {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 1.4s ease;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.fx-front {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 60;
+}
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* ── Type ───────────────────────────────────────────────── */
+.display {
+  font-size: var(--fs-2xl);
+  line-height: 1.12;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+.lede {
+  font-size: var(--fs-l);
+  line-height: 1.35;
+  margin: 0;
+  text-wrap: balance;
+}
+.quiet {
+  color: rgba(251, 246, 234, 0.66);
+  font-size: var(--fs-s);
+}
+.hand {
+  font-family: var(--hand);
+}
+.tamil {
+  line-height: 1.6;
+}
+
+/* ── Buttons ────────────────────────────────────────────── */
+/* "Kolam" button: thread of zari with a rice-flour dot at each end */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 48px;
+  padding: 0.7em 1.7em;
+  border: 1px solid rgba(216, 162, 74, 0.75);
+  border-radius: 999px;
+  background: rgba(13, 19, 48, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--malli);
+  font-size: var(--fs-m);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 0.35s var(--ease-out), color 0.35s var(--ease-out), transform 0.2s var(--ease-out), border-color 0.35s;
+}
+.btn::before,
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--malli);
+  opacity: 0.9;
+}
+.btn::before {
+  left: -14px;
+}
+.btn::after {
+  right: -14px;
+}
+.btn:hover {
+  background: rgba(216, 162, 74, 0.16);
+  border-color: var(--zari-light);
+}
+.btn:active {
+  transform: scale(0.97);
+  background: rgba(216, 162, 74, 0.3);
+}
+.btn-solid {
+  background: linear-gradient(180deg, #f0cf86, #c8923c);
+  color: #2a1606;
+  border-color: #f3d99b;
+}
+.btn-solid:hover {
+  background: linear-gradient(180deg, #f6dc9c, #d09c45);
+}
+.btn-plain {
+  background: none;
+  border: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: rgba(251, 246, 234, 0.75);
+  min-height: 44px;
+  padding: 0.5em 1em;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  text-decoration-color: rgba(216, 162, 74, 0.6);
+}
+.btn-plain::before,
+.btn-plain::after {
+  display: none;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(251, 246, 234, 0.22);
+  background: rgba(7, 10, 28, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+  color: var(--malli);
+}
+
+.sound-toggle {
+  position: fixed;
+  top: calc(14px + var(--safe-top));
+  right: 14px;
+  z-index: 70;
+}
+
+/* ── Polaroid ───────────────────────────────────────────── */
+.polaroid {
+  --pad: calc(var(--w) * 0.055);
+  position: relative;
+  width: var(--w);
+  margin: 0;
+  padding: var(--pad) var(--pad) calc(var(--w) * 0.2);
+  background: linear-gradient(170deg, #fffdf8 0%, var(--paper) 55%, #f1ece0 100%);
+  border-radius: 2px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.18), 0 6px 12px rgba(0, 0, 0, 0.18), 0 22px 44px -8px rgba(0, 0, 0, 0.45);
+  transform: rotate(var(--tilt, 0deg));
+  will-change: transform;
+}
+.polaroid::after {
+  /* faint paper fibre + edge darkening */
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 30% 20%, transparent 60%, rgba(90, 70, 40, 0.07) 100%);
+}
+.polaroid-photo {
+  position: relative;
+  overflow: hidden;
+  background: #1a1410 center / cover no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), inset 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.polaroid-photo img,
+.polaroid-photo video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.polaroid-photo video {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.polaroid-photo.is-live video {
+  opacity: 1;
+}
+.polaroid-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1), inset 0 1px 10px rgba(0, 0, 0, 0.22);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 40%);
+}
+.polaroid-develop {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #3a4a4f, #20282b);
+  mix-blend-mode: normal;
+  pointer-events: none;
+}
+.polaroid-note {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 0;
+  height: calc(var(--w) * 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--hand);
+  color: #3b2a20;
+  font-size: calc(var(--w) * 0.068);
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  transform: rotate(-1.2deg);
+}
+.live-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+.live-badge i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+/* ── Utilities ──────────────────────────────────────────── */
+.center-stack {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: calc(24px + var(--safe-top)) 28px calc(24px + var(--safe-bottom));
+  gap: 22px;
+}
+.measure {
+  max-width: 30ch;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ── real photographs behind the scenes ── */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bd-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-size: cover;
+  transition: opacity 1.3s ease;
+}
+.bd-layer.on {
+  opacity: 1;
+}
+.bd-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+.bd-img.drift-in {
+  animation: bd-in 42s ease-in-out infinite alternate;
+}
+.bd-img.drift-out {
+  animation: bd-out 42s ease-in-out infinite alternate;
+}
+@keyframes bd-in {
+  from {
+    transform: scale(1.03);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+@keyframes bd-out {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1.03);
+  }
+}
+.bd-shade {
+  position: absolute;
+  inset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bd-img {
+    animation: none !important;
+  }
+}
+
+/* soft shade behind words that sit on a photograph */
+.scrim {
+  isolation: isolate;
+}
+.scrim::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(150vw, 980px);
+  height: min(96vh, 760px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(4, 5, 14, 0.62) 0%, rgba(4, 5, 14, 0.36) 55%, rgba(4, 5, 14, 0) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+.scrim .display,
+.scrim .lede {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65), 0 0 2px rgba(0, 0, 0, 0.4);
+}

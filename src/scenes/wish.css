@@ -1,0 +1,140 @@
+.wish {
+  background: radial-gradient(70% 50% at 50% 55%, rgba(29, 14, 22, 0.1) 0%, rgba(10, 5, 9, 0.45) 70%, rgba(3, 2, 3, 0.8) 100%);
+}
+.wish-bokeh {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: blur(0.6px);
+  opacity: 0.9;
+}
+.wish-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.wish-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(85% 70% at 50% 55%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+.wish-top {
+  position: absolute;
+  top: calc(64px + var(--safe-top));
+  left: 0;
+  right: 0;
+  padding: 0 26px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+.wish-top > * {
+  opacity: 0;
+}
+.wish-top .display {
+  color: #ffe2b0;
+  text-shadow: 0 0 30px rgba(255, 170, 80, 0.35);
+}
+.wish-top .lede {
+  max-width: 26ch;
+  font-size: var(--fs-m);
+  color: rgba(255, 236, 214, 0.82);
+}
+.wish-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(26px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 0 24px;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.8s ease, transform 0.8s var(--ease-out);
+}
+.wish.stage-ready .wish-controls {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.wish.stage-out .wish-top,
+.wish.stage-out .wish-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+.wish-hold {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.wish-hold:active {
+  background: rgba(255, 190, 110, 0.28);
+}
+.wish-listening {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: rgba(255, 236, 214, 0.9);
+}
+.wish-meter {
+  --lv: 0;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 214, 150, 0.7);
+}
+.wish-meter::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #ffcf7a;
+  transform: scale(calc(0.15 + var(--lv) * 0.85));
+  transition: transform 0.08s linear;
+  box-shadow: 0 0 calc(var(--lv) * 18px) rgba(255, 190, 100, 0.9);
+}
+.wish-nomic {
+  margin: 0;
+  max-width: 30ch;
+  text-align: center;
+}
+
+.wish-kural {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: center;
+  padding: 0 24px;
+  z-index: 5;
+  pointer-events: none;
+}
+.wish-kural .kcard-inline {
+  border-left: none;
+  padding: 18px 22px;
+  text-align: center;
+  max-width: 40ch;
+  border-radius: 18px;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+}
+.wish-kural .kcard-ta {
+  font-size: clamp(1.05rem, 4.6vw, 1.45rem);
+}
+.wish-kural .kcard-en {
+  font-size: clamp(0.95rem, 3.8vw, 1.12rem);
+}

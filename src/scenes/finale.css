@@ -1,0 +1,205 @@
+.finale {
+  touch-action: none;
+  cursor: crosshair;
+}
+.fin-sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 60% at 50% 100%, rgba(80, 30, 60, 0.55), transparent 60%),
+    linear-gradient(180deg, rgba(4, 6, 18, 0.55) 0%, rgba(10, 14, 38, 0.35) 45%, rgba(40, 16, 40, 0.6) 100%);
+  opacity: 0;
+}
+.fin-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.fin-tamil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(30% + clamp(60px, 13vw, 130px));
+  margin: 0;
+  padding: 0 20px;
+  text-align: center;
+  font-size: clamp(1.25rem, 5.4vw, 2.2rem);
+  color: #ffe9c2;
+  text-shadow: 0 0 18px rgba(255, 180, 90, 0.75), 0 0 46px rgba(255, 120, 150, 0.35);
+  pointer-events: none;
+}
+.fin-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(22px + var(--safe-bottom));
+  text-align: center;
+  margin: 0;
+  pointer-events: none;
+  animation: fade-in 1.2s ease both;
+}
+.fin-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38%;
+  margin: 0;
+  padding: 0 28px;
+  text-align: center;
+  font-size: var(--fs-2xl);
+  line-height: 1.2;
+  color: var(--malli);
+  text-shadow: 0 0 30px rgba(255, 190, 120, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  text-wrap: balance;
+}
+.fin-end {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: calc(60px + var(--safe-top)) 24px calc(110px + var(--safe-bottom));
+  text-align: center;
+  pointer-events: none;
+}
+.fin-end > * {
+  pointer-events: auto;
+}
+.fin-photo {
+  margin-bottom: 8px;
+}
+.fin-final {
+  color: var(--zari-light);
+  text-shadow: 0 0 34px rgba(216, 162, 74, 0.4);
+  max-width: 16ch;
+}
+.fin-bless {
+  margin: 0;
+  font-size: var(--fs-l);
+  color: #ffe2bd;
+}
+.fin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 26px;
+  margin-top: 10px;
+}
+.fin-lantern-hint {
+  margin: 0;
+  font-size: var(--fs-xs);
+}
+.fin-tools {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(14px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+}
+.fin-tools-hint {
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-xs);
+}
+.fin-toolbar {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 20px;
+  background: rgba(7, 8, 22, 0.55);
+  border: 1px solid rgba(251, 246, 234, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.fin-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 72px;
+  padding: 8px 6px 6px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: rgba(251, 246, 234, 0.75);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s;
+}
+.fin-tool.is-on {
+  background: rgba(216, 162, 74, 0.22);
+  color: var(--zari-light);
+}
+.fin-done {
+  min-height: 36px;
+  padding: 0.2em 1em;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* words over fireworks: always readable */
+.fin-line,
+.fin-tamil {
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.85), 0 0 3px rgba(0, 0, 0, 0.6);
+}
+.fin-line::before,
+.fin-kural::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(120vw, 900px);
+  height: 260px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(3, 4, 12, 0.6), rgba(3, 4, 12, 0));
+  z-index: -1;
+}
+.fin-line {
+  isolation: isolate;
+}
+.fin-kural {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34%;
+  display: flex;
+  justify-content: center;
+  padding: 0 24px;
+  isolation: isolate;
+  pointer-events: none;
+}
+.fin-kural .kcard-inline {
+  border-left: none;
+  padding: 0;
+  text-align: center;
+  max-width: 40ch;
+}
+.fin-kural .kcard-ta {
+  font-size: clamp(1.05rem, 4.6vw, 1.5rem);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
+}
+.fin-kural .kcard-en {
+  font-size: clamp(0.95rem, 3.8vw, 1.15rem);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+}
+.fin-actions {
+  flex-wrap: wrap;
+  justify-content: center;
+}
