@@ -2,19 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import type { SceneProps } from '../App';
 import { audio } from '../audio/engine';
-import { music } from '../audio/music';
+import { music, TRACKS, type SongHandle } from '../audio/music';
 import { hasVideo, videoSource } from '../data/videos';
 import { FONTS, fontReady } from '../lib/fonts';
 import { content } from '../content';
 import { backgrounds } from '../data/backgrounds';
 import { chapters, photo } from '../data/story';
 import { frameRegion, quadTransform, type Frame } from '../lib/homography';
-import { flags, pixelRatio, rafLoop, vibrate } from '../lib/util';
+import { clamp, flags, pixelRatio, rafLoop, vibrate } from '../lib/util';
 import { BOOK, BookRiffle } from '../three/book';
 import { webglAvailable } from '../three/common';
 import './book.css';
 
-type Stage = 'cover' | 'riffle' | 'landed' | 'written';
+type Stage = 'cover' | 'riffle' | 'landed' | 'written' | 'pages';
 
 // The linen cover in the "book-closed" photo (image px): front board, spine excluded.
 const COVER: [[number, number], [number, number], [number, number], [number, number]] = [
@@ -176,6 +176,32 @@ function cropPage(img: HTMLImageElement, x: number) {
   return c;
 }
 
+/** A promise that gives up after `ms` with a fallback, so a stalled download never holds the book shut. */
+const within = <T,>(p: Promise<T>, ms: number, fallback: T) => Promise.race([p, new Promise<T>((r) => window.setTimeout(() => r(fallback), ms))]);
+
+function blankPage(spine: 'left' | 'right') {
+  const c = document.createElement('canvas');
+  c.width = PW;
+  c.height = PH;
+  paper(c.getContext('2d')!, spine);
+  return c;
+}
+
+/** One page filling the screen (both the photograph and the 3D book use it), clear of the controls. */
+function pageZoom(W: number, H: number, left: boolean): Frame {
+  const s = Math.min((W * 0.97) / BOOK.pageW, (H * 0.72) / BOOK.pageH);
+  const cx = BOOK.spineX + (left ? -BOOK.pageW / 2 : BOOK.pageW / 2);
+  const cy = BOOK.topY + BOOK.pageH / 2;
+  return { s, ox: W / 2 - cx * s, oy: H * 0.42 - cy * s, letterbox: false };
+}
+
+/** The whole open spread across a phone's width, above the page controls. */
+function spreadFit(W: number, H: number): Frame {
+  const R = BOOK.region;
+  const s = Math.min((W * 0.98) / R.w, (H * 0.6) / R.h);
+  return { s, ox: W / 2 - (R.x + R.w / 2) * s, oy: H * 0.4 - (R.y + R.h / 2) * s, letterbox: true };
+}
+
 /** Fill the screen with the photo, centred on (cx, cy) in image px, cropping what does not fit. */
 function cropFrame(W: number, H: number, cx: number, cy: number, anchorY = 0.45, zoom = 1): Frame {
   const s = Math.max(W / 1920, H / 1920) * zoom;
@@ -188,6 +214,7 @@ export default function BookScene({ next }: SceneProps) {
   const vp = useViewport();
   const [stage, setStage] = useState<Stage>('cover');
   const [ready, setReady] = useState(false);
+  const readyRef = useRef(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const openRef = useRef<HTMLDivElement>(null);
   const openPhotoRef = useRef<HTMLDivElement>(null);
@@ -195,10 +222,31 @@ export default function BookScene({ next }: SceneProps) {
   const writeRef = useRef<HTMLDivElement>(null);
   const riffle = useRef<BookRiffle | null>(null);
   const art = useRef<{ pages: { recto: HTMLCanvasElement; verso: HTMLCanvasElement }[]; prologue: HTMLCanvasElement; finalRight: HTMLCanvasElement } | null>(null);
+  const song = useRef<SongHandle | null>(null);
+  const mountAt = useRef(performance.now());
+  const opened = useRef(false);
+  const riffleAt = useRef(0);
+  const landAt = useRef(0);
+  const [spread, setSpread] = useState(0);
+  const [zoom, setZoom] = useState<'none' | 'left' | 'right'>('none');
+  const camFrame = useRef<Frame | null>(null);
   const W = vp.w;
   const H = vp.h;
   const portrait = W / H < 0.9;
   const c = content.book;
+
+  // Zulfein: the voice alone over the wind clip, the book opens in the hush at 9.7 s, the pages riffle from the drop
+  const marks = TRACKS['zulfein']?.marks ?? {};
+  const OPEN = marks.open ?? 9.7;
+  const DROP = marks.drop ?? 10.3;
+  const BAR = marks.bar ?? 2.425;
+  const BEAT = BAR / 4;
+  /** The page's clock: the song's own time, or the wall clock if the song can't play. */
+  const clock = () => {
+    const sg = song.current;
+    if (sg && !sg.el.paused && !sg.el.error) return sg.el.currentTime;
+    return (performance.now() - mountAt.current) / 1000;
+  };
 
   // phones: full-bleed close-ups; wider screens: the whole book with a soft dark surround
   const coverFrame = portrait ? cropFrame(W, H, 1140, 860, 0.44) : frameRegion(W, H, 1920, 1920, COVER_REGION, 0.94, 0.7, 0.46);
@@ -207,41 +255,87 @@ export default function BookScene({ next }: SceneProps) {
   const ps = Math.min((W * 0.97) / 570, (H * 0.76) / 870);
   const pageFrame: Frame = { s: ps, ox: W / 2 - (985 + 285) * ps, oy: H * 0.46 - (940 + 435) * ps, letterbox: false };
   const zoomFrame = pageFrame.s > openFrame.s * 1.08 ? pageFrame : openFrame;
+  // page by page: phones see the whole spread (tap a page to lean in), wider screens the usual view
+  const spreadFrame = portrait ? spreadFit(W, H) : openFrame;
   const tf = (f: Frame) => `translate(${f.ox}px, ${f.oy}px) scale(${f.s})`;
 
-  // build the pages while she looks at the cover
+  // the song starts with the page; the pages are built while the voice sings
   useEffect(() => {
-    music.play('book', 2.5);
+    mountAt.current = performance.now();
+    const sg = music.song('zulfein');
+    song.current = sg;
+    const onEnd = () => music.play('tender', 3);
+    if (sg) {
+      sg.start(0.25);
+      sg.el.addEventListener('ended', onEnd);
+    } else music.play('book', 2.5);
     let alive = true;
     (async () => {
-      await Promise.all([fontReady(`600 40px ${FONTS.hand}`), fontReady(`500 36px ${FONTS.hand}`)]);
+      await within(Promise.all([fontReady(`600 40px ${FONTS.hand}`), fontReady(`500 36px ${FONTS.hand}`)]), 2500, undefined);
       const ids: { id: string; note: string }[] = [];
       for (const ch of chapters) for (const p of ch.photos) if (!/^(series-|varun-|keychain-|campus-5|kids-|rakhi-|desk-3)/.test(p.id)) ids.push(p); // screenshots and stories stay out of the notebook
       const pick = ids.filter((_, i) => i % Math.max(1, Math.floor(ids.length / 27)) === 0).slice(0, 27);
-      const [open, ...imgs] = await Promise.all([load(backgrounds['book-open'].src), ...pick.map((p) => load(photo(p.id).sm).catch(() => null))]);
+      const [open, ...imgs] = await Promise.all([
+        within(load(backgrounds['book-open'].src).catch(() => null), 7000, null),
+        ...pick.map((p) => within(load(photo(p.id).sm).catch(() => null), 6000, null)),
+      ]);
       if (!alive) return;
       const sides = pick.map((p, i) => (imgs[i] ? photoPage(imgs[i]!, p.note, i + 3, i % 2 === 0 ? 'left' : 'right') : null));
       const pages: { recto: HTMLCanvasElement; verso: HTMLCanvasElement }[] = [];
-      const finalLeft = cropPage(open, BOOK.spineX - BOOK.pageW);
+      const finalLeft = open ? cropPage(open, BOOK.spineX - BOOK.pageW) : blankPage('left');
       for (let i = 0; i < 14; i++) {
-        const recto = sides[i * 2] ?? finalLeft;
-        const verso = i === 13 ? finalLeft : sides[i * 2 + 1] ?? finalLeft;
+        const recto = sides[i * 2] ?? blankPage('right');
+        const verso = i === 13 ? finalLeft : sides[i * 2 + 1] ?? blankPage('left');
         pages.push({ recto, verso });
       }
-      art.current = { pages, prologue: prologuePage(c.belongs, content.finale.name), finalRight: cropPage(open, BOOK.spineX) };
+      art.current = { pages, prologue: prologuePage(c.belongs, content.finale.name), finalRight: open ? cropPage(open, BOOK.spineX) : blankPage('right') };
+      readyRef.current = true;
       setReady(true);
     })();
+    const lede = coverRef.current?.querySelector('.bk-lede');
+    if (lede) gsap.fromTo(lede, { opacity: 0, y: 10, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.6, delay: 1.2, ease: 'power2.out' });
     return () => {
       alive = false;
+      sg?.el.removeEventListener('ended', onEnd);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // the riffle world
+  const wind = hasVideo('book-wind') ? videoSource('book-wind', portrait) : null;
+
+  /** Push in on the fluttering pages and match-cut into her own pages. */
+  const openBook = () => {
+    if (opened.current) return;
+    opened.current = true;
+    // the riffle starts on the drop (or the next downbeat if the pages were late)
+    const t = clock();
+    riffleAt.current = t <= DROP - 0.3 ? DROP : DROP + Math.ceil((t + 0.3 - DROP) / BAR) * BAR;
+    audio.paper(0.1);
+    vibrate(12);
+    gsap.to(coverRef.current, { opacity: 0, scale: wind ? 1.14 : 1.06, duration: 0.75, ease: 'power2.in' });
+    gsap.fromTo(openRef.current, { opacity: 0 }, { opacity: 1, duration: 0.5, delay: 0.05, ease: 'power1.out' });
+    window.setTimeout(() => setStage('riffle'), 60);
+  };
+
+  // the book opens itself in the hush after the voice, as soon as its pages are ready
+  useEffect(() => {
+    if (stage !== 'cover') return;
+    return rafLoop(() => {
+      if (!opened.current && readyRef.current && clock() >= OPEN - 0.02) openBook();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage]);
+
+  const land = () => {
+    landAt.current = clock();
+    setStage('landed');
+  };
+
+  // the riffle, locked to the beat: eighths, a blur of sixteenths, then slowing onto the downbeat two bars on
   useEffect(() => {
     if (stage !== 'riffle' || !art.current) return;
     if (!webglAvailable()) {
-      setStage('landed');
+      land();
       return;
     }
     const a = art.current;
@@ -249,15 +343,17 @@ export default function BookScene({ next }: SceneProps) {
     riffle.current = r;
     if (flags.test) (window as unknown as { __riffle: BookRiffle }).__riffle = r;
     r.frame(openFrame, W, H);
+    const S = [0, 0.5, 1, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.75, 4.5, 5.5];
+    const D = [1.6, 1.4, 1.2, 0.9, 0.7, 0.6, 0.55, 0.55, 0.6, 0.7, 0.9, 1.2, 1.6, 2.5];
+    r.schedule(S.map((b) => b * BEAT), D.map((b) => b * BEAT));
+    r.clock = () => clock() - riffleAt.current;
     r.onDone = () => {
       vibrate(15);
-      setTimeout(() => setStage('landed'), 450);
+      window.setTimeout(land, 250);
     };
+    r.start(0);
     const stop = rafLoop((dt) => r.update(dt));
-    // let the open spread settle into view, then riffle (straight away when the wind was already turning them)
-    const t = setTimeout(() => r.start(), hasVideo('book-wind') ? 350 : 900);
     return () => {
-      clearTimeout(t);
       stop();
       r.dispose();
       riffle.current = null;
@@ -266,78 +362,252 @@ export default function BookScene({ next }: SceneProps) {
   }, [stage === 'riffle']);
 
   useEffect(() => {
-    riffle.current?.frame(openFrame, W, H);
+    if (stage === 'riffle') riffle.current?.frame(openFrame, W, H);
+    if (stage === 'pages' && riffle.current) {
+      const f = zoom === 'none' ? spreadFrame : pageZoom(W, H, zoom === 'left');
+      camFrame.current = f;
+      riffle.current.frame(f, W, H);
+      if (openPhotoRef.current) openPhotoRef.current.style.transform = tf(f);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [W, H]);
 
-  // landing: the 3D book fades into the real photograph, the camera leans in, the pen writes
+  // landing: the 3D book fades into the real photograph, the camera leans in, the pen writes on the half-bars
   useEffect(() => {
     if (stage !== 'landed') return;
-    music.play('tender', 3);
+    const base = landAt.current;
     const tl = gsap.timeline();
-    tl.to(canvasRef.current, { opacity: 0, duration: 0.8, ease: 'power1.inOut' });
-    tl.to(openPhotoRef.current, { transform: tf(zoomFrame), duration: 1.6, ease: 'power2.inOut' }, '+=0.1');
+    tl.to(canvasRef.current, { opacity: 0, duration: 0.8, ease: 'power1.inOut' }, 0);
+    tl.to(openPhotoRef.current, { transform: tf(zoomFrame), duration: 1.6, ease: 'power2.inOut' }, 0.1);
     const lines = writeRef.current ? Array.from(writeRef.current.querySelectorAll<HTMLElement>('.bk-ink')) : [];
+    const HALF = BAR / 2;
+    let at = base + 1.9;
     lines.forEach((el) => {
       const len = (el.textContent ?? '').length;
       const d = Math.max(0.6, len * 0.06);
-      tl.add(() => audio.pen(d), '+=0.22');
-      tl.fromTo(el, { clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% 0% -20% 0)', duration: d, ease: 'none' }, '<');
+      const start = DROP + Math.ceil((at - DROP) / HALF - 0.001) * HALF;
+      tl.add(() => audio.pen(d), start - base);
+      tl.fromTo(el, { clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% 0% -20% 0)', duration: d, ease: 'none' }, start - base);
+      at = start + d + 0.12;
     });
-    tl.add(() => setStage('written'), '+=0.5');
+    tl.add(() => setStage('written'), at - base + 0.5);
+    // stay on the song's clock if it drifts (a stall, a slow frame)
+    const stop = rafLoop(() => {
+      const t = clock() - base;
+      if (Math.abs(tl.time() - t) > 0.15 && t < tl.duration()) tl.time(t);
+    });
     return () => {
+      stop();
       tl.kill();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
 
-  const openBook = () => {
-    if (stage !== 'cover' || !ready) return;
-    audio.paper(0.1);
-    vibrate(12);
-    // push in on the fluttering pages and match-cut into her own pages riffling
-    gsap.to(coverRef.current, { opacity: 0, scale: wind ? 1.14 : 1.06, duration: wind ? 1.2 : 0.9, ease: 'power2.in' });
-    gsap.fromTo(openRef.current, { opacity: 0 }, { opacity: 1, duration: 0.9, delay: wind ? 0.45 : 0.35, ease: 'power1.out' });
-    setTimeout(() => setStage('riffle'), wind ? 250 : 400);
+  useEffect(() => {
+    if (stage !== 'written') return;
+    const b = document.querySelectorAll('.bk-next .btn');
+    gsap.fromTo(b, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.15, ease: 'power2.out' });
+  }, [stage]);
+
+  // ── page by page ──────────────────────────────────────────
+  const enterPages = () => {
+    if (!art.current) return;
+    setZoom('none');
+    setSpread(14);
+    setStage('pages');
+  };
+
+  useEffect(() => {
+    if (stage !== 'pages' || !art.current) return;
+    if (!webglAvailable()) {
+      setStage('written');
+      return;
+    }
+    const a = art.current;
+    gsap.set(canvasRef.current, { opacity: 0 });
+    let r: BookRiffle;
+    try {
+      r = new BookRiffle(canvasRef.current!, Math.min(pixelRatio(), 2), a.pages, a.prologue, a.finalRight);
+    } catch {
+      setStage('written');
+      return;
+    }
+    riffle.current = r;
+    if (flags.test) (window as unknown as { __riffle: BookRiffle }).__riffle = r;
+    camFrame.current = spreadFrame;
+    r.frame(spreadFrame, W, H);
+    r.resetToEnd(); // matches the photograph exactly…
+    const stop = rafLoop((dt) => r.update(dt));
+    const ink = writeRef.current;
+    const tl = gsap.timeline();
+    tl.to(openPhotoRef.current, { transform: tf(spreadFrame), duration: 0.9, ease: 'power2.inOut' }, 0);
+    if (ink) tl.to(ink, { opacity: 0, duration: 0.5 }, 0);
+    tl.to(canvasRef.current, { opacity: 1, duration: 0.45 }, 0.75);
+    tl.add(() => {
+      r.toStart(); // …then the pages fall back to the first one
+      setSpread(0);
+    }, 1.25);
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight' && r.forward()) setSpread(r.turned);
+      if (e.key === 'ArrowLeft' && r.back()) setSpread(r.turned);
+    };
+    window.addEventListener('keydown', key);
+    return () => {
+      stop();
+      tl.kill();
+      window.removeEventListener('keydown', key);
+      r.dispose();
+      riffle.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage === 'pages']);
+
+  const setCam = (to: 'none' | 'left' | 'right') => {
+    const r = riffle.current;
+    if (!r) return;
+    const target = to === 'none' ? spreadFrame : pageZoom(W, H, to === 'left');
+    const from = { ...(camFrame.current ?? spreadFrame) };
+    gsap.to(from, {
+      s: target.s,
+      ox: target.ox,
+      oy: target.oy,
+      duration: 0.7,
+      ease: 'power2.inOut',
+      onUpdate: () => {
+        camFrame.current = { ...from };
+        r.frame(from, W, H);
+        if (openPhotoRef.current) openPhotoRef.current.style.transform = tf(from);
+      },
+    });
+    setZoom(to);
+  };
+
+  const turn = (dir: 1 | -1) => {
+    const r = riffle.current;
+    if (!r) return;
+    if (zoom !== 'none') setCam('none');
+    if (dir === 1 ? r.forward() : r.back()) {
+      vibrate(8);
+      setSpread(r.turned);
+    }
+  };
+
+  const toFirst = () => {
+    const r = riffle.current;
+    if (!r || r.turned === 0) return;
+    if (zoom !== 'none') setCam('none');
+    r.toStart();
+    setSpread(0);
+  };
+
+  const closePages = () => {
+    if (zoom !== 'none') setCam('none');
+    const tl = gsap.timeline({ onComplete: () => setStage('written') });
+    tl.to(canvasRef.current, { opacity: 0, duration: 0.5 }, 0);
+    tl.to(openPhotoRef.current, { transform: tf(zoomFrame), duration: 1.0, ease: 'power2.inOut' }, 0.1);
+    if (writeRef.current) tl.to(writeRef.current, { opacity: 1, duration: 0.6 }, 0.6);
+  };
+
+  // swipe: the page follows the finger and finishes (or falls back) when it lets go
+  const drag = useRef<{ x0: number; y0: number; t0: number; leaf: number; dir: 0 | 1 | -1; p: number; moved: boolean } | null>(null);
+  const onDown = (e: React.PointerEvent) => {
+    if (stage !== 'pages') return;
+    drag.current = { x0: e.clientX, y0: e.clientY, t0: performance.now(), leaf: -1, dir: 0, p: 0, moved: false };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    const r = riffle.current;
+    if (!d || !r) return;
+    const dx = e.clientX - d.x0;
+    if (Math.abs(dx) > 8 || Math.abs(e.clientY - d.y0) > 8) d.moved = true;
+    if (d.dir === 0 && Math.abs(dx) > 10) {
+      const dir: 1 | -1 = dx < 0 ? 1 : -1;
+      const leaf = dir === 1 ? r.turned : r.turned - 1;
+      if (leaf < 0 || leaf >= r.leafCount || r.busy) return;
+      if (zoom !== 'none') setCam('none');
+      d.dir = dir;
+      d.leaf = leaf;
+    }
+    if (d.leaf < 0) return;
+    const span = BOOK.pageW * (camFrame.current?.s ?? spreadFrame.s) * 1.5;
+    const k = clamp(Math.abs(dx) / span, 0, 1);
+    d.p = d.dir === 1 ? (dx < 0 ? k : 0) : dx > 0 ? 1 - k : 1;
+    r.hold(d.leaf, d.p);
+  };
+  const onUp = (e: React.PointerEvent) => {
+    const d = drag.current;
+    drag.current = null;
+    const r = riffle.current;
+    if (!d || !r) return;
+    if (d.leaf < 0) {
+      // a tap on a page leans in on it (phones), a second tap leans back out
+      if (!d.moved && portrait) {
+        const f = camFrame.current ?? spreadFrame;
+        const ix = (e.clientX - f.ox) / f.s;
+        if (zoom !== 'none') setCam('none');
+        else setCam(ix < BOOK.spineX ? 'left' : 'right');
+      }
+      return;
+    }
+    const v = (e.clientX - d.x0) / Math.max(1, performance.now() - d.t0); // px per ms
+    if (d.dir === 1) {
+      const done = d.p > 0.35 || v < -0.5;
+      r.settle(d.leaf, done ? 1 : 0);
+      r.turned = done ? d.leaf + 1 : d.leaf;
+    } else {
+      const done = d.p < 0.65 || v > 0.5;
+      r.settle(d.leaf, done ? 0 : 1);
+      r.turned = done ? d.leaf : d.leaf + 1;
+    }
+    setSpread(r.turned);
   };
 
   const coverImg = backgrounds['book-closed'];
-  const wind = hasVideo('book-wind') ? videoSource('book-wind', portrait) : null;
   const openImg = backgrounds['book-open'];
+  const nSpreads = 15;
 
   return (
-    <section className={`scene book stage-${stage}`}>
+    <section className={`scene book stage-${stage}${zoom !== 'none' ? ' is-zoomed' : ''}`}>
       {/* 5 pm, on the beach: the wind is already turning the pages (falls back to the closed book photo) */}
-      <div ref={coverRef} className="bk-layer" aria-hidden={stage !== 'cover'} style={{ pointerEvents: stage === 'cover' ? 'auto' : 'none' }}>
+      <div ref={coverRef} className="bk-layer" aria-hidden={stage !== 'cover'} style={{ pointerEvents: 'none' }}>
         {wind ? (
-          <div className="bk-wind" onClick={openBook}>
+          <div className="bk-wind">
             <img className="bk-wind-media" src={wind.poster} alt="" style={{ objectPosition: wind.position }} />
             <video className="bk-wind-media" src={wind.src} poster={wind.poster} muted loop playsInline autoPlay preload="auto" disablePictureInPicture style={{ objectPosition: wind.position }} />
             <div className="bk-wind-shade" />
           </div>
         ) : (
           <>
-        {coverFrame.letterbox && <div className="bk-fill" />}
-        <div className="bk-photo" style={{ transform: tf(coverFrame) }} onClick={openBook}>
-          <img src={coverImg.src} alt="" width={1920} height={1920} draggable={false} className={coverFrame.letterbox ? 'is-boxed' : ''} />
-          <div className="bk-title" style={{ width: TITLE_W, height: TITLE_H, transform: quadTransform(TITLE_W, TITLE_H, COVER) }}>
-            <span className="bk-name">{content.finale.name}</span>
-            <span className="bk-vol">{c.volume}</span>
-          </div>
-        </div>
+            {coverFrame.letterbox && <div className="bk-fill" />}
+            <div className="bk-photo" style={{ transform: tf(coverFrame) }}>
+              <img src={coverImg.src} alt="" width={1920} height={1920} draggable={false} className={coverFrame.letterbox ? 'is-boxed' : ''} />
+              <div className="bk-title" style={{ width: TITLE_W, height: TITLE_H, transform: quadTransform(TITLE_W, TITLE_H, COVER) }}>
+                <span className="bk-name">{content.finale.name}</span>
+                <span className="bk-vol">{c.volume}</span>
+              </div>
+            </div>
           </>
         )}
         <div className="bk-cover-ui">
-          <p className="lede bk-lede">{c.lede}</p>
-          <button className="btn btn-solid" onClick={openBook} disabled={!ready}>
-            {ready ? c.open : c.preparing}
-          </button>
+          <p className="lede bk-lede" style={{ opacity: 0 }}>
+            {c.lede}
+          </p>
+          {!ready && <p className="quiet bk-binding">{c.preparing}</p>}
         </div>
       </div>
 
-      {/* the open book: real photograph underneath, 3D pages on top while riffling */}
-      <div ref={openRef} className="bk-layer bk-open" style={{ opacity: 0, pointerEvents: stage === 'cover' ? 'none' : 'auto' }}>
-        {openFrame.letterbox && <div className="bk-fill" />}
+      {/* the open book: real photograph underneath, 3D pages on top while riffling or turning */}
+      <div
+        ref={openRef}
+        className="bk-layer bk-open"
+        style={{ opacity: 0, pointerEvents: stage === 'cover' ? 'none' : 'auto', touchAction: stage === 'pages' ? 'none' : undefined }}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+      >
+        {(openFrame.letterbox || (stage === 'pages' && portrait)) && <div className="bk-fill" />}
         <div ref={openPhotoRef} className="bk-photo" style={{ transform: tf(openFrame) }}>
           <img src={openImg.src} alt="" width={1920} height={1920} draggable={false} className={openFrame.letterbox ? 'is-boxed' : ''} />
           <div ref={writeRef} className="bk-writing" aria-label={c.write.join(' ')}>
@@ -348,14 +618,47 @@ export default function BookScene({ next }: SceneProps) {
             ))}
           </div>
         </div>
-        <canvas ref={canvasRef} className="bk-canvas" />
+        {/* a fresh canvas for the page-by-page book: the riffle's WebGL context is gone once it is disposed */}
+        <canvas key={stage === 'pages' ? 'pages' : 'riffle'} ref={canvasRef} className="bk-canvas" />
       </div>
 
       {stage === 'written' && (
         <div className="bk-next">
-          <button className="btn btn-solid" onClick={() => next({ color: '#140b16', out: 0.9 })}>
+          <button className="btn" style={{ opacity: 0 }} onClick={enterPages}>
+            {c.browse}
+          </button>
+          <button className="btn btn-solid" style={{ opacity: 0 }} onClick={() => next({ color: '#140b16', out: 0.9 })}>
             {c.turn}
           </button>
+        </div>
+      )}
+
+      {stage === 'pages' && (
+        <div className="bk-pager" onPointerDown={(e) => e.stopPropagation()}>
+          {zoom === 'none' && <p className="quiet bk-pager-hint">{portrait ? c.swipeHintPhone : c.swipeHint}</p>}
+          <div className="bk-pager-row">
+            <button className="icon-btn" onClick={() => turn(-1)} disabled={spread === 0} aria-label={c.prev}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </button>
+            <span className="bk-pager-count">
+              {spread + 1} / {nSpreads}
+            </span>
+            <button className="icon-btn" onClick={() => turn(1)} disabled={spread >= nSpreads - 1} aria-label={c.nextPage}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+          <div className="bk-pager-row">
+            <button className="btn btn-plain" onClick={toFirst} disabled={spread === 0}>
+              {c.first}
+            </button>
+            <button className="btn btn-solid" onClick={closePages}>
+              {c.close}
+            </button>
+          </div>
         </div>
       )}
     </section>

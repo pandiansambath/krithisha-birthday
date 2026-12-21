@@ -10,6 +10,8 @@
 //      tonal), averaged over loud frames only, and
 //   3. sustained for ~120 ms (claps and taps are ignored).
 
+import { audio } from './engine';
+
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -17,6 +19,9 @@ const smooth = (a: number, b: number, x: number) => {
 
 export class BlowDetector {
   private ctx: AudioContext | null = null;
+  private ownCtx = true;
+  private lowBins: [number, number] = [1, 13];
+  private allBins: [number, number] = [1, 350];
   private stream: MediaStream | null = null;
   private analyser: AnalyserNode | null = null;
   private time = new Float32Array(2048);
@@ -42,8 +47,10 @@ export class BlowDetector {
     } catch {
       return false;
     }
+    // the page's own audio context when there is one (phones are happier with a single context)
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    this.ctx = new AC();
+    this.ownCtx = !audio.context;
+    this.ctx = audio.context ?? new AC();
     await this.ctx.resume().catch(() => {});
     const src = this.ctx.createMediaStreamSource(this.stream);
     this.analyser = this.ctx.createAnalyser();
@@ -59,6 +66,8 @@ export class BlowDetector {
       [1100, 2400],
       [2400, 5000],
     ].map(([a, b]) => [Math.round(a / hz), Math.round(b / hz)]);
+    this.lowBins = [Math.max(1, Math.round(30 / hz)), Math.round(300 / hz)];
+    this.allBins = [Math.max(1, Math.round(30 / hz)), Math.round(8000 / hz)];
 
     // ~0.5 s of room sound for the starting baseline. A low percentile and a cap, so talking or
     // laughing during calibration can't push the threshold out of reach; it keeps adapting later.
@@ -122,7 +131,7 @@ export class BlowDetector {
     const ease = (tau: number) => 1 - Math.exp(-dt / tau);
     const r = this.rms();
     this.analyser.getFloatFrequencyData(this.spec);
-    const threshold = Math.min(0.3, Math.max(0.02, this.baseline * 3));
+    const threshold = Math.min(0.25, Math.max(0.012, this.baseline * 2.2));
     const loud = r > threshold;
 
     // How noise-like is it? The least flat of the three voice bands (200 Hz – 2.4 kHz) decides:
@@ -131,10 +140,20 @@ export class BlowDetector {
     const flatMin = Math.min(this.bandVals[0], this.bandVals[1], this.bandVals[2]);
     if (loud) this.flatAvg += (flatMin - this.flatAvg) * ease(0.1);
     else this.flatAvg += (0.2 - this.flatAvg) * ease(1.5);
-    const noiseLike = smooth(0.2, 0.36, Math.min(flatMin, this.flatAvg));
+    let noiseLike = smooth(0.13, 0.3, Math.min(flatMin, this.flatAvg));
+    // a breath straight onto a phone's mic is mostly wind rumble below 300 Hz: that counts as blowing too
+    let low = 0;
+    let all = 0;
+    for (let i = this.allBins[0]; i < this.allBins[1] && i < this.spec.length; i++) {
+      const p = Math.pow(10, Math.max(-160, this.spec[i]) / 10);
+      all += p;
+      if (i < this.lowBins[1]) low += p;
+    }
+    const lowShare = all > 0 ? low / all : 0;
+    if (loud) noiseLike = Math.max(noiseLike, smooth(0.5, 0.75, lowShare) * smooth(0.06, 0.16, flatMin));
 
-    // loudness on a log scale: the threshold is 0, six times the threshold is full strength
-    let raw = loud ? Math.log(r / threshold) / Math.log(6) : 0;
+    // loudness on a log scale: the threshold is 0, five times the threshold is full strength
+    let raw = loud ? Math.log(r / threshold) / Math.log(5) : 0;
     raw = Math.min(1, Math.max(0, raw)) * noiseLike;
 
     // sustained: it must stay noise-like without a break for 180 ms (a clap is over in 30 ms, a drum
@@ -149,7 +168,7 @@ export class BlowDetector {
     let sustained = 0;
     for (const x of this.recent) sustained += x.v;
     sustained /= this.recent.length;
-    if (run < 180) sustained = 0;
+    if (run < 120) sustained = 0;
 
     // Room baseline: falls quickly to quiet frames, rises slowly in a louder room. A steady
     // noise that keeps "blowing" weakly for seconds (a fan, the AC, a mixie) is room, not breath.
@@ -161,13 +180,13 @@ export class BlowDetector {
     this.baseline = Math.min(0.1, Math.max(0.002, this.baseline));
 
     this.level += (sustained - this.level) * (sustained > this.level ? ease(0.05) : ease(0.18));
-    this.debug = { b0: this.bandVals[0], b1: this.bandVals[1], b2: this.bandVals[2], b3: this.bandVals[3], r, threshold, flatMin, flatAvg: this.flatAvg, noiseLike, raw, sustained, level: this.level, baseline: this.baseline };
+    this.debug = { b0: this.bandVals[0], b1: this.bandVals[1], b2: this.bandVals[2], b3: this.bandVals[3], r, threshold, flatMin, flatAvg: this.flatAvg, lowShare, noiseLike, raw, sustained, level: this.level, baseline: this.baseline };
     return this.level;
   }
 
   stop() {
     this.stream?.getTracks().forEach((t) => t.stop());
-    this.ctx?.close().catch(() => {});
+    if (this.ownCtx) this.ctx?.close().catch(() => {});
     this.stream = null;
     this.ctx = null;
     this.analyser = null;

@@ -30,6 +30,8 @@ interface Star {
   glitter: number; glitterAcc: number; strobe: number; phase: number;
   split: number; // crossette split time (0 = none)
   text: boolean; tx: number; ty: number; holdEnd: number; released: boolean;
+  /** sky-writing that fades where it stands instead of falling as golden rain */
+  fadeExit?: boolean;
   alpha: number;
 }
 
@@ -49,6 +51,22 @@ export interface TextSpec {
   hold: number;
   fontPx: number;
   font?: string;
+  /** font weight for the letter shapes (bold reads far better as stars) */
+  weight?: number;
+  /** a soft light under the settled letters, so the word reads against busy fireworks */
+  glow?: string;
+  /** 'rain' (default): the letters fall away as golden rain; 'fade': they fade where they are */
+  exit?: 'rain' | 'fade';
+}
+
+interface TextGlow {
+  img: HTMLCanvasElement;
+  x: number;
+  y: number;
+  age: number;
+  settle: number;
+  holdEnd: number;
+  scale: number;
 }
 
 interface Emitter {
@@ -87,6 +105,7 @@ export class Fireworks {
   private sparklerSound: (() => void) | null = null;
   /** Hook to paint extra sky elements (lanterns) under the fireworks. */
   underSky: ((ctx: CanvasRenderingContext2D, dt: number) => void) | null = null;
+  private glows: TextGlow[] = [];
   onFlash: ((k: number) => void) | null = null;
   quiet = false;
 
@@ -148,12 +167,25 @@ export class Fireworks {
     this.sparkler = p;
   }
 
+  /** Any sky-writing still standing fades where it is (the next words are on their way). */
+  fadeText(over = 0.7) {
+    for (const st of this.stars) {
+      if (st.text && st.age < st.holdEnd) {
+        st.holdEnd = st.age;
+        st.life = st.age + over;
+        st.fadeExit = true;
+      }
+    }
+    for (const g of this.glows) if (g.age < g.holdEnd) g.holdEnd = g.age;
+  }
+
   clearAll() {
     this.stars.length = 0;
     this.sparks.length = 0;
     this.rockets.length = 0;
     this.emitters.forEach((e) => e.stopSound());
     this.emitters.length = 0;
+    this.glows.length = 0;
     this.setSparkler(null);
   }
 
@@ -190,7 +222,7 @@ export class Fireworks {
   }
 
   private newStar(x: number, y: number, vx: number, vy: number, color: string, life: number, o: Partial<Star> = {}): Star | null {
-    if (this.stars.length >= this.maxStars) return null;
+    if (!o.text && this.stars.length >= this.maxStars) return null; // sky-writing always gets all its stars
     const s: Star = {
       x, y, vx, vy, age: 0, life, drag: 2.6, grav: 70, size: 2.1, color, trail: [], trailMax: 6,
       glitter: 0, glitterAcc: 0, strobe: 0, phase: Math.random() * 10, split: 0,
@@ -306,7 +338,9 @@ export class Fireworks {
   }
 
   private textBurst(cx: number, cy: number, spec: TextSpec) {
-    const pts = sampleText(spec, Math.min(this.W * 0.9, 1100), Math.round(1300 * Math.max(0.6, this.q)));
+    const maxW = Math.min(this.W * 0.9, 1100);
+    const pts = sampleText(spec, maxW, Math.round(2300 * Math.max(0.6, this.q)));
+    if (spec.glow) this.glows.push({ img: textGlow(spec, maxW), x: cx, y: cy, age: 0, settle: 0.55, holdEnd: spec.hold + 0.9, scale: 1 });
     const [c1, c2] = Array.isArray(spec.palette) ? spec.palette : [PALETTES[spec.palette][0], PALETTES[spec.palette][2]];
     const minX = Math.min(...pts.map((p) => p[0]));
     const maxX = Math.max(...pts.map((p) => p[0]));
@@ -315,8 +349,9 @@ export class Fireworks {
       const color = k < 0.5 ? (Math.random() < 0.5 + k ? c1 : c2) : Math.random() < 1.5 - k ? c1 : c2;
       const a = rand(0, Math.PI * 2);
       const sp = rand(120, 420);
-      this.newStar(cx + rand(-4, 4), cy + rand(-4, 4), Math.cos(a) * sp, Math.sin(a) * sp, color, spec.hold + 3.2, {
-        text: true, tx: cx + px, ty: cy + py, holdEnd: spec.hold + 0.9, size: rand(1.5, 2.2), trailMax: 4, drag: 4,
+      const fade = spec.exit === 'fade';
+      this.newStar(cx + rand(-4, 4), cy + rand(-4, 4), Math.cos(a) * sp, Math.sin(a) * sp, color, spec.hold + (fade ? 1.6 : 3.2), {
+        text: true, tx: cx + px, ty: cy + py, holdEnd: spec.hold + 0.9, size: rand(1.8, 2.5), trailMax: 4, drag: 4, fadeExit: fade,
         grav: 0, glitter: Math.random() < 0.15 ? 6 : 0,
       });
     }
@@ -362,6 +397,10 @@ export class Fireworks {
           const ay = (s.ty - s.y) * w * w - 2 * w * s.vy;
           s.vx += ax * dt;
           s.vy += ay * dt;
+        } else if (s.fadeExit) {
+          // drift a breath upwards and fade where it stands
+          s.vx *= Math.exp(-6 * dt);
+          s.vy = s.vy * Math.exp(-6 * dt) - 6 * dt;
         } else {
           if (!s.released) {
             s.released = true;
@@ -542,6 +581,24 @@ export class Fireworks {
       sky.globalCompositeOperation = 'lighter';
     }
 
+    // the light under settled sky-writing
+    for (let i = this.glows.length - 1; i >= 0; i--) {
+      const g = this.glows[i];
+      g.age += dt;
+      const a = g.age < g.settle ? 0 : g.age < g.settle + 0.7 ? (g.age - g.settle) / 0.7 : g.age < g.holdEnd ? 1 : 1 - (g.age - g.holdEnd) / 0.9;
+      if (a <= 0 && g.age > g.holdEnd) {
+        this.glows.splice(i, 1);
+        continue;
+      }
+      if (a <= 0) continue;
+      const flick = 0.92 + 0.08 * Math.sin(g.age * 5.3);
+      sky.globalAlpha = Math.min(1, a) * flick;
+      const w = g.img.width / 2;
+      const h = g.img.height / 2;
+      sky.drawImage(g.img, g.x - w / 2, g.y - h / 2, w, h);
+    }
+    sky.globalAlpha = 1;
+
     // rockets: hot head
     for (const r of this.rockets) {
       sky.globalAlpha = 1;
@@ -681,31 +738,75 @@ function hexA(hex: string, a: number) {
 
 const textCache = new Map<string, [number, number][]>();
 /** Rasterise text and sample points from it, centred on (0, 0). */
-export function sampleText(spec: TextSpec, maxWidth: number, maxPoints: number): [number, number][] {
-  const font = spec.font ?? FONTS.serif;
-  const key = `${spec.lines.join('/')}|${spec.fontPx}|${maxWidth}|${maxPoints}|${font}`;
-  const hit = textCache.get(key);
-  if (hit) return hit;
-  const c = document.createElement('canvas');
-  const ctx = c.getContext('2d', { willReadFrequently: true })!;
+/** The text laid out once: font size after fitting, canvas size, the font string. */
+function textLayout(spec: TextSpec, maxWidth: number) {
+  const fam = spec.font ?? FONTS.serif;
+  const wt = spec.weight ?? 400;
+  const m = document.createElement('canvas').getContext('2d')!;
   let px = spec.fontPx;
-  ctx.font = `${px}px ${font}`;
-  let widest = Math.max(...spec.lines.map((l) => ctx.measureText(l).width));
+  m.font = `${wt} ${px}px ${fam}`;
+  let widest = Math.max(...spec.lines.map((l) => m.measureText(l).width));
   if (widest > maxWidth) {
     px = Math.floor((px * maxWidth) / widest);
-    ctx.font = `${px}px ${font}`;
-    widest = Math.max(...spec.lines.map((l) => ctx.measureText(l).width));
+    m.font = `${wt} ${px}px ${fam}`;
+    widest = Math.max(...spec.lines.map((l) => m.measureText(l).width));
   }
   const lh = px * 1.08;
-  c.width = Math.ceil(widest + 20);
-  c.height = Math.ceil(lh * spec.lines.length + px * 0.4);
-  ctx.font = `${px}px ${font}`;
+  return { px, lh, font: `${wt} ${px}px ${fam}`, w: Math.ceil(widest + 20), h: Math.ceil(lh * spec.lines.length + px * 0.4) };
+}
+
+const glowCache = new Map<string, HTMLCanvasElement>();
+/** A soft, warm light in the shape of the words (drawn at half size; shadow blur does the softening). */
+export function textGlow(spec: TextSpec, maxWidth: number): HTMLCanvasElement {
+  const key = `${spec.lines.join('/')}|${spec.fontPx}|${maxWidth}|${spec.font}|${spec.weight}|${spec.glow}`;
+  const hit = glowCache.get(key);
+  if (hit) return hit;
+  const L = textLayout(spec, maxWidth);
+  const pad = Math.round(L.px * 1.3); // room for the blur to fade out before the edge (no visible box)
+  const c = document.createElement('canvas');
+  // twice the layout size, drawn back at half: a crisp-enough glow without a big canvas on phones
+  c.width = (L.w + pad * 2) * 2;
+  c.height = (L.h + pad * 2) * 2;
+  const ctx = c.getContext('2d')!;
+  ctx.scale(2, 2);
+  ctx.font = L.font;
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'center';
+  const col = spec.glow ?? '#ffd27a';
+  // wide haze, then a tighter halo, then a faint fill so the letter shapes themselves glow
+  ctx.shadowColor = col;
+  ctx.fillStyle = hexA(col, 0.16);
+  for (const [blur, a] of [[L.px * 0.36, 0.45], [L.px * 0.13, 0.7]] as [number, number][]) {
+    ctx.shadowBlur = blur;
+    ctx.globalAlpha = a;
+    spec.lines.forEach((l, i) => ctx.fillText(l, (L.w + pad * 2) / 2, pad + L.px * 0.92 + i * L.lh));
+  }
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = hexA(col, 0.22);
+  spec.lines.forEach((l, i) => ctx.fillText(l, (L.w + pad * 2) / 2, pad + L.px * 0.92 + i * L.lh));
+  glowCache.set(key, c);
+  return c;
+}
+
+export function sampleText(spec: TextSpec, maxWidth: number, maxPoints: number): [number, number][] {
+  const key = `${spec.lines.join('/')}|${spec.fontPx}|${maxWidth}|${maxPoints}|${spec.font}|${spec.weight}`;
+  const hit = textCache.get(key);
+  if (hit) return hit;
+  const L = textLayout(spec, maxWidth);
+  const px = L.px;
+  const lh = L.lh;
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
+  c.width = L.w;
+  c.height = L.h;
+  ctx.font = L.font;
   ctx.fillStyle = '#fff';
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'center';
   spec.lines.forEach((l, i) => ctx.fillText(l, c.width / 2, px * 0.92 + i * lh));
   const data = ctx.getImageData(0, 0, c.width, c.height).data;
-  let step = Math.max(3, Math.round(px / 22));
+  let step = Math.max(3, Math.round(px / 26));
   let pts: [number, number][] = [];
   for (;;) {
     pts = [];

@@ -3,12 +3,41 @@ import gsap from 'gsap';
 import { audio } from './audio/engine';
 import { music } from './audio/music';
 import { config } from './config';
-import { allPhotoUrls } from './data/story';
-import { flags, preloadAll } from './lib/util';
+import { flags } from './lib/util';
+import { preloadEverything } from './lib/plan';
+import { LOOKS, ORDER, type SceneId } from './data/looks';
 import { SoundToggle } from './components/SoundToggle';
+import { PageNav } from './components/PageNav';
 import { StarfieldLayer } from './components/StarfieldLayer';
-import { BackdropLayer, type BackdropLook } from './components/BackdropLayer';
+import { BackdropLayer } from './components/BackdropLayer';
 import { GateScene } from './scenes/GateScene';
+
+export { ORDER };
+export type { SceneId };
+const NIGHT: SceneId[] = ['gate', 'intro', 'lock', 'date', 'finale'];
+/** twinkling stars over the real night photographs */
+const STARS: Partial<Record<SceneId, number>> = { gate: 0.55, intro: 0.6, lock: 0.5, date: 0.3, finale: 0.35 };
+
+/** Where she is, so a reload can carry on from the same page. */
+const SAVE_KEY = 'kb-at';
+const RESUMABLE: SceneId[] = ['date', 'kural', 'balloons', 'memories', 'book', 'littleone', 'letter', 'wish', 'finale'];
+export function savedScene(): SceneId | null {
+  try {
+    const s = localStorage.getItem(SAVE_KEY) as SceneId | null;
+    return s && RESUMABLE.includes(s) ? (s === 'date' ? 'kural' : s) : null;
+  } catch {
+    return null;
+  }
+}
+const saveScene = (s: SceneId) => {
+  try {
+    if (RESUMABLE.includes(s)) localStorage.setItem(SAVE_KEY, s);
+  } catch {
+    /* private mode */
+  }
+};
+/** pages where the dock stays out of the way: the front page, the timed date slam */
+const NO_NAV: SceneId[] = ['gate', 'date'];
 
 const IntroScene = lazy(() => import('./scenes/IntroScene'));
 const LockScene = lazy(() => import('./scenes/LockScene'));
@@ -21,29 +50,6 @@ const LittleOneScene = lazy(() => import('./scenes/LittleOneScene'));
 const LetterScene = lazy(() => import('./scenes/LetterScene'));
 const WishScene = lazy(() => import('./scenes/WishScene'));
 const FinaleScene = lazy(() => import('./scenes/FinaleScene'));
-
-export type SceneId = 'gate' | 'intro' | 'lock' | 'date' | 'kural' | 'balloons' | 'memories' | 'book' | 'littleone' | 'letter' | 'wish' | 'finale';
-export const ORDER: SceneId[] = ['gate', 'intro', 'lock', 'date', 'kural', 'balloons', 'memories', 'book', 'littleone', 'letter', 'wish', 'finale'];
-const NIGHT: SceneId[] = ['gate', 'intro', 'lock', 'date', 'finale'];
-/** twinkling stars over the real night photographs */
-const STARS: Partial<Record<SceneId, number>> = { gate: 0.55, intro: 0.6, lock: 0.5, date: 0.3, finale: 0.35 };
-
-/** the photograph behind each scene (scenes with their own world set none) */
-const LOOKS: Record<SceneId, BackdropLook> = {
-  // one day, midnight to midnight: every chapter is lit by its hour
-  gate: { id: 'night-sea', video: ['night-moon'], dim: 0.16, drift: 'in', pos: '45% 96%' }, // 11:59 pm, the moon over the city (kept above the words)
-  intro: { id: 'night-sea', video: ['night-tree'], dim: 0.36, drift: 'in' }, // 12:00 am
-  lock: { id: 'night-purple', dim: 0.22, drift: 'none' }, // the padlock's reflections are made from this sky
-  date: { id: null }, // its own black, its own fireworks
-  kural: { id: 'diya', video: ['diya-flame'], dim: 0.34, tint: '#0c0503', drift: 'in' }, // 5:30 am, the lamp
-  balloons: { id: null, video: ['balloon-sky'] }, // morning, by the sea (the balloon world draws over it)
-  memories: { id: null },
-  book: { id: null }, // 5 pm: the book on the beach is part of the scene
-  littleone: { id: 'pink-bokeh', video: ['blossom-dusk'], dim: 0.42, tint: '#1c0a18', drift: 'in' }, // dusk
-  letter: { id: 'desk-coffee', video: ['wheat-sun'], dim: 0.38, tint: '#1a0d06', drift: 'none' }, // evening
-  wish: { id: 'bokeh-row', video: ['gold-bokeh'], dim: 0.3, tint: '#060305', drift: 'none' }, // night
-  finale: { id: 'night-palms', portrait: 'palms-up', video: ['night-moon'], dim: 0.12, drift: 'none' }, // 11:59 pm again
-};
 
 export interface Transition {
   color?: string;
@@ -86,14 +92,19 @@ function startPreload() {
     import('./scenes/WishScene');
     import('./scenes/FinaleScene');
   }, 6000);
-  preloadAll(allPhotoUrls('sm'), 3).then(() => preloadAll(allPhotoUrls('src'), 2));
 }
 
 export function App() {
   const initial: SceneId = flags.scene && ORDER.includes(flags.scene as SceneId) ? (flags.scene as SceneId) : 'gate';
   const [scene, setScene] = useState<SceneId>(initial);
+  const [nonce, setNonce] = useState(0);
   const curtain = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
+
+  // everything her screen will need starts downloading the moment the page opens
+  useEffect(() => {
+    preloadEverything();
+  }, []);
 
   const goto = useCallback((s: SceneId, t: Transition = {}) => {
     if (busy.current) return;
@@ -103,7 +114,11 @@ export function App() {
       .timeline({ onComplete: () => (busy.current = false) })
       .set(c, { background: t.color ?? '#04050d' })
       .to(c, { opacity: 1, duration: t.out ?? 0.7, ease: 'power2.inOut' })
-      .add(() => setScene(s))
+      .add(() => {
+        setScene(s);
+        setNonce((n) => n + 1); // a fresh page, even when it's the same one again
+        saveScene(s);
+      })
       .to(c, { opacity: 0, duration: t.in ?? 1.0, ease: 'power2.inOut', delay: 0.25 });
   }, []);
 
@@ -152,25 +167,36 @@ export function App() {
   }, []);
 
   const props: SceneProps = { next, goto };
+  const idx = ORDER.indexOf(scene);
+  const k = `${scene}-${nonce}`;
 
   return (
     <div className="app">
       <BackdropLayer look={LOOKS[scene]} />
       <StarfieldLayer visible={NIGHT.includes(scene)} intensity={STARS[scene] ?? 1} />
       <Suspense fallback={null}>
-        {scene === 'gate' && <GateScene {...props} onOpen={startPreload} />}
-        {scene === 'intro' && <IntroScene {...props} />}
-        {scene === 'lock' && <LockScene {...props} />}
-        {scene === 'date' && <DateScene {...props} />}
-        {scene === 'kural' && <KuralScene {...props} />}
-        {scene === 'balloons' && <BalloonScene {...props} />}
-        {scene === 'memories' && <MemoryScene {...props} />}
-        {scene === 'book' && <BookScene {...props} />}
-        {scene === 'littleone' && <LittleOneScene {...props} />}
-        {scene === 'letter' && <LetterScene {...props} />}
-        {scene === 'wish' && <WishScene {...props} />}
-        {scene === 'finale' && <FinaleScene {...props} />}
+        {scene === 'gate' && <GateScene key={k} {...props} onOpen={startPreload} resume={savedScene()} />}
+        {scene === 'intro' && <IntroScene key={k} {...props} />}
+        {scene === 'lock' && <LockScene key={k} {...props} />}
+        {scene === 'date' && <DateScene key={k} {...props} />}
+        {scene === 'kural' && <KuralScene key={k} {...props} />}
+        {scene === 'balloons' && <BalloonScene key={k} {...props} />}
+        {scene === 'memories' && <MemoryScene key={k} {...props} />}
+        {scene === 'book' && <BookScene key={k} {...props} />}
+        {scene === 'littleone' && <LittleOneScene key={k} {...props} />}
+        {scene === 'letter' && <LetterScene key={k} {...props} />}
+        {scene === 'wish' && <WishScene key={k} {...props} />}
+        {scene === 'finale' && <FinaleScene key={k} {...props} />}
       </Suspense>
+      {!NO_NAV.includes(scene) && (
+        <PageNav
+          canBack={idx > 4}
+          canNext={scene !== 'lock'}
+          onBack={() => goto(ORDER[idx - 1])}
+          onAgain={() => goto(scene)}
+          onNext={() => (idx < ORDER.length - 1 ? goto(ORDER[idx + 1]) : window.dispatchEvent(new Event('kb-skip')))}
+        />
+      )}
       <SoundToggle />
       <div ref={curtain} className="curtain" />
     </div>

@@ -12,7 +12,9 @@ export function Credits({ onDone }: { onDone: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const c = content.credits;
   const photographers = uniq(Object.values(backgrounds).map((b) => b.credit));
-  const musicians = uniq(Object.entries(TRACKS).filter(([id]) => id !== 'gira-gira').map(([, t]) => t.credit));
+  const FILM_SONGS = new Set(['gira-gira', 'gira-gira-film', 'kalla']);
+  const musicians = uniq(Object.entries(TRACKS).filter(([id, t]) => !FILM_SONGS.has(id) && t.kind !== 'song').map(([, t]) => t.credit));
+  const songs = uniq([...Object.values(TRACKS).filter((t) => t.kind === 'song').map((t) => t.credit), c.song, TRACKS['kalla']?.credit]);
 
   useEffect(() => {
     const roll = ref.current!.querySelector<HTMLElement>('.cr-roll')!;
@@ -44,7 +46,7 @@ export function Credits({ onDone }: { onDone: () => void }) {
         </div>
         <div className="cr-block">
           <p className="cr-role">{c.songRole}</p>
-          <p className="cr-name">{c.song}</p>
+          <p className="cr-names">{songs.join(' · ')}</p>
         </div>
         <div className="cr-block">
           <p className="cr-role">{c.wordsRole}</p>

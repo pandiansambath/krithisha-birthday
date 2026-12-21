@@ -49,11 +49,13 @@ Read and follow these. They are part of this file:
 | Photo crops / focal points / redactions | `photos.config.json` → `npm run photos` |
 | Pixabay backgrounds and music tracks | `assets.config.json` → `npm run assets` |
 | Background videos (which clip, cut, loop, phone crop) | `assets.config.json` → `videos.clips` → `npm run assets videos` |
-| Scene order and per-scene backgrounds | `src/App.tsx` (`ORDER`, `LOOKS`) |
+| Scene order and per-scene backgrounds | `src/data/looks.ts` (`ORDER`, `LOOKS`, `CHAPTER_VIDEO`) |
 | Each scene | `src/scenes/*Scene.tsx` (+ `.css`) |
 | 3D: gift box, padlock, balloons, cake, memory book | `src/three/*.ts` |
 | Mic blow detection | `src/audio/mic.ts` |
-| Music moods and the Gira Gira finale | `src/audio/music.ts` |
+| Music moods, the songs (which page plays which) and the Gira Gira finale | `src/audio/music.ts` (`TRACK_FOR`) |
+| Song cuts, fades and sync marks | `assets.config.json` → `songs.list` → `npm run assets music` |
+| What the front page downloads before she goes in | `src/lib/plan.ts` (order) and `src/lib/assets.ts` (the downloader) |
 | The birthday film (optional re-render) | `scripts/film/` (docs/LOCAL_SETUP.md, "The film") |
 | AWS infrastructure | `infra/*.tf` |
 | Deploy | `scripts/deploy.sh`, `scripts/deploy.ps1` |
@@ -62,19 +64,25 @@ Read and follow these. They are part of this file:
 
 The story runs as one day, midnight to midnight; every chapter's video is lit by its hour.
 
-`gate` (moon over the city: 3D gift box, split-flap countdown, hint cards that unlock over two days) → `intro` →
-`lock` (3D brass padlock, PIN 2312) → `date` (23 / DECEMBER / 2026 slam: star rush, gold dust, a real firework on
-the year) → `kural` (a palm leaf by a real diya) → `balloons` (3D, real sea and sky, "the red" always comes out
-first) → `memories` (opens with your own trees-in-the-wind clip and its music; 23 chapters from July 2024 to this
-week, every one on a sharp nature video) → `book` (the wind turns a book's pages on the beach, then her own pages riffle) → `littleone` (employee →
-wife → amma, blossom at dusk) → `letter` (wheat in the setting sun) → `wish` (3D cake, gold bokeh) → `finale`
-(Gira Gira, real fireworks blended with the drawn ones, crackers, credits, the film: the Gira Gira edit, then a
-separate Kalla Nikkiriye edit).
+`gate` (moon over the city: 3D gift box, split-flap countdown board, hint cards; With Love starts on her first tap;
+everything the first pages need downloads here before she goes in, the rest keeps downloading while she plays) →
+`intro` → `lock` (3D brass padlock, PIN 2312) → `date` (23 / DECEMBER / 2026 slam) → `kural` (a palm leaf by a real
+diya) → `balloons` (painted morning sky; every pop puts a foil letter of KRITHISHA in the sky) → `memories` (23
+chapters; Idhaya on the first two, With Love on Christmas in red, the love-in-every-language song on Nine poses where
+the takes flip on its beat, Maara, the Anisha theme, the husband song on And then, forever) → `book` (Zulfein: the
+voice over the wind clip, the book opens itself at 9.7 s and her pages riffle on the beat drop; then "Look through
+the pages" turns them one by one) → `littleone` (employee → wife → amma, waves at a pink sunset, Irugapattru) →
+`letter` (tap the seal: Yaara Ezhuthiyatho, the letter writes itself on its phrases) → `wish` (3D cake on a teak
+table, mic or hold to blow) → `finale` (Gira Gira part 1, glowing sky-writing, "the film comes next", Senjudare over
+the wishes and her photo page, crackers, credits, the film).
 
-**What changed on 21 Dec, evening** is listed file by file in `ins.md` (inside the zip).
+Every page has Back / Again / Next at the top left, and a reload offers "Continue where you left off".
+
+**What changed on 21 Dec, late evening** is listed file by file in `ins.md` (inside the zip).
 
 Deep link any scene while testing: `/?preview&scene=wish`. Add `&test` to expose test hooks
-(`window.__cake`, `window.__mic`, `window.__song`, `window.__gift`, `window.__lock`).
+(`window.__cake`, `window.__mic`, `window.__song`, `window.__gift`, `window.__lock`, `window.__riffle`), and
+`&ch=<chapter id>` to open the memories on one chapter (`/?preview&scene=memories&test&ch=flowers`).
 
 **Getting past the countdown before the 23rd (Ravi's bypass):** on the countdown page, tap the date at the top
 (23 · 12 · 2026) twice quickly. A small box asks for a key: `kri-bday` or `2312`. That browser then stays unlocked

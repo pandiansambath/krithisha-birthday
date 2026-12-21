@@ -5,6 +5,7 @@
 // like a real tune. Moods crossfade when the scene or the memory chapter changes.
 // Drop your own mp3s into config.moodTracks to replace any mood.
 
+import { assetReady, assetUrl } from '../lib/assets';
 import { audio } from './engine';
 import { config } from '../config';
 import type { MoodName } from '../data/story';
@@ -21,11 +22,22 @@ export interface TrackInfo {
   downbeats?: number[];
   strong?: number[];
   drop?: number;
+  marks?: { open?: number; pickup?: number; drop?: number; bar?: number; phrases?: number[] };
+  /** one of the Tamil (and other) songs, not a Pixabay track */
+  kind?: 'song';
 }
 export const TRACKS = musicData as unknown as Record<string, TrackInfo>;
 
 /** The recorded track for each mood (Pixabay, see assets.config.json). Missing ones use the generative score. */
 const TRACK_FOR: Partial<Record<MoodName, string>> = {
+  // Ravi's songs (21 Dec): With Love on the front pages, Idhaya for the first two chapters, Senjudare after the fireworks
+  welcome: 'with-love',
+  idhaya: 'idhaya',
+  husband: 'husband-song',
+  lovewords: 'love-languages', // 'Nine poses': the takes flip on its beat
+  saltair: 'anisha-theme', // 'Salt air'
+  maara: 'maara', // 'Pink, then yellow': her spoken lines, then the song
+  oneyear: 'one-year-ago', // 'One year ago today'
   night: 'music-box',
   playful: 'ukulele-a',
   party: 'ukulele-kids',
@@ -38,10 +50,10 @@ const TRACK_FOR: Partial<Record<MoodName, string>> = {
   sweet: 'ukulele-b',
   sneaky: 'creepy-box',
   romantic: 'romantic-a',
-  emotional: 'piano-emotional',
+  emotional: 'irugapattru', // Employee → Wife → Amma (Ravi: 'the music that brings the deeper love outside')
   letter: 'piano-letter',
   book: 'music-box',
-  ending: 'romantic-b',
+  ending: 'senjudare',
 };
 
 type InstName = 'piano' | 'cello' | 'violin' | 'harp' | 'xylophone' | 'flute' | 'guitar';
@@ -161,7 +173,7 @@ interface Mood {
   gain: number;
 }
 
-const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending' | 'breeze'>, Mood> = {
+const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending' | 'breeze' | 'welcome' | 'idhaya' | 'husband' | 'lovewords' | 'saltair' | 'maara' | 'oneyear'>, Mood> = {
   night: {
     bpm: 54, meter: 4, key: 62, scale: 'major', prog: [0, 3, 5, 3], reverb: 0.75, gain: 0.85,
     layers: [
@@ -271,7 +283,7 @@ const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending' | 'breeze
   },
 };
 
-const MOODS: Record<MoodName, Mood> = { ...MOODS_BASE, party: MOODS_BASE.playful, book: MOODS_BASE.nostalgic, ending: MOODS_BASE.romantic, breeze: MOODS_BASE.nostalgic };
+const MOODS: Record<MoodName, Mood> = { ...MOODS_BASE, party: MOODS_BASE.playful, book: MOODS_BASE.nostalgic, ending: MOODS_BASE.romantic, breeze: MOODS_BASE.nostalgic, welcome: MOODS_BASE.night, idhaya: MOODS_BASE.playful, husband: MOODS_BASE.romantic, lovewords: MOODS_BASE.playful, saltair: MOODS_BASE.warm, maara: MOODS_BASE.dreamy, oneyear: MOODS_BASE.nostalgic };
 
 // ── melody writer ───────────────────────────────────────────
 const RHYTHMS: Record<3 | 4, Record<'sparse' | 'medium' | 'busy', number[][]>> = {
@@ -534,11 +546,17 @@ class RealTrack {
   readonly el: HTMLAudioElement;
   private out: GainNode | null = null;
   private stopTimer = 0;
-  constructor(readonly id: string, url: string, loop = true, private level = 0.9) {
-    this.el = new Audio(url);
+  constructor(readonly id: string, private url: string, loop = true, private level = 0.9) {
+    // the file is attached when it's first needed: by then it is usually the copy the front page downloaded
+    this.el = new Audio();
     this.el.preload = 'auto';
     this.el.loop = loop;
     this.el.crossOrigin = 'anonymous';
+    if (assetReady(url)) this.attach();
+  }
+  /** Give the element its file (once): the downloaded copy, or the network if it hasn't arrived. */
+  attach() {
+    if (!this.el.getAttribute('src')) this.el.src = assetUrl(this.url);
   }
   private wire(ctx: AudioContext) {
     if (this.out) return this.out;
@@ -548,14 +566,22 @@ class RealTrack {
     this.out.connect(audio.musicBus());
     return this.out;
   }
-  fadeIn(ctx: AudioContext, fade: number) {
+  fadeIn(ctx: AudioContext, fade: number, from?: number) {
     const g = this.wire(ctx);
     clearTimeout(this.stopTimer);
     const t = ctx.currentTime;
     g.gain.cancelScheduledValues(t);
     g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t);
     g.gain.exponentialRampToValueAtTime(this.level, t + Math.max(0.02, fade));
+    this.attach();
     if (this.el.ended) this.el.currentTime = 0;
+    if (from !== undefined) {
+      try {
+        this.el.currentTime = from;
+      } catch {
+        /* not seekable yet: it plays from wherever it is */
+      }
+    }
     this.el.play().catch(() => {});
   }
   fadeOut(ctx: AudioContext, fade: number) {
@@ -570,7 +596,16 @@ class RealTrack {
   }
 }
 
-const MUSIC_LEVEL = 1.0;
+const MUSIC_LEVEL = 0.88;
+/** Tracks that begin again from the top when a page brings them back (their intros matter). */
+const FROM_TOP = new Set(['with-love', 'husband-song', 'idhaya', 'love-languages', 'anisha-theme', 'maara', 'one-year-ago']);
+
+export interface SongHandle {
+  el: HTMLAudioElement;
+  info: TrackInfo;
+  start: (fade?: number, from?: number) => void;
+  stop: (fade: number) => void;
+}
 
 class Music {
   private samplers: Record<InstName, Sampler> | null = null;
@@ -581,8 +616,11 @@ class Music {
   private pending: { mood: MoodName; fade: number } | null = null;
   private ducked = false;
 
-  /** Start downloading the instrument samples (call once audio is unlocked). */
-  preload() {
+  /** Every mood plays a recorded song now, so the instrument samples load only if a mood ever needs them. */
+  preload() {}
+
+  /** Start downloading the instrument samples (only the generative moods use them). */
+  private loadSamples() {
     const ctx = audio.context;
     if (!ctx || this.samplers) return;
     this.samplers = Object.fromEntries(Object.entries(SAMPLES).map(([k, v]) => [k, new Sampler(v)])) as Record<InstName, Sampler>;
@@ -603,13 +641,54 @@ class Music {
     return id && TRACKS[id] ? { id, src: TRACKS[id].src } : null;
   }
 
-  private realTrack(id: string, src: string) {
+  private realTrack(id: string, src: string, loop = true, level = 0.9) {
     let t = this.real.get(id);
     if (!t) {
-      t = new RealTrack(id, src);
+      t = new RealTrack(id, src, loop, level);
       this.real.set(id, t);
     }
     return t;
+  }
+
+  /**
+   * One of Ravi's songs, played once from the top for a page that syncs to it (the book, the letter).
+   * `el.currentTime` is the page's clock. Whatever was playing fades out under it.
+   */
+  song(id: string, level = 0.9): SongHandle | null {
+    const info = TRACKS[id];
+    const ctx = audio.context;
+    if (!info || !ctx) return null;
+    const t = this.realTrack(id, info.src, false, level);
+    return {
+      el: t.el,
+      info,
+      start: (fade = 0.4, from = 0) => {
+        this.current?.stop(1.2);
+        this.current = null;
+        if (this.currentReal && this.currentReal !== t) this.currentReal.fadeOut(ctx, 1.2);
+        this.currentReal = t;
+        this.currentMood = null;
+        this.pending = null;
+        const bus = audio.musicBus?.();
+        if (bus && !this.ducked) bus.gain.setTargetAtTime(MUSIC_LEVEL, ctx.currentTime, 0.3);
+        t.attach();
+        try {
+          t.el.currentTime = from;
+        } catch {
+          /* not seekable yet: it starts from the top */
+        }
+        t.fadeIn(ctx, fade);
+      },
+      stop: (fade: number) => {
+        t.fadeOut(ctx, fade);
+        if (this.currentReal === t) this.currentReal = null;
+      },
+    };
+  }
+
+  /** Start decoding the piano, cello and harp the cake's Happy Birthday needs (call a page or two before). */
+  warmSamples() {
+    this.loadSamples();
   }
 
   /** Start buffering the tracks these moods will need. */
@@ -640,11 +719,11 @@ class Music {
       this.current = null;
       this.currentReal?.fadeOut(ctx, fade);
       const t = this.realTrack(rec.id, rec.src);
-      t.fadeIn(ctx, fade);
+      t.fadeIn(ctx, fade, FROM_TOP.has(rec.id) && t.el.paused ? 0 : undefined);
       this.currentReal = t;
       return;
     }
-    this.preload();
+    this.loadSamples();
     this.currentReal?.fadeOut(ctx, fade);
     this.currentReal = null;
     this.current?.stop(fade);
@@ -659,18 +738,25 @@ class Music {
     const info = TRACKS['gira-gira'];
     const ctx = audio.context;
     if (!info || !ctx) return null;
-    const t = this.real.get('gira-gira') ?? new RealTrack('gira-gira', info.src, false, 1.0);
+    const t = this.real.get('gira-gira') ?? new RealTrack('gira-gira', info.src, false, 0.82);
     this.real.set('gira-gira', t);
     return {
       el: t.el,
       info,
       start: () => {
         this.stop(0.6);
+        t.attach();
         t.el.currentTime = 0;
-        t.fadeIn(ctx, 0.85); // a soft rise that reaches full volume on the first hit
+        t.fadeIn(ctx, 1.6); // a soft rise (the file fades in too), so it never startles
       },
       stop: (fade: number) => t.fadeOut(ctx, fade),
     };
+  }
+
+  /** The recorded track playing now (a page can sync to its clock), or null. */
+  currentEl(): HTMLAudioElement | null {
+    const t = this.currentReal;
+    return t && !t.el.paused ? t.el : null;
   }
 
   /** Called after the first tap unlocks audio. */
@@ -705,8 +791,9 @@ class Music {
   happyBirthday(delay = 0, beat = 0.58): number {
     const ctx = audio.context;
     if (!ctx) return 0;
-    this.preload();
-    const s = this.samplers!;
+    this.loadSamples();
+    const s = this.samplers;
+    if (!s) return 0;
     const out = ctx.createGain();
     out.gain.value = 0.55;
     out.connect(audio.musicBus());

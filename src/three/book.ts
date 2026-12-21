@@ -170,9 +170,114 @@ export class BookRiffle {
     cam.updateProjectionMatrix();
   }
 
-  start() {
+  /** An outside clock (the song): seconds since the riffle began, or null to run on frame time. */
+  clock: (() => number | null) | null = null;
+
+  start(at = 0) {
     this.running = true;
-    this.t = 0;
+    this.t = at;
+  }
+
+  /** Replace the riffle's timing: when each leaf starts turning and how long it takes (seconds). */
+  schedule(starts: number[], durs: number[]) {
+    this.leaves.forEach((l, i) => {
+      if (starts[i] !== undefined) l.t0 = starts[i];
+      if (durs[i] !== undefined) l.dur = durs[i];
+    });
+  }
+
+  // ── page by page (after the riffle) ───────────────────────
+  private anim: { l: Leaf; from: number; to: number; t: number; dur: number }[] = [];
+  /** Leaves lying on the left: 0 is the first spread, leafCount the last. */
+  turned = 0;
+  get leafCount() {
+    return this.leaves.length;
+  }
+  get busy() {
+    return this.anim.length > 0;
+  }
+
+  /** Lay the book open at the first spread, every leaf on the right. */
+  resetToStart() {
+    this.running = false;
+    this.doneFired = true;
+    this.anim = [];
+    this.leaves.forEach((l) => {
+      l.p = 0;
+      l.started = true;
+      this.bend(l, 0);
+    });
+    this.turned = 0;
+  }
+
+  /** Follow a finger: leaf i held at progress p (0 = on the right, 1 = turned over to the left). */
+  hold(i: number, p: number) {
+    const l = this.leaves[i];
+    if (!l) return;
+    this.anim = this.anim.filter((a) => a.l !== l);
+    l.p = clamp(p, 0, 1);
+    this.bend(l, l.p);
+  }
+
+  /** Let leaf i finish its turn (to 1) or fall back (to 0), from wherever it is. */
+  settle(i: number, to: 0 | 1, dur = 0.95) {
+    const l = this.leaves[i];
+    if (!l) return;
+    this.anim = this.anim.filter((a) => a.l !== l);
+    const dist = Math.abs(to - l.p);
+    if (dist < 0.001) return;
+    if (dist > 0.3) audio.paper(to === 1 ? 0.15 : -0.15);
+    this.anim.push({ l, from: l.p, to, t: 0, dur: dur * Math.max(0.4, dist) });
+  }
+
+  /** Every leaf turned over: the last spread, exactly where the riffle comes to rest. */
+  resetToEnd() {
+    this.resetToStart();
+    this.leaves.forEach((l) => {
+      l.p = 1;
+      this.bend(l, 1);
+    });
+    this.turned = this.leaves.length;
+  }
+
+  /** Turn to the next spread (false at the end). */
+  forward() {
+    if (this.turned >= this.leaves.length) return false;
+    this.settle(this.turned, 1);
+    this.turned++;
+    return true;
+  }
+
+  /** Turn back a spread (false at the start). */
+  back() {
+    if (this.turned <= 0) return false;
+    this.turned--;
+    this.settle(this.turned, 0);
+    return true;
+  }
+
+  /** Back to the first spread: the turned leaves fall back one after another, last first. */
+  toStart() {
+    const n = this.turned;
+    for (let k = 0; k < n; k++) {
+      const i = n - 1 - k;
+      const l = this.leaves[i];
+      this.anim = this.anim.filter((a) => a.l !== l);
+      this.anim.push({ l, from: l.p, to: 0, t: -k * 0.09, dur: 0.75 });
+    }
+    if (n) audio.paper(-0.1);
+    this.turned = 0;
+  }
+
+  private stepManual(dt: number) {
+    for (let k = this.anim.length - 1; k >= 0; k--) {
+      const a = this.anim[k];
+      a.t += dt;
+      const x = clamp(a.t / a.dur, 0, 1);
+      a.l.p = a.from + (a.to - a.from) * x;
+      this.bend(a.l, a.l.p);
+      if (x >= 1) this.anim.splice(k, 1);
+    }
   }
 
   /** Curl the leaf: the spine side turns first, the free edge follows. */
@@ -208,8 +313,24 @@ export class BookRiffle {
 
   update(dt: number) {
     this.frames++;
+    if (!this.running && this.doneFired) {
+      // page by page: animate the leaves in motion and the shadows they throw
+      this.stepManual(dt);
+      let shR = 0;
+      let shL = 0;
+      for (const l of this.leaves) {
+        if (l.p > 0 && l.p < 1) {
+          const k = Math.sin(Math.PI * l.p);
+          if (l.p < 0.5) shR = Math.max(shR, k);
+          else shL = Math.max(shL, k);
+        }
+      }
+      (this.shadowR.material as THREE.MeshBasicMaterial).opacity = 0.32 * shR;
+      (this.shadowL.material as THREE.MeshBasicMaterial).opacity = 0.32 * shL;
+    }
     if (this.running) {
-      this.t += dt;
+      const ext = this.clock?.();
+      this.t = ext ?? this.t + dt;
       let shR = 0;
       let shL = 0;
       let allDone = true;

@@ -122,8 +122,8 @@ export default function WishScene({ next }: SceneProps) {
     const ok = await d.start();
     if (ok) {
       mic.current = d;
-      // quieter music while we listen, so the speaker doesn't fill the mic
-      music.duck(true, 0.3);
+      // very quiet music while we listen, so the speaker doesn't fill the mic
+      music.duck(true, 0.12);
       if (flags.test) (window as unknown as { __mic: BlowDetector }).__mic = d;
       setMicState('on');
     } else setMicState('denied');

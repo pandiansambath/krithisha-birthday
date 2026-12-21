@@ -2,15 +2,17 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import gsap from 'gsap';
 import type { SceneProps } from '../App';
 import { audio } from '../audio/engine';
-import { music } from '../audio/music';
+import { music, TRACKS } from '../audio/music';
 import { content } from '../content';
-import { chapters, chapterBg, photo } from '../data/story';
-import { backgrounds, type BgId } from '../data/backgrounds';
+import { chapters, photo } from '../data/story';
+import { backgrounds } from '../data/backgrounds';
 import { hasVideo, videoSource } from '../data/videos';
+import { chapterBackdrop, type ChapterBackdrop } from '../data/looks';
+import { bgFile, PHOTO_TIER } from '../lib/assets';
 import { chapterKurals } from '../data/kurals';
 import { KuralCard } from '../components/KuralCard';
 import { ChapterExtras } from '../components/ChapterExtras';
-import { clamp, hashRand, preloadImage, reducedMotion, vibrate } from '../lib/util';
+import { clamp, flags, hashRand, preloadImage, rafLoop, reducedMotion, vibrate } from '../lib/util';
 import { Polaroid } from '../components/Polaroid';
 import './memories.css';
 
@@ -22,41 +24,8 @@ const STACK = [
 ];
 
 /** A chapter's backdrop: nature in motion (trees, flowers, sea, all sharp), or a matching real photograph. */
-interface BgLayer {
-  key: string;
-  video?: string;
-  img?: BgId;
-}
-const CHAPTER_VIDEO: Partial<Record<string, string>> = {
-  laugh: 'mem-flowers-sea',
-  giggle: 'mem-blossom',
-  diwali: 'mem-sparkler', // a real sparkler burning in the dark
-  drinks: 'mem-leaves-sky',
-  treats: 'mem-coffee', // coffee by the window (a tall golden mug on phones)
-  forever: 'mem-sea-sunset', // two silhouettes by the sea at sunset
-  office: 'mem-forest',
-  series: 'mem-leaves-sky',
-  varun: 'mem-forest',
-  keychain: 'mem-blossom',
-  invites: 'mem-flowers-sea',
-  colours: 'mem-blossom', // pink blossoms for the pink dress
-  campus: 'nature-golden', // golden light through the trees
-  aviary: 'nature-sky', // open sky and trees, where the birds live
-  yes: 'wheat-sun', // gold for the sunflower morning
-  beach: 'balloon-sky', // palms, sea and sky
-  desk: 'blossom-dusk', // flowers at dusk
-};
-const POOL = ['mem-flowers-sea', 'mem-leaves-sky', 'mem-forest', 'mem-blossom'];
-const bgFor = (i: number): BgLayer => {
-  const c = chapters[i];
-  const v = CHAPTER_VIDEO[c.id];
-  if (v && hasVideo(v)) return { key: v, video: v };
-  const id = chapterBg[c.id];
-  if (id) return { key: id, img: id };
-  const pool = POOL.filter((p) => hasVideo(p));
-  if (pool.length) return { key: pool[i % pool.length], video: pool[i % pool.length] };
-  return { key: 'none' };
-};
+type BgLayer = ChapterBackdrop;
+const bgFor = chapterBackdrop;
 
 function MemBg({ layer }: { layer: BgLayer }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -90,9 +59,7 @@ function MemBg({ layer }: { layer: BgLayer }) {
     return (
       <img
         className="mem-bg-media"
-        src={b.src}
-        srcSet={b.src2x ? `${b.src} ${b.w}w, ${b.src2x} ${b.w2x}w` : undefined}
-        sizes={`(min-aspect-ratio: ${b.w}/${b.h}) 100vw, ${((b.w / b.h) * 100).toFixed(1)}vh`}
+        src={bgFile(b)}
         alt=""
         style={{ objectPosition: `${b.focal[0] * 100}% ${b.focal[1] * 100}%` }}
       />
@@ -114,7 +81,12 @@ function useViewport() {
 }
 
 export default function MemoryScene({ next }: SceneProps) {
-  const [ci, setCi] = useState(0);
+  // (test runs can open on a chapter: ?test&ch=flowers)
+  const [ci, setCi] = useState(() => {
+    const want = flags.test ? new URLSearchParams(window.location.search).get('ch') : null;
+    const i = want ? chapters.findIndex((c) => c.id === want) : -1;
+    return i >= 0 ? i : 0;
+  });
   const [top, setTop] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [flipping, setFlipping] = useState(false);
@@ -187,7 +159,7 @@ export default function MemoryScene({ next }: SceneProps) {
   };
 
   // a breath before the photos: your own clip of trees in the wind, with its own soothing music
-  const [intro, setIntro] = useState(() => hasVideo('nature-sky'));
+  const [intro, setIntro] = useState(() => hasVideo('nature-sky') && !(flags.test && new URLSearchParams(window.location.search).get('ch')));
   const introRef = useRef<HTMLDivElement>(null);
   const endIntro = useCallback(() => {
     if (!introRef.current) return setIntro(false);
@@ -205,7 +177,8 @@ export default function MemoryScene({ next }: SceneProps) {
 
   useEffect(() => {
     if (intro) return;
-    music.play(chapters[ci].mood, 2.4);
+    // Idhaya comes in quick and bright on 'That laugh'; the other chapters ease in
+    music.play(chapters[ci].mood, chapters[ci].mood === 'idhaya' ? 1.0 : 2.4);
     // buffer the next two chapters' tracks
     music.prefetch(chapters.slice(ci + 1, ci + 3).map((c) => c.mood));
   }, [ci, intro]);
@@ -213,7 +186,7 @@ export default function MemoryScene({ next }: SceneProps) {
   useLayoutEffect(() => {
     dealIn();
     // preload the next chapter at full size
-    chapters[ci + 1]?.photos.forEach((p) => preloadImage(photo(p.id).src));
+    chapters[ci + 1]?.photos.forEach((p) => preloadImage(photo(p.id)[PHOTO_TIER]));
   }, [ci, dealIn]);
 
   const goChapter = (dir: 1 | -1) => {
@@ -309,6 +282,35 @@ export default function MemoryScene({ next }: SceneProps) {
     setFlipping(false);
   }
 
+  // 'Nine poses' has its own song: the takes flip on its eighth notes, a breath on the last take, round after
+  // round; a touch holds the take under her finger and letting go picks the beat back up
+  const beatFlip = ch.mode === 'flipbook' && ch.mood === 'lovewords' && n > 1;
+  const flipHold = useRef(false);
+  useEffect(() => {
+    if (!beatFlip || intro) return;
+    const info = TRACKS['love-languages'];
+    const beat = 60 / (info?.bpm ?? 93);
+    const first = info?.beats?.[0] ?? 0;
+    const ROUND = 8; // beats: the takes on eighths (n / 2 beats), then the rest of two bars on the last take
+    const wall0 = performance.now();
+    let last = -1;
+    const stop = rafLoop(() => {
+      if (flipHold.current) return;
+      const el = music.currentEl();
+      const t = el ? el.currentTime : (performance.now() - wall0) / 1000;
+      const k = (t - first) / beat;
+      if (k < 0) return;
+      const frame = Math.min(n - 1, Math.floor((k % ROUND) * 2));
+      if (frame !== last) {
+        last = frame;
+        setTop(frame);
+        if (frame > 0) audio.tick(0);
+      }
+    });
+    return () => stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ci, beatFlip, intro]);
+
   // first visit to a chapter: show that a live photo moves / play the shoot once
   useEffect(() => {
     let t = 0;
@@ -318,7 +320,7 @@ export default function MemoryScene({ next }: SceneProps) {
     } else if (photo(ch.photos[0].id).live) {
       t = window.setTimeout(() => setPlaying(true), 1300);
       t2 = window.setTimeout(() => setPlaying(false), 1300 + 3800);
-    } else if (ch.mode === 'flipbook') {
+    } else if (ch.mode === 'flipbook' && !beatFlip) {
       t = window.setTimeout(() => startFlip(1, 170), 1300);
     }
     return () => {
@@ -346,8 +348,9 @@ export default function MemoryScene({ next }: SceneProps) {
       held = true;
       vibrate(12);
       if (photo(ch.photos[top].id).live) setPlaying(true);
+      else if (beatFlip) flipHold.current = true; // stop on this take while she looks
       else if (ch.mode === 'flipbook') startFlip();
-    }, 280);
+    }, beatFlip ? 160 : 280);
     const move = (ev: PointerEvent) => {
       dx = ev.clientX - x0;
       if (Math.abs(dx) > 8 && !held && c) gsap.set(c, { x: dx, rotation: dx * 0.05, y: Math.abs(dx) * 0.04 });
@@ -360,6 +363,7 @@ export default function MemoryScene({ next }: SceneProps) {
       if (held) {
         setPlaying(false);
         stopFlip();
+        flipHold.current = false;
         return;
       }
       const dt = performance.now() - t0;
@@ -388,7 +392,7 @@ export default function MemoryScene({ next }: SceneProps) {
     return () => window.removeEventListener('keydown', k);
   });
 
-  const hint = photo(ch.photos[0].id).clip ? (n > 1 ? content.memories.tapMore : '') : photo(ch.photos[0].id).live ? content.memories.holdLive : ch.mode === 'flipbook' ? content.memories.holdFlip : n > 1 ? content.memories.tapMore : '';
+  const hint = photo(ch.photos[0].id).clip ? (n > 1 ? content.memories.tapMore : '') : photo(ch.photos[0].id).live ? content.memories.holdLive : beatFlip ? content.memories.holdBeat : ch.mode === 'flipbook' ? content.memories.holdFlip : n > 1 ? content.memories.tapMore : '';
   const last = ci === chapters.length - 1;
 
   return (
@@ -429,7 +433,7 @@ export default function MemoryScene({ next }: SceneProps) {
                 }}
               >
                 <div className="mem-card-inner">
-                  <Polaroid photoId={p.id} note={p.note} width={W} live={pos === 0} playing={pos === 0 && (playing || !!photo(p.id).clip)} showLiveBadge={pos === 0} liveLabel={photo(p.id).clip ? content.memories.storyBadge : undefined} eager={ci < 2} />
+                  <Polaroid photoId={p.id} note={p.note} width={W} live={pos === 0} playing={pos === 0 && (playing || !!photo(p.id).clip)} showLiveBadge={pos === 0} liveLabel={photo(p.id).clip ? content.memories.storyBadge : undefined} onLiveTap={photo(p.id).live && !photo(p.id).clip ? () => setPlaying((x) => !x) : undefined} eager={ci < 2} />
                   {pos === 0 && <span className="mem-glare" aria-hidden="true" />}
                 </div>
               </div>

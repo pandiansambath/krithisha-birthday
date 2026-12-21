@@ -5,6 +5,11 @@ const name = config.name;
 
 export const content = {
   gate: {
+    loading: (pct: number) => `Getting your surprise ready · ${pct}%`,
+    readyRest: (pct: number) => `Ready. The rest arrives while you play · ${pct}%`,
+    arriving: (pct: number) => `One moment, the last pieces are arriving · ${pct}%`,
+    fromStart: 'Start from the beginning',
+    resume: 'Continue where you left off',
     lockedTitle: 'Something is waiting for you.',
     dateMark: '23 · 12 · 2026',
     open: 'Open your gift',
@@ -65,14 +70,18 @@ export const content = {
   },
 
   balloons: {
-    instruction: 'Pop the balloons. The clear ones are each holding a memory.',
-    found: (n: number, total: number) => `${n} of ${total} found`,
-    done: 'All six. Now let’s go back a little further.',
+    instruction: 'Pop the balloons. Something is hiding inside each one.',
+    keep: 'Keep going…',
+    found: (n: number, total: number) => `${n} of ${total} letters`,
+    happy: 'Happy Birthday',
+    done: 'Even the sky knows your name today.',
+    next: 'Continue',
   },
 
   memories: {
-    holdLive: 'Hold the photo to watch it move',
+    holdLive: 'Tap Live on the photo to watch it move',
     holdFlip: 'Hold the photo to play the whole shoot',
+    holdBeat: 'Touch and hold to stop on a take',
     tapMore: 'Tap the photo for the next one',
     storyBadge: 'Story',
     prev: 'Previous memory',
@@ -144,6 +153,14 @@ export const content = {
     name,
     tamil: 'இனிய பிறந்தநாள் வாழ்த்துகள்',
     tapHint: 'Tap the sky for more',
+    filmTease: 'Stay till the sky goes quiet. Your birthday film comes next.',
+  },
+
+  nav: {
+    label: 'Page',
+    back: 'Back a page',
+    again: 'This page again',
+    next: 'Next page',
   },
 
   future: {
@@ -182,6 +199,13 @@ export const content = {
     belongs: 'This book belongs to',
     write: ['Dear Krithisha,', 'every page so far', 'has you laughing on it.', 'The next chapter', 'is already being written', 'by someone very small. ♡'],
     turn: 'Turn the page',
+    browse: 'Look through the pages',
+    swipeHint: 'Drag a page corner, or use the arrows',
+    swipeHintPhone: 'Swipe to turn a page. Tap a page to look closer.',
+    prev: 'Previous page',
+    nextPage: 'Next page',
+    first: 'Back to the first page',
+    close: 'Close the book',
   },
 
   film: {
@@ -201,7 +225,7 @@ export const content = {
     ] as [string, string][],
     photosRole: 'Background photographs from Pixabay by',
     musicRole: 'Music from Pixabay by',
-    songRole: 'Finale song',
+    songRole: 'Songs',
     song: 'Gira Gira Gingiraagirey (BGM)',
     wordsRole: 'Words of wisdom',
     words: 'Thiruvalluvar, Thirukkural',

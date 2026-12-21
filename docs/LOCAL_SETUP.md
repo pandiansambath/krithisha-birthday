@@ -23,7 +23,7 @@ The code is in git; the media is **not** (see RULES.md). The site needs these fo
 |---|---|---|
 | `public/photos/` | her photos as webp (3 sizes each) + the two live clips + three Instagram story clips (`kids-1`, `rakhi-1`, `desk-3`) | `photos-raw/` → `npm run photos` |
 | `public/bg/` | Pixabay backgrounds | `assets-raw/pixabay/` → `npm run assets bg` |
-| `public/audio/tracks/` | the music, loudness-matched, incl. Gira Gira | `assets-raw/music/` → `npm run assets music` |
+| `public/audio/tracks/` | the music, loudness-matched, incl. Gira Gira and Ravi's songs (below) | `assets-raw/music/` → `npm run assets music` |
 | `public/audio/inst/` | instrument samples for the generated music | comes with the project zip |
 | `public/video/` | every background clip, a landscape cut and a phone (portrait) cut each, with posters | `assets-raw/videos/` → `npm run assets videos` |
 | `public/film/` | the birthday film (full quality + web copy + poster) | `scripts/film/` (below) |
@@ -46,8 +46,30 @@ phone crop, you need the raw Pixabay downloads: unzip `trees-swaying.zip`, `your
 name (so `assets-raw/videos/trees-swaying/…`), edit `assets.config.json` → `videos.clips`, and run
 `npm run assets videos`. Every clip comes out as a silent seamless loop at most 1920 wide (bitrate-capped, 30 fps)
 plus a 720×1280 portrait cut for phones taken from the full-resolution original, so phones never see a zoomed-in,
-soft landscape video. Which scene uses which clip: `LOOKS` in `src/App.tsx`, `CHAPTER_VIDEO` in
-`src/scenes/MemoryScene.tsx`, and the date, book and finale scenes.
+soft landscape video. Which scene uses which clip: `LOOKS` and `CHAPTER_VIDEO` in `src/data/looks.ts`, and the date, book and
+finale scenes.
+
+**The songs (21 Dec).** Ravi's songs are cut, faded and levelled for the page each one plays on. The processed
+files are already in `public/audio/tracks/` (in the zip); the raw ones only matter for re-cutting. Raw files go in
+`assets-raw/music/songs/` under these names, then `npm run assets music`:
+
+| Raw file (rename to) | From | Plays on | Cut |
+|---|---|---|---|
+| `with-love-theme.mp3` | withlove-theme-music.mp3 | front page, "Is it you?", the lock, Christmas in red | whole, loops |
+| `idhaya.mp3` | idhaya-song.mp3 | That laugh + Caught mid-giggle (one song across both) | whole, loops |
+| `zulfein.mp3` | zulfein.mp3 | the book: voice over the wind clip, opens at 9.70 s, pages riffle from the drop at 10.30 s | 0 to 29.7 s, then its 8 bars once more |
+| `yaara-ezhuthiyatho.mp3` | yaara-ezhuthiyatho-song-thegidi-movie.mp3 | the letter: starts on the seal, paragraphs on its phrases | whole |
+| `senjudare.mp3` | senjudare-from-om-movie-2026.mp3 | after the fireworks: the wishes and her photo page | whole, loops |
+| `irugapattru-climax-bgm.mp3` | irugapattru-climax-sad-bgm.mp3 | Employee → Wife → Amma | whole, loops |
+| `husband-song.mp3` | ReelAudio-55044.mp3 | And then, forever | its 4-chord phrase repeated |
+| `love-languages.mp3` | ReelAudio-7829.mp3 | Nine poses (the takes flip on its beat) | 18-beat passes ×3 |
+| `anisha-theme.mp3` | Anisha_Theme…Sean_Roldan….mp3 | Salt air | intro, then its 6 s groove repeated |
+| `maara.mp3` | maara-movei-song.mp3 | Pink, then yellow (her spoken lines, then the song) | speech, then phrases repeated |
+| `one-year-ago.mp3` | reelaudio-51346….mp3 | One year ago today | 16-beat loop ×4 |
+
+The cuts, fades and loudness live in `assets.config.json` → `songs.list` (`segments` are seconds of the original;
+`marks` are the moments a page syncs to). Which page plays which song: `TRACK_FOR` in `src/audio/music.ts` and the
+chapter `mood` in `src/data/story.ts`.
 
 ## Run it
 

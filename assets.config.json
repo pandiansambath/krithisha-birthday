@@ -378,13 +378,15 @@
  ],
  "finaleSong": {
   "id": "gira-gira",
+  "_about": "The firework page's song: only '1-specially-for-firework-page-Gira Gira Gingiraagirey Song Bgm' (part 1), as Ravi asked. Fades in over 1.4 s and out over its last 2 s; quieter than before so it never startles.",
   "parts": [
-   "music/gira-gira-part0.mp3",
-   "music/gira-gira-part1.mp3",
-   "music/gira-gira-part2.mp3"
+   "music/gira-gira-part1.mp3"
   ],
-  "lufs": -12,
-  "hit": 0.9
+  "lufs": -16,
+  "fadeIn": 1.4,
+  "fadeOut": 2.0,
+  "hit": 0.78,
+  "climax": 15.964
  },
  "videos": {
   "_about": "Every clip the site plays. Raw files live in assets-raw/videos/ (unzip trees-swaying.zip, your-keyword-videos-part1.zip and your-keyword-videos-part2.zip there, each into a folder of the same name). `npm run assets videos` makes public/video/<id>.mp4 (landscape) and <id>-p.mp4 (portrait crop for phones) plus posters. start/dur are seconds of the original; loop: xfade | pingpong | none; focal: where the phone crop centres.",
@@ -645,6 +647,275 @@
      0.45
     ],
     "crf": 25
+   },
+   {
+    "id": "love-sea",
+    "use": "Employee → Wife → Amma: waves washing in at a pink sunset",
+    "src": "second-batch/second-batch/138588-770315514_medium.mp4",
+    "start": 3,
+    "dur": 14,
+    "x": 1.6,
+    "focal": [
+     0.5,
+     0.42
+    ],
+    "crf": 23
+   }
+  ]
+ },
+ "filmSong": {
+  "id": "gira-gira-film",
+  "_about": "The film's soundtrack: all three Gira Gira parts joined, exactly as the film was cut to. Written to film-build/ (the site never plays it).",
+  "parts": [
+   "music/gira-gira-part0.mp3",
+   "music/gira-gira-part1.mp3",
+   "music/gira-gira-part2.mp3"
+  ],
+  "lufs": -12,
+  "hit": 0.9,
+  "out": "film-build/gira-gira-film.mp3"
+ },
+ "songs": {
+  "_about": "Ravi's Tamil songs (musics.zip, 21 Dec). Raw files in assets-raw/music/songs/. Each is cut into `segments` (seconds of the original, joined with a 40 ms crossfade, bar-aligned where there are two), faded, and levelled to `lufs`. `marks` are moments in the finished file that a page syncs to. `npm run assets -- music` writes public/audio/tracks/<id>.mp3 and the beat map in src/data/music.generated.json.",
+  "list": [
+   {
+    "id": "with-love",
+    "src": "music/songs/with-love-theme.mp3",
+    "segments": [
+     [
+      0,
+      45.0
+     ]
+    ],
+    "fadeIn": 1.2,
+    "fadeOut": 3.5,
+    "lufs": -17,
+    "use": "front page, 'Is it you?' and the lock (loops)",
+    "credit": "With Love (theme)"
+   },
+   {
+    "id": "idhaya",
+    "src": "music/songs/idhaya.mp3",
+    "segments": [
+     [
+      0,
+      64.76
+     ]
+    ],
+    "fadeIn": 0.9,
+    "fadeOut": 3.0,
+    "lufs": -16.5,
+    "use": "memories: 'That laugh' and 'Caught mid-giggle' only",
+    "credit": "Idhaya"
+   },
+   {
+    "id": "zulfein",
+    "src": "music/songs/zulfein.mp3",
+    "segments": [
+     [
+      0,
+      29.7
+     ],
+     [
+      10.3,
+      29.25
+     ]
+    ],
+    "fadeIn": 0.25,
+    "fadeOut": 0.45,
+    "lufs": -16,
+    "use": "memory book: the voice over the wind video, the book opens at 9.70 s, pages riffle from the drop at 10.30 s; the 4-bar phrases repeat once and end on the song's own stop",
+    "marks": {
+     "open": 9.7,
+     "pickup": 10.0,
+     "drop": 10.3,
+     "bar": 2.425
+    },
+    "credit": "Zulfein"
+   },
+   {
+    "id": "yaara",
+    "src": "music/songs/yaara-ezhuthiyatho.mp3",
+    "segments": [
+     [
+      0,
+      31.79
+     ]
+    ],
+    "fadeIn": 0.35,
+    "fadeOut": 2.6,
+    "lufs": -17,
+    "use": "the letter: starts on the seal; each paragraph begins on a sung phrase, the Tamil line on the long last note",
+    "marks": {
+     "phrases": [
+      0.4,
+      3.7,
+      8.1,
+      11.3,
+      13.3,
+      15.5,
+      17.8,
+      19.3,
+      21.0,
+      23.1,
+      25.0,
+      27.0
+     ]
+    },
+    "credit": "Yaara Ezhuthiyatho (Thegidi)"
+   },
+   {
+    "id": "senjudare",
+    "src": "music/songs/senjudare.mp3",
+    "segments": [
+     [
+      0,
+      41.72
+     ]
+    ],
+    "fadeIn": 2.5,
+    "fadeOut": 3.5,
+    "lufs": -17,
+    "use": "after the fireworks: the wishes and her photo page (loops)",
+    "credit": "Senjudare (OM)"
+   },
+   {
+    "id": "husband-song",
+    "src": "music/songs/husband-song.mp3",
+    "segments": [
+     [
+      0,
+      12.0
+     ],
+     [
+      0.17,
+      12.0
+     ],
+     [
+      0.17,
+      12.0
+     ],
+     [
+      0.17,
+      14.88
+     ]
+    ],
+    "fadeIn": 0.8,
+    "fadeOut": 3.0,
+    "lufs": -17,
+    "use": "memories: 'And then, forever' (the two of them). The 4-chord phrase repeats on its own chord changes, then the original ending",
+    "credit": "Their song (reel)"
+   },
+   {
+    "id": "irugapattru",
+    "src": "music/songs/irugapattru-climax-bgm.mp3",
+    "segments": [
+     [
+      0,
+      47.5
+     ]
+    ],
+    "fadeIn": 1.5,
+    "fadeOut": 3.0,
+    "lufs": -17,
+    "use": "Employee → Wife → Amma: its first swell lands with the first card (loops)",
+    "credit": "Irugapattru (theme)"
+   },
+   {
+    "id": "love-languages",
+    "src": "music/songs/love-languages.mp3",
+    "segments": [
+     [
+      0,
+      11.78
+     ],
+     [
+      0.01,
+      11.78
+     ],
+     [
+      0.01,
+      12.3
+     ]
+    ],
+    "fadeIn": 0.4,
+    "fadeOut": 1.6,
+    "lufs": -16.5,
+    "use": "memories: 'Nine poses, zero bad angles'. Cut on the beat (18 beats a pass) so the takes stay on the beat across passes",
+    "credit": "Love in every language (reel)"
+   },
+   {
+    "id": "anisha-theme",
+    "src": "music/songs/anisha-theme.mp3",
+    "segments": [
+     [
+      0,
+      15.19
+     ],
+     [
+      3.18,
+      15.19
+     ],
+     [
+      3.18,
+      21.0
+     ]
+    ],
+    "fadeIn": 0.6,
+    "fadeOut": 2.5,
+    "lufs": -17,
+    "use": "memories: 'Salt air'. The soft intro, then the groove (from 3.18 s, a 6 s cycle) repeats on its own cycle starts",
+    "credit": "Anisha Theme (With Love), Sean Roldan"
+   },
+   {
+    "id": "maara",
+    "src": "music/songs/maara.mp3",
+    "segments": [
+     [
+      0,
+      23.5
+     ],
+     [
+      10.99,
+      23.5
+     ],
+     [
+      10.99,
+      28.2
+     ]
+    ],
+    "fadeIn": 0.3,
+    "fadeOut": 2.5,
+    "lufs": -17,
+    "use": "memories: 'Pink, then yellow'. Her spoken lines first (0 to 11 s), then the song; its phrases (from 10.99 s) repeat on their own starts",
+    "credit": "Maara"
+   },
+   {
+    "id": "one-year-ago",
+    "src": "music/songs/one-year-ago.mp3",
+    "segments": [
+     [
+      0,
+      8.36
+     ],
+     [
+      0.03,
+      8.36
+     ],
+     [
+      0.03,
+      8.36
+     ],
+     [
+      0.03,
+      8.37
+     ]
+    ],
+    "fadeIn": 0.3,
+    "fadeOut": 2.0,
+    "lufs": -17,
+    "use": "memories: 'One year ago today'. The reel is exactly 16 beats, so it repeats seamlessly",
+    "credit": "A year ago today (reel)"
    }
   ]
  }

@@ -58,23 +58,27 @@ class AudioEngine {
     }
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
-    const ctx = new AC({ latencyHint: 'interactive' });
+    // 'playback' gives the audio thread big buffers: a busy phone (3D, video, animation) can't starve it into
+    // crackles. Music goes straight to the speakers: no compressor, because the browser's compressor adds its own
+    // make-up gain, which lifted the songs' quiet hiss and clipped their peaks (the "noise" heard on phones).
+    const ctx = new AC({ latencyHint: 'playback' });
     this.ctx = ctx;
     this.master = ctx.createGain();
-    this.master.gain.value = this.muted ? 0 : 0.95;
-    const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = -9;
-    limiter.knee.value = 6;
-    limiter.ratio.value = 8;
-    limiter.attack.value = 0.002;
-    limiter.release.value = 0.2;
-    this.master.connect(limiter).connect(ctx.destination);
+    this.master.gain.value = this.muted ? 0 : 0.92;
+    this.master.connect(ctx.destination);
 
+    // only the synthesized effects (pops, crackers) pass a gentle limiter, so a big burst can't clip
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -3;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.001;
+    limiter.release.value = 0.12;
     this.sfx = ctx.createGain();
-    this.sfx.gain.value = 0.9;
-    this.sfx.connect(this.master);
+    this.sfx.gain.value = 0.72;
+    this.sfx.connect(limiter).connect(this.master);
     this.music = ctx.createGain();
-    this.music.gain.value = 1.0;
+    this.music.gain.value = 0.88;
     this.music.connect(this.master);
 
     const conv = ctx.createConvolver();
@@ -115,7 +119,7 @@ class AudioEngine {
     if (this.ctx) {
       const t = this.ctx.currentTime;
       this.master.gain.cancelScheduledValues(t);
-      this.master.gain.setTargetAtTime(m ? 0 : 0.95, t, 0.08);
+      this.master.gain.setTargetAtTime(m ? 0 : 0.92, t, 0.08);
     }
     if (this.track) this.track.muted = m;
     this.listeners.forEach((fn) => fn(m));

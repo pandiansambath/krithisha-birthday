@@ -93,9 +93,10 @@ export class CakeWorld {
   private W = 1;
   private H = 1;
   private fill!: THREE.DirectionalLight;
+  private pool: THREE.Mesh | null = null;
   private band = { top: 0, bottom: 1 };
   private target = new THREE.Vector3(0, 2.1, 0);
-  private elev = 0.215;
+  private elev = 0.34;
   private frameD = 9;
   onCandleOut: (left: number, x: number) => void = () => {};
   onAllOut: () => void = () => {};
@@ -140,12 +141,56 @@ export class CakeWorld {
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 512, 512);
     }, false);
+    // an old teak table: long grain, a soft sheen where the candles light it, dark at the far edges
+    const wood = canvasTexture(1024, 1024, (ctx) => {
+      ctx.fillStyle = '#5b3522';
+      ctx.fillRect(0, 0, 1024, 1024);
+      for (let i = 0; i < 260; i++) {
+        const y = Math.random() * 1024;
+        const a = 0.04 + Math.random() * 0.1;
+        ctx.strokeStyle = Math.random() < 0.5 ? `rgba(30,14,6,${a})` : `rgba(150,96,60,${a * 0.8})`;
+        ctx.lineWidth = 1 + Math.random() * 3;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        for (let x = 0; x <= 1024; x += 32) ctx.lineTo(x, y + Math.sin(x * 0.006 + i) * 6 + Math.sin(x * 0.021 + i * 3) * 2);
+        ctx.stroke();
+      }
+      // two planks meeting under the cake, a fine dark seam
+      for (const y of [256, 768]) {
+        ctx.fillStyle = 'rgba(16,6,2,0.55)';
+        ctx.fillRect(0, y - 1.5, 1024, 3);
+      }
+    });
+    wood.wrapS = wood.wrapT = THREE.RepeatWrapping;
+    wood.repeat.set(2.2, 2.2);
+    wood.anisotropy = 8;
     const table = new THREE.Mesh(
       new THREE.CircleGeometry(9, 96),
-      new THREE.MeshStandardMaterial({ color: '#2b0f1e', roughness: 0.82, normalMap: noiseNormalMap(256, 0.6, 3), normalScale: new THREE.Vector2(0.4, 0.4), alphaMap: fade, transparent: true }),
+      new THREE.MeshStandardMaterial({ color: '#c48a62', map: wood, roughness: 0.58, metalness: 0, normalMap: noiseNormalMap(256, 0.4, 3), normalScale: new THREE.Vector2(0.25, 0.25), alphaMap: fade, transparent: true }),
     );
     table.rotation.x = -Math.PI / 2;
     s.add(table);
+    // the candles' warm pool of light on the wood
+    const pool = new THREE.Mesh(
+      new THREE.CircleGeometry(3.4, 64),
+      new THREE.MeshBasicMaterial({
+        map: canvasTexture(256, 256, (ctx) => {
+          const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+          g.addColorStop(0, 'rgba(255,170,90,0.32)');
+          g.addColorStop(0.5, 'rgba(255,150,80,0.12)');
+          g.addColorStop(1, 'rgba(255,140,70,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 256, 256);
+        }),
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.y = 0.002;
+    s.add(pool);
+    this.pool = pool;
     // soft contact shadow under the stand
     s.add(contactShadow(0, 1.45, 0.003, 0.6));
 
@@ -389,7 +434,6 @@ export class CakeWorld {
         corners.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
       }
     };
-    ring(1.0, 0);
     ring(1.62, 0.7);
     ring(1.52, 0.8);
     ring(1.34, 1.74);
@@ -398,7 +442,7 @@ export class CakeWorld {
     ring(0.48, 4.12, 12);
     corners.push(new THREE.Vector3(-0.62, 4.5, -0.42), new THREE.Vector3(0.62, 4.5, -0.42));
     if (!this.portrait) {
-      for (const [x, y, z] of [[1.55, 0, -0.85], [2.38, 0, -1.25], [1.55, 1.34, -0.85], [2.38, 1.34, -1.25]]) corners.push(new THREE.Vector3(x, y, z));
+      for (const [x, y, z] of [[1.55, 0.3, -0.85], [2.38, 0.3, -1.25], [1.55, 1.34, -0.85], [2.38, 1.34, -1.25]]) corners.push(new THREE.Vector3(x, y, z));
     }
     const dir = new THREE.Vector3(0, Math.sin(this.elev), Math.cos(this.elev));
     const bandH = Math.max(90, this.band.bottom - this.band.top);
@@ -528,6 +572,7 @@ export class CakeWorld {
     const frac = lit / Math.max(1, this.candles.length);
     const flick = 0.88 + 0.08 * Math.sin(t * 21) * Math.sin(t * 7.3) + 0.04 * Math.sin(t * 43);
     this.lights.forEach((l, i) => (l.intensity = 7.5 * frac * flick * (1 - b * 0.35) * (i ? 1.02 : 0.98)));
+    if (this.pool) (this.pool.material as THREE.MeshBasicMaterial).opacity = frac * flick;
     this.fill.intensity = 1.1 * frac * (0.94 + 0.06 * flick);
     this.envLevel += (0.08 + 0.37 * frac - this.envLevel) * Math.min(1, dt * 3);
     this.scene.environmentIntensity = this.envLevel;

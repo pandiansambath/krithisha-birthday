@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import type { SceneProps } from '../App';
 import { audio } from '../audio/engine';
-import { music } from '../audio/music';
+import { music, type SongHandle } from '../audio/music';
 import { config } from '../config';
 import { content } from '../content';
 import { letterPhoto } from '../data/story';
-import { vibrate } from '../lib/util';
+import { rafLoop, vibrate } from '../lib/util';
 import { Polaroid } from '../components/Polaroid';
 import './letter.css';
 import { KuralCard } from '../components/KuralCard';
@@ -27,36 +27,75 @@ function Words({ text, className }: { text: string; className?: string }) {
   );
 }
 
+/**
+ * Yaara Ezhuthiyatho, starting on the seal. When each block of the letter begins (seconds of the song):
+ * the greeting on the second sung line, the paragraphs on new phrases, the Tamil line on the long last note.
+ */
+const BLOCK_AT = [3.7, 5.0, 13.3, 19.3, 27.0, 29.8];
+const BLOCK_END = [4.8, 13.0, 18.9, 26.6, 29.5, 30.7];
+
 export default function LetterScene({ next }: SceneProps) {
   const root = useRef<HTMLElement>(null);
   const envRef = useRef<HTMLDivElement>(null);
   const readRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<'sealed' | 'opening' | 'reading' | 'done'>('sealed');
   const writeTl = useRef<gsap.core.Timeline | null>(null);
+  const song = useRef<SongHandle | null>(null);
+  const crackAt = useRef(0);
+  const synced = useRef(true);
   const W = Math.min(window.innerWidth * 0.86, 420);
 
+  /** The letter's clock: the song's time, or seconds since the seal broke if it can't play. */
+  const clock = () => {
+    const sg = song.current;
+    if (sg && !sg.el.paused && !sg.el.error) return sg.el.currentTime;
+    return (performance.now() - crackAt.current) / 1000;
+  };
+
   useEffect(() => {
-    music.play('letter', 3);
+    // the page before keeps playing softly under the envelope; the song waits for the seal
+    music.warmSamples();
     gsap.fromTo(envRef.current, { y: 60, opacity: 0, rotation: -4 }, { y: 0, opacity: 1, rotation: -2, duration: 1.3, ease: 'power3.out', delay: 0.3 });
     gsap.fromTo(root.current!.querySelector('.letter-tap'), { opacity: 0 }, { opacity: 1, duration: 1, delay: 1.6 });
+    return () => {
+      song.current?.el.removeEventListener('ended', onSongEnd);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // after the song, a quiet piano while she reads on
+  const onSongEnd = () => music.play('letter', 4);
 
   const crack = () => {
     if (stage !== 'sealed') return;
     setStage('opening');
     audio.init();
+    crackAt.current = performance.now();
+    const sg = music.song('yaara');
+    song.current = sg;
+    if (sg) {
+      sg.start(0.35);
+      sg.el.addEventListener('ended', onSongEnd);
+    } else music.play('letter', 2);
     audio.waxCrack();
     vibrate([25, 20, 15]);
     const q = (s: string) => root.current!.querySelector(s) as HTMLElement;
     const tl = gsap.timeline();
+    envRef.current?.classList.add('is-open');
+    // the wax splits, the flap unsticks with a little resistance, then swings open; the letter is drawn
+    // out in two pulls, catching on the envelope's lip for a beat, as paper does
     tl.to(q('.letter-tap'), { opacity: 0, duration: 0.3 }, 0)
+      .to(envRef.current, { y: 3, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 0)
       .to(q('.seal-l'), { x: -26, y: 40, rotation: -32, opacity: 0, duration: 0.7, ease: 'power2.in' }, 0)
       .to(q('.seal-r'), { x: 22, y: 46, rotation: 26, opacity: 0, duration: 0.7, ease: 'power2.in' }, 0.02)
       .add(() => audio.paper(0), 0.3)
-      .to(q('.env-flap'), { rotateX: 180, duration: 0.85, ease: 'power2.inOut' }, 0.3)
-      .set(q('.env-flap'), { zIndex: 1 }, 0.72)
-      .to(q('.env-paper'), { yPercent: -62, duration: 0.95, ease: 'power2.out' }, 1.05)
-      .add(() => audio.paper(0.2), 1.1)
+      .to(q('.env-flap'), { rotateX: 14, duration: 0.22, ease: 'power2.out' }, 0.3)
+      .to(q('.env-flap'), { rotateX: 180, duration: 0.8, ease: 'power3.inOut' }, 0.5)
+      .set(q('.env-flap'), { zIndex: 1 }, 0.9)
+      .to(q('.env-paper'), { yPercent: -28, rotation: -1.2, duration: 0.5, ease: 'power2.out' }, 1.1)
+      .to(q('.env-paper'), { yPercent: -64, rotation: 0.4, duration: 0.62, ease: 'power2.out' }, 1.68)
+      .add(() => audio.paper(0.2), 1.12)
+      .add(() => audio.paper(0.35), 1.7)
       .add(() => {
         // FLIP from the peeking paper to the full reading letter
         const from = q('.env-paper').getBoundingClientRect();
@@ -68,37 +107,62 @@ export default function LetterScene({ next }: SceneProps) {
           { x: from.left + from.width / 2 - (to.left + to.width / 2), y: from.top + from.height / 2 - (to.top + to.height / 2), scale: from.width / to.width, opacity: 0.6 },
           { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.9, ease: 'power3.inOut', onComplete: () => setStage('reading') },
         );
+        // folded in three: it opens downwards as it comes up to her
+        const paper = read.querySelector<HTMLElement>('.letter-paper');
+        if (paper) gsap.fromTo(paper, { clipPath: 'inset(0% 0% 66% 0%)', rotateX: 18, transformPerspective: 900, transformOrigin: '50% 0%' }, { clipPath: 'inset(0% 0% 0% 0%)', rotateX: 0, duration: 1.05, ease: 'power2.inOut', clearProps: 'clipPath,transform' });
         gsap.to(envRef.current, { y: window.innerHeight * 0.6, rotation: 8, opacity: 0, duration: 0.9, ease: 'power2.in' });
-      }, 2.0);
+      }, 2.25);
   };
 
-  // handwriting: words appear left to right like ink, with breaths at punctuation
+  // handwriting: words appear left to right like ink, with breaths at punctuation, each block on its phrase
   useEffect(() => {
     if (stage !== 'reading') return;
     const read = readRef.current!;
     const blocks = Array.from(read.querySelectorAll('.lblock'));
+    const base = clock(); // song time at the first stroke
     const tl = gsap.timeline({ onComplete: () => setStage('done') });
+    const onSong = !!song.current && blocks.length === BLOCK_AT.length;
     let t = 0.2;
-    blocks.forEach((b) => {
+    blocks.forEach((b, bi) => {
       const words = Array.from(b.querySelectorAll('.lw')) as HTMLElement[];
-      words.forEach((w) => {
+      // the block's natural pace, then stretched or squeezed (a little) to fill its phrase
+      const plan = words.map((w) => {
         const len = Math.max(2, w.textContent!.trim().length);
         const d = Math.min(0.5, len * 0.032 + 0.06);
-        tl.fromTo(w, { '--p': 0, opacity: 1 }, { '--p': 1, duration: d, ease: 'none' }, t);
-        t += d * 0.85;
         const last = w.textContent!.trim().slice(-1);
-        if (last === ',') t += 0.12;
-        if (last === '.' || last === '?' || last === '!') t += 0.32;
+        const pause = last === ',' ? 0.12 : last === '.' || last === '?' || last === '!' ? 0.32 : 0;
+        return { w, d, step: d * 0.85 + pause };
+      });
+      const natural = plan.reduce((a, x) => a + x.step, 0);
+      let k = 1;
+      if (onSong) {
+        t = Math.max(t, BLOCK_AT[bi] - base);
+        k = Math.min(1.5, Math.max(0.55, (BLOCK_END[bi] - BLOCK_AT[bi]) / Math.max(0.3, natural)));
+      }
+      plan.forEach(({ w, d, step }) => {
+        tl.fromTo(w, { '--p': 0, opacity: 1 }, { '--p': 1, duration: d * Math.min(1.2, k), ease: 'none' }, t);
+        t += step * k;
         tl.add(() => {
           if (w.offsetTop + w.offsetHeight > read.scrollTop + read.clientHeight - 40) read.scrollTo({ top: w.offsetTop - read.clientHeight * 0.45, behavior: 'smooth' });
         }, t);
       });
-      t += 0.5;
+      t += onSong ? 0.1 : 0.5;
     });
     writeTl.current = tl;
+    synced.current = true;
+    // follow the song if it stalls or a frame runs long
+    const stop = onSong
+      ? rafLoop(() => {
+          if (!synced.current) return;
+          const want = clock() - base;
+          if (want < tl.duration() && Math.abs(tl.time() - want) > 0.15) tl.time(want);
+        })
+      : () => {};
     return () => {
+      stop();
       tl.kill();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
 
   useEffect(() => {
@@ -109,12 +173,16 @@ export default function LetterScene({ next }: SceneProps) {
   }, [stage]);
 
   const finishWriting = () => {
-    if (stage === 'reading' && writeTl.current) writeTl.current.progress(1);
+    if (stage === 'reading' && writeTl.current) {
+      synced.current = false;
+      writeTl.current.progress(1);
+    }
   };
 
   return (
     <section ref={root} className="scene letter-scene">
       <div className="letter-glow" />
+      <div className="letter-grain" aria-hidden="true" />
       <div className="center-stack">
         <div ref={envRef} className="env" style={{ width: W, height: W * 0.64 } as React.CSSProperties}>
           <div className="env-back" />

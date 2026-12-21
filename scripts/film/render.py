@@ -24,7 +24,7 @@ PHOTOS = ROOT / 'public' / 'photos'
 BG = ROOT / 'public' / 'bg'
 W, H, FPS = 1080, 1920, 30
 
-MUSIC = json.load(open(ROOT / 'src' / 'data' / 'music.generated.json'))['gira-gira']
+MUSIC = json.load(open(ROOT / 'src' / 'data' / 'music.generated.json'))['gira-gira-film']  # all three parts (the site's finale plays only part 1)
 BEATS = MUSIC['beats']
 DOWN = MUSIC['downbeats']
 STRONG = MUSIC['strong']
@@ -712,13 +712,13 @@ def kinetic(frame, t, items):
 # edit fades in on Kalla Nikkiriye: her newest photos, one line of a small poem on each phrase of the song,
 # crystal glints on the hits, a sweep of light on every cut, and a pull back into a wall of the whole year.
 KALLA_FILE = ROOT / 'public' / 'audio' / 'tracks' / 'kalla.mp3'
-GIRA_FILE = ROOT / 'public' / 'audio' / 'tracks' / 'gira-gira.mp3'
+GIRA_FILE = ROOT / 'film-build' / 'gira-gira-film.mp3'   # npm run assets music writes it
 KALLA_DUR = 16.58                    # the clip Ravi sent
 G_FRAMES = int(round(DUR * FPS))     # the Gira Gira edit, frame for frame as before
 G_END = G_FRAMES / FPS
 GAP = 1.2                            # black and silence between the two films
-E_END = 16.9                         # song time when the picture has faded out (the song is silent by 16.58)
-E_LEN = GAP + 17.0                   # length of the second film on its own clock
+E_END = 19.1                         # song time when the picture has faded out (the song is silent by 16.58)
+E_LEN = GAP + 19.4                   # length of the second film on its own clock
 E_FRAMES = int(round(E_LEN * FPS))
 E_SHOTS = [  # song time, photo ('wall' = the pull back), line, line time
     (0.0, 'campus-1', 'e-one', 0.63),
@@ -732,7 +732,7 @@ E_SHOTS = [  # song time, photo ('wall' = the pull back), line, line time
 ]
 E_GLINTS = [0.63, 2.11, 4.11, 4.62, 6.10, 8.09, 10.11, 12.11, 12.62, 14.12]
 E_XF = 0.32
-WALL_ZOOM = (14.62, 16.3)
+WALL_ZOOM = (14.3, 15.5)   # then the whole wall holds for about three seconds
 # 7 x 7 prints; the centre one (index 24) is where the last shot starts
 WALL = [
     'aviary-3', 'red-1', 'campus-2', 'toy-3', 'laugh-1', 'desk-2', 'yellow-1',
@@ -936,7 +936,7 @@ def render_encore(k):
     frame = glints(frame, s)
     frame = shine(frame, s)
     # up from black with the song, down to black as it fades away
-    fade = ease_in_out(clamp(s / 0.63)) * (1 - ease_in_out(clamp((s - 16.1) / (E_END - 16.1))))
+    fade = ease_in_out(clamp(s / 0.63)) * (1 - ease_in_out(clamp((s - 18.3) / (E_END - 18.3))))
     if fade < 1:
         frame = cv2.convertScaleAbs(frame, alpha=fade)
     return finish(frame, -100.0)
@@ -1006,17 +1006,19 @@ def film(crf=18, preset='medium', redo=('encore',)):
     tmp = outdir / 'birthday-film.tmp.mp4'
     # Gira Gira fades in to its first hit and out over its last bars; Kalla Nikkiriye fades in after the gap
     ms = int(round((G_END + GAP) * 1000))
-    mix = (f'[1:a]afade=t=in:st=0:d=0.85,afade=t=out:st={G_END - 3.0:.2f}:d=3.0[g];'
-           f'[2:a]volume=2dB,afade=t=in:st=0:d=1.6,afade=t=out:st={KALLA_DUR - 2.2:.2f}:d=2.2,adelay={ms}|{ms}[k];'
-           f'[g][k]amix=inputs=2:normalize=0:duration=longest,apad[a]')
+    # a slow 2.5 s rise at the start, and the whole film about 4 dB quieter than before (≈ -16.5 LUFS,
+    # the same level as the songs in the site), so pressing play never startles
+    mix = (f'[1:a]afade=t=in:st=0:d=2.5:curve=qsin,afade=t=out:st={G_END - 3.0:.2f}:d=3.0[g];'
+           f'[2:a]volume=2dB,afade=t=in:st=0:d=2.0:curve=qsin,afade=t=out:st={KALLA_DUR - 2.4:.2f}:d=2.4,adelay={ms}|{ms}[k];'
+           f'[g][k]amix=inputs=2:normalize=0:duration=longest,volume=-4dB,apad[a]')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(silent), '-i', str(GIRA_FILE), '-i', str(KALLA_FILE),
                     '-filter_complex', mix, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', str(tmp)], check=True)
     tmp.replace(final)
-    # a lighter copy that streams in the page (the full-quality one is what she saves)
+    # a lighter copy that plays in the page (preloaded on the front page; the full-quality one is what she saves)
     web = outdir / 'birthday-film-web.mp4'
     wtmp = outdir / 'birthday-film-web.tmp.mp4'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(final), '-vf', 'scale=720:1280:flags=lanczos', '-c:v', 'libx264', '-preset', 'medium',
-                    '-crf', '21', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', str(wtmp)], check=True)
+                    '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', str(wtmp)], check=True)
     wtmp.replace(web)
     poster = outdir / 'birthday-film-poster.jpg'
     cv2.imwrite(str(poster), render_frame(73.9), [cv2.IMWRITE_JPEG_QUALITY, 88])

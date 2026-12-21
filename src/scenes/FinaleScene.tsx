@@ -10,6 +10,7 @@ import { fx } from '../fx/confetti';
 import { Fireworks, PALETTES, type PaletteName, type ShellKind } from '../fx/fireworks';
 import { drawSkyline } from '../fx/skyline';
 import { clamp, flags, pick, pixelRatio, rafLoop, rand, vibrate } from '../lib/util';
+import { FONTS, fontReady } from '../lib/fonts';
 import { Polaroid } from '../components/Polaroid';
 import { KuralCard } from '../components/KuralCard';
 import { Credits } from '../components/Credits';
@@ -44,6 +45,7 @@ export default function FinaleScene({ goto }: SceneProps) {
   const phaseRef = useRef<Phase>('show');
   const [tamil, setTamil] = useState(false);
   const [hint, setHint] = useState(false);
+  const [tease, setTease] = useState(false);
   const [line, setLine] = useState(-1);
   const [showKural, setShowKural] = useState(false);
   const song = useRef<ReturnType<typeof music.finaleSong>>(null);
@@ -135,6 +137,7 @@ export default function FinaleScene({ goto }: SceneProps) {
     window.addEventListener('resize', resize);
     f.underSky = drawLanterns;
     music.stop(0.6);
+    fontReady(`700 100px ${FONTS.sans}`); // the sky-writing face, ready before the first word
     const stop = rafLoop((dt) => {
       f.step(dt);
       syncToSong(f);
@@ -157,61 +160,71 @@ export default function FinaleScene({ goto }: SceneProps) {
     const H = window.innerHeight;
     const portrait = W / H < 0.9;
     const name = content.finale.name;
-    cue(0.9, () => f.launch({ x: 0.5, y: 0.3, kind: 'willow', palette: 'gold', size: 1.2, whistle: true }));
-    cue(2.5, () => f.launch({ x: 0.27, y: 0.34, kind: 'peony', palette: 'rose' }));
-    cue(2.9, () => f.launch({ x: 0.73, y: 0.31, kind: 'peony', palette: 'teal' }));
-    cue(4.2, () => f.launch({ x: 0.5, y: 0.33, kind: 'heart', palette: 'kumkum', size: 1.1 }));
-    cue(5.6, () =>
-      f.launchText(0.5, portrait ? 0.25 : 0.27, {
-        lines: portrait ? content.finale.skyLines : [content.finale.skyLineWide],
-        palette: 'gold',
-        hold: 2.6,
-        fontPx: portrait ? W * 0.3 : Math.min(170, W * 0.11),
-      }),
-    );
-    cue(10.50, () =>
-      f.launchText(
-        0.5,
-        portrait ? 0.3 : 0.33,
-        { lines: [name], palette: ['#FFB3C8', '#FFF1D6'], hold: 4.4, fontPx: portrait ? W * 0.27 : Math.min(220, W * 0.15) },
-        1.25,
-      ),
-    );
-    // Gira Gira: its first hit lands exactly as her name bursts
-    const hit = music.finaleSong()?.info.hit ?? 0.975;
-    cue(11.75 - hit, () => {
+    // the song (one part of Gira Gira, soft edges baked in) starts almost at once; her name bursts on a downbeat
+    const SONG_AT = 1.2;
+    const info0 = music.finaleSong()?.info;
+    const nameDown = (info0?.downbeats ?? []).find((d) => d > 4.6) ?? 5.18;
+    const NAME = SONG_AT + nameDown;
+    cue(SONG_AT, () => {
       song.current = music.finaleSong();
       song.current?.start();
       if (flags.test) (window as unknown as { __song: unknown }).__song = { song: song.current, marks: songMarks.current, phase: () => phaseRef.current, setPhase: (p: Phase) => setPhase(p), t0: performance.now() };
     });
-    cue(11.75, () => {
+    cue(0.9, () => f.launch({ x: 0.5, y: 0.3, kind: 'willow', palette: 'gold', size: 1.2, whistle: true }));
+    cue(1.9, () => f.launch({ x: 0.27, y: 0.34, kind: 'peony', palette: 'rose' }));
+    cue(2.2, () => f.launch({ x: 0.73, y: 0.31, kind: 'peony', palette: 'teal' }));
+    // sky-writing in a bold face, dense stars and a soft light under the letters, so it reads at a glance
+    cue(2.4, () => {
+      f.launchText(0.5, portrait ? 0.22 : 0.24, {
+        lines: portrait ? content.finale.skyLines : [content.finale.skyLineWide],
+        palette: 'gold',
+        hold: 1.75, // gone (fading where it stands) just before her name bursts
+        exit: 'fade',
+        font: FONTS.sans,
+        weight: 700,
+        glow: '#ffc35c',
+        fontPx: portrait ? W * 0.25 : Math.min(150, W * 0.095),
+      });
+      nameHold.current = performance.now() + 5200;
+    });
+    cue(NAME - 0.9, () => f.fadeText(0.7)); // Happy Birthday makes way for her name, on any phone
+    cue(NAME - 1.25, () =>
+      f.launchText(
+        0.5,
+        portrait ? 0.3 : 0.33,
+        { lines: [name], palette: ['#FFC4D8', '#FFF6E8'], hold: 5.0, font: FONTS.sans, weight: 700, glow: '#ff86b2', fontPx: portrait ? W * 0.23 : Math.min(190, W * 0.125) },
+        1.25,
+      ),
+    );
+    cue(NAME, () => {
       fx.cannons();
       vibrate([40, 30, 70]);
       setTamil(true);
-      realFireworks(0.5, 2.5);
-      nameHold.current = performance.now() + 4600;
+      realFireworks(0.28, 2.5);
+      nameHold.current = performance.now() + 6200;
     });
-    cue(12.10, () => f.fountain(portrait ? 0.3 : 0.22, 8));
-    cue(12.50, () => f.fountain(portrait ? 0.72 : 0.78, 8));
-    if (!portrait) cue(12.90, () => f.fountain(0.5, 7.5));
-    cue(13.70, () => f.chakkaram(portrait ? 0.5 : 0.36, 7));
-    if (!portrait) cue(14.20, () => f.chakkaram(0.64, 6.5));
+    cue(NAME + 0.35, () => f.fountain(portrait ? 0.3 : 0.22, 8));
+    cue(NAME + 0.75, () => f.fountain(portrait ? 0.72 : 0.78, 8));
+    if (!portrait) cue(NAME + 1.15, () => f.fountain(0.5, 7.5));
+    cue(NAME + 1.95, () => f.chakkaram(portrait ? 0.5 : 0.36, 7));
+    if (!portrait) cue(NAME + 2.45, () => f.chakkaram(0.64, 6.5));
     const seq: [number, ShellKind, PaletteName, number, number][] = [
-      [16.6, 'chrysanthemum', 'violet', 0.28, 0.3],
-      [17.2, 'palm', 'gold', 0.72, 0.24],
-      [18.0, 'crossette', 'white', 0.5, 0.22],
-      [18.8, 'ring', 'teal', 0.25, 0.28],
-      [19.2, 'ring', 'rose', 0.75, 0.28],
-      [20.1, 'multi', 'kumkum', 0.5, 0.3],
-      [20.9, 'strobe', 'white', 0.33, 0.22],
-      [21.3, 'willow', 'gold', 0.68, 0.2],
+      [4.85, 'chrysanthemum', 'violet', 0.28, 0.3],
+      [5.45, 'palm', 'gold', 0.72, 0.24],
+      [6.25, 'crossette', 'white', 0.5, 0.22],
+      [7.05, 'ring', 'teal', 0.25, 0.28],
+      [7.45, 'ring', 'rose', 0.75, 0.28],
+      [8.35, 'multi', 'kumkum', 0.5, 0.3],
     ];
-    for (let i = 0; i < 16; i++) seq.push([22.4 + i * 0.22, pick(['peony', 'chrysanthemum', 'multi', 'palm', 'ring'] as ShellKind[]), pick(PAL_NAMES), rand(0.14, 0.86), rand(0.16, 0.36)]);
-    seq.push([26.2, 'willow', 'gold', 0.5, 0.2], [26.3, 'willow', 'gold', 0.25, 0.26], [26.4, 'willow', 'gold', 0.75, 0.26]);
-    for (const [t, kind, pal, x, y] of seq) cue(t, () => f.launch({ x, y, kind, palette: pal, whistle: Math.random() < 0.4 }));
-    cue(16.8, () => setHint(true));
+    for (const [t, kind, pal, x, y] of seq) cue(NAME + t, () => f.launch({ x, y, kind, palette: pal, whistle: Math.random() < 0.4 }));
+    cue(NAME + 4.6, () => setHint(true));
+    // let her know the fireworks aren't the end: the film comes after
+    cue(NAME + 6.6, () => {
+      setHint(false);
+      setTease(true);
+    });
     // if the song can't play, the show still moves on by the clock
-    cue(41.5, () => !songMarks.current.future && startFuture());
+    cue(SONG_AT + 24.5, () => !songMarks.current.future && startFuture());
   };
 
   /** The song's own clock drives the beat-synced bursts and the big moments. */
@@ -230,23 +243,16 @@ export default function FinaleScene({ goto }: SceneProps) {
       onBeat(f, near(downs, b), near(strong, b));
     }
     const m = songMarks.current;
-    if (!m.future && st >= 29.2) {
-      m.future = true;
-      startFuture();
-    }
     if (!m.drop && info.drop && st >= info.drop - 0.04) {
       m.drop = true;
       grandFinale(f);
     }
-    // the song fades away over its last bars instead of stopping dead
-    if (!m.fade && st >= info.duration - 3.2) {
+    // the song fades away over its last two seconds (also baked into the file), then the wishes begin
+    if (!m.fade && st >= info.duration - 2.0) {
       m.fade = true;
-      s.stop(3.0);
+      s.stop(2.0);
     }
-    if (!m.end && (st >= info.duration - 0.35 || s.el.ended)) {
-      m.end = true;
-      endShow();
-    }
+    if (!m.future && (st >= info.duration - 0.25 || s.el.ended)) startFuture();
   };
 
   const onBeat = (f: Fireworks, down: boolean, strong: boolean) => {
@@ -283,12 +289,25 @@ export default function FinaleScene({ goto }: SceneProps) {
   };
 
   const endShow = () => {
+    songMarks.current.end = true;
     setLine(-1);
     setShowKural(false);
     setTamil(false);
+    setTease(false);
+    setHint(false);
     realFireworks(0.35, 4);
     setPhase('end');
-    music.play('ending', 3);
+    music.play('ending', 2.5);
+  };
+
+  /** The page's Next button: straight to her photo page (the fireworks and wishes are skipped). */
+  const skipToEnd = () => {
+    if (songMarks.current.end) return;
+    clearCues();
+    songMarks.current.future = true;
+    song.current?.stop(1.2);
+    for (let i = 0; i < 8; i++) cue(i * 0.6 + rand(0, 0.3), () => releaseLantern());
+    endShow();
   };
 
   const startFuture = () => {
@@ -296,21 +315,22 @@ export default function FinaleScene({ goto }: SceneProps) {
     setPhase('future');
     setTamil(false);
     setHint(false);
+    setTease(false);
+    // Senjudare rises as the wishes begin and stays on her photo page
+    music.play('ending', 2.5);
     const f = fwRef.current!;
     for (let i = 0; i < 14; i++) cue(i * 0.85 + rand(0, 0.4), () => releaseLantern());
     const lines = content.future.lines;
-    lines.forEach((_, i) => cue(1.0 + i * 3.7, () => setLine(i)));
-    const kAt = 1.0 + lines.length * 3.7;
+    const STEP = 2.9;
+    lines.forEach((_, i) => cue(1.0 + i * STEP, () => setLine(i)));
+    const kAt = 1.0 + lines.length * STEP;
     cue(kAt, () => {
       setLine(-1);
       setShowKural(true);
     });
-    // without the song (no audio), end by the clock
-    cue(kAt + 9, () => {
-      if (!songMarks.current.end && (!song.current || song.current.el.paused)) {
-        songMarks.current.end = true;
-        endShow();
-      }
+    // then her photo page, always (whatever the song is doing)
+    cue(kAt + 6, () => {
+      if (!songMarks.current.end) endShow();
     });
     // a few soft, distant shells
     for (let t = 3; t < kAt + 70; t += rand(4, 6)) cue(t, () => phaseRef.current !== 'play' && phaseRef.current !== 'credits' && phaseRef.current !== 'film' && f.launch({ x: rand(0.15, 0.85), y: rand(0.15, 0.3), kind: pick(['peony', 'willow', 'ring', 'chrysanthemum'] as ShellKind[]), palette: pick(['gold', 'rose', 'white', 'teal'] as PaletteName[]), size: 0.55, whistle: false }));
@@ -359,7 +379,7 @@ export default function FinaleScene({ goto }: SceneProps) {
     const el = root.current!.querySelector('.fin-line');
     if (!el) return;
     const tl = gsap.timeline();
-    tl.fromTo(el, { opacity: 0, y: 12, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.2, ease: 'power2.out' }).to(el, { opacity: 0, y: -10, filter: 'blur(8px)', duration: 0.9, ease: 'power2.in' }, '+=1.5');
+    tl.fromTo(el, { opacity: 0, y: 12, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.0, ease: 'power2.out' }).to(el, { opacity: 0, y: -10, filter: 'blur(8px)', duration: 0.7, ease: 'power2.in' }, '+=1.15');
     return () => {
       tl.kill();
     };
@@ -379,9 +399,29 @@ export default function FinaleScene({ goto }: SceneProps) {
 
   // the birthday film, if it has been rendered and uploaded with the site
   const [hasFilm, setHasFilm] = useState(false);
+  const hasFilmRef = useRef(false);
   useEffect(() => {
-    filmAvailable().then(setHasFilm);
+    filmAvailable().then((ok) => {
+      hasFilmRef.current = ok;
+      setHasFilm(ok);
+    });
   }, []);
+
+  // the page's Next button (top left): skip to her photo page; from there, Next plays the film
+  useEffect(() => {
+    const skip = () => {
+      const ph = phaseRef.current;
+      if (ph === 'show' || ph === 'future') skipToEnd();
+      else if ((ph === 'end' || ph === 'play' || ph === 'credits') && hasFilmRef.current) setPhase('film');
+    };
+    window.addEventListener('kb-skip', skip);
+    return () => window.removeEventListener('kb-skip', skip);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    document.body.classList.toggle('kb-film-open', phase === 'film');
+    return () => document.body.classList.remove('kb-film-open');
+  }, [phase]);
   const closeFilm = useCallback(() => {
     setPhase('end');
     music.play('ending', 2);
@@ -421,6 +461,12 @@ export default function FinaleScene({ goto }: SceneProps) {
         </p>
       )}
       {hint && phase === 'show' && <p className="fin-hint quiet">{content.finale.tapHint}</p>}
+      {tease && phase === 'show' && (
+        <p className="fin-tease">
+          <span className="fin-tease-dot" aria-hidden="true" />
+          {content.finale.filmTease}
+        </p>
+      )}
 
       {phase === 'future' && showKural && (
         <div className="fin-kural">
@@ -446,7 +492,7 @@ export default function FinaleScene({ goto }: SceneProps) {
           </p>
           <div className="fin-actions">
             {hasFilm && (
-              <button className="btn btn-solid fin-film-btn" onClick={() => setPhase('film')}>
+              <button className="btn btn-solid fin-film-btn is-calling" onClick={() => setPhase('film')}>
                 {content.film.open}
               </button>
             )}

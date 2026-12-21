@@ -12,7 +12,7 @@ export default function IntroScene({ next }: SceneProps) {
   const [stage, setStage] = useState<'ask' | 'prove'>('ask');
 
   useEffect(() => {
-    music.play('night', 3);
+    music.play('welcome', 3);
     const q = (s: string) => root.current!.querySelector(s)!;
     const tl = gsap.timeline({ delay: 0.6 });
     tl.fromTo(q('.intro-l1'), { opacity: 0, y: 14, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.6, ease: 'power2.out' })

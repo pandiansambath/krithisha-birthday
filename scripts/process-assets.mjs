@@ -271,12 +271,12 @@ async function music() {
     out[m.id] = { src: `audio/tracks/${m.id}.mp3`, duration: +duration(dst).toFixed(2), credit: m.credit };
     console.log(`  music ${m.id.padEnd(16)} ${out[m.id].duration.toFixed(1)}s  ${(fs.statSync(dst).size / 1024).toFixed(0)} KB`);
   }
-  // the finale song: parts joined with short crossfades, then normalised hotter
-  const fs_ = cfg.finaleSong;
-  if (fs_) {
+  // the finale song (the firework page) and the film's soundtrack: parts joined with short crossfades, normalised
+  for (const fs_ of [cfg.finaleSong, cfg.filmSong].filter(Boolean)) {
     const parts = fs_.parts.map((p) => path.join(RAW, p));
     if (parts.every((p) => fs.existsSync(p))) {
-      const dst = path.join(OUT_AU, `${fs_.id}.mp3`);
+      const dst = fs_.out ? path.join(root, fs_.out) : path.join(OUT_AU, `${fs_.id}.mp3`);
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
       if (parts.some((p) => stale(p, dst))) {
         const tmp = path.join(OUT_AU, `${fs_.id}.tmp.wav`);
         const inputs = parts.flatMap((p) => ['-i', p]);
@@ -287,14 +287,57 @@ async function music() {
           chain += `${last}[${i}:a]acrossfade=d=0.08:c1=tri:c2=tri${lab};`;
           last = lab;
         }
+        // soft edges baked in, so the song never starts or stops dead even without the player's own fades
+        const len = parts.reduce((a, p) => a + duration(p), 0);
+        const fades = [fs_.fadeIn ? `afade=t=in:st=0:d=${fs_.fadeIn}` : '', fs_.fadeOut ? `afade=t=out:st=${(len - fs_.fadeOut).toFixed(2)}:d=${fs_.fadeOut}` : ''].filter(Boolean).join(',');
+        if (parts.length > 1) chain = chain.replace(/\[out\];$/, fades ? `[pre];[pre]${fades}[out];` : '[out];');
+        else chain = `[0:a]${fades || 'anull'}[out];`;
         run(['-y', '-loglevel', 'error', ...inputs, '-filter_complex', chain.replace(/;$/, ''), '-map', '[out]', '-ar', '44100', '-ac', '2', tmp]);
         normalise(tmp, dst, fs_.lufs, -1.0);
         fs.rmSync(tmp);
       }
       const grid = beats(dst);
-      out[fs_.id] = { src: `audio/tracks/${fs_.id}.mp3`, duration: +duration(dst).toFixed(2), hit: fs_.hit, ...grid };
+      out[fs_.id] = { src: fs_.out ?? `audio/tracks/${fs_.id}.mp3`, duration: +duration(dst).toFixed(2), hit: fs_.hit, ...grid, ...(fs_.climax ? { drop: fs_.climax } : {}) };
       console.log(`  finale ${fs_.id}: ${out[fs_.id].duration}s, ${grid.bpm} BPM, ${grid.beats.length} beats, drop at ${grid.drop}s`);
     }
+  }
+  // Ravi's songs: cut into segments (bar-aligned joins), faded, levelled; marks are what the pages sync to
+  for (const s of cfg.songs?.list ?? []) {
+    const src = path.join(RAW, s.src);
+    const dst = path.join(OUT_AU, `${s.id}.mp3`);
+    if (!fs.existsSync(src)) {
+      console.warn(`  missing ${s.src}, skipped`);
+      continue;
+    }
+    // what each song was last cut with (kept beside the raw files, never in public/)
+    const stampDir = path.join(RAW, 'music', 'songs', '.cut');
+    fs.mkdirSync(stampDir, { recursive: true });
+    const cfgStamp = path.join(stampDir, `${s.id}.json`);
+    const spec = JSON.stringify({ segments: s.segments, fadeIn: s.fadeIn, fadeOut: s.fadeOut, lufs: s.lufs });
+    const specChanged = !fs.existsSync(cfgStamp) || fs.readFileSync(cfgStamp, 'utf8') !== spec;
+    if (stale(src, dst) || specChanged) {
+      const X = 0.04; // crossfade at each join; half of it on each side keeps the bar grid where it was
+      const segs = s.segments.map(([a, b], i) => [i > 0 ? a - X / 2 : a, i < s.segments.length - 1 ? b + X / 2 : b]);
+      // one input per segment (asplit + atrim drops audio when a later segment starts earlier in the file)
+      let chain = '';
+      segs.forEach(([a, b], i) => (chain += `[${i}:a]atrim=start=${a.toFixed(3)}:end=${b.toFixed(3)},asetpts=PTS-STARTPTS[t${i}];`));
+      let last = '[t0]';
+      for (let i = 1; i < segs.length; i++) {
+        chain += `${last}[t${i}]acrossfade=d=${X}:c1=qsin:c2=qsin[j${i}];`;
+        last = `[j${i}]`;
+      }
+      const len = segs.reduce((a, [x, y]) => a + (y - x), 0) - X * (segs.length - 1);
+      const fades = [s.fadeIn ? `afade=t=in:st=0:d=${s.fadeIn}:curve=qsin` : '', s.fadeOut ? `afade=t=out:st=${(len - s.fadeOut).toFixed(3)}:d=${s.fadeOut}:curve=qsin` : ''].filter(Boolean);
+      chain += `${last}${fades.length ? fades.join(',') : 'anull'}[out]`;
+      const tmp = path.join(OUT_AU, `${s.id}.tmp.wav`);
+      run(['-y', '-loglevel', 'error', ...segs.flatMap(() => ['-i', src]), '-filter_complex', chain, '-map', '[out]', '-ar', '44100', '-ac', '2', tmp]);
+      normalise(tmp, dst, s.lufs, -1.5);
+      fs.rmSync(tmp);
+      fs.writeFileSync(cfgStamp, spec);
+    }
+    const grid = beats(dst);
+    out[s.id] = { src: `audio/tracks/${s.id}.mp3`, duration: +duration(dst).toFixed(2), kind: 'song', ...(s.credit ? { credit: s.credit } : {}), bpm: grid.bpm, beats: grid.beats, downbeats: grid.downbeats, ...(s.marks ? { marks: s.marks } : {}), ...(s.marks?.drop ? { drop: s.marks.drop } : {}) };
+    console.log(`  song ${s.id.padEnd(12)} ${out[s.id].duration.toFixed(1)}s  ${grid.bpm} BPM  ${(fs.statSync(dst).size / 1024).toFixed(0)} KB`);
   }
   fs.writeFileSync(path.join(DATA, 'music.generated.json'), JSON.stringify(out, null, 1));
 }

@@ -308,5 +308,21 @@
   "posterP": "video/mem-sea-sunset-p.webp",
   "wP": 720,
   "hP": 1280
+ },
+ "love-sea": {
+  "src": "video/love-sea.mp4",
+  "poster": "video/love-sea.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 12.4,
+  "focal": [
+   0.5,
+   0.42
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/love-sea-p.mp4",
+  "posterP": "video/love-sea-p.webp",
+  "wP": 720,
+  "hP": 1280
  }
 }

@@ -26,7 +26,7 @@ export type ChapterMode = 'stack' | 'flipbook';
 export type MoodName =
   | 'night' | 'playful' | 'party' | 'festive' | 'tender' | 'nostalgic' | 'warm' | 'dreamy' | 'fun' | 'sneaky'
   | 'sweet' | 'romantic' | 'emotional' | 'letter' | 'book' | 'ending'
-  | 'breeze';
+  | 'breeze' | 'welcome' | 'idhaya' | 'husband' | 'lovewords' | 'saltair' | 'maara' | 'oneyear';
 
 export interface Chapter {
   id: string;
@@ -44,7 +44,7 @@ export interface Chapter {
 export const chapters: Chapter[] = [
   {
     id: 'laugh',
-    mood: 'playful',
+    mood: 'idhaya',
     when: 'July 2024',
     title: 'That laugh',
     caption: 'The kind of laugh that makes strangers smile too.',
@@ -56,7 +56,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'giggle',
-    mood: 'playful',
+    mood: 'idhaya',
     when: 'October 2024',
     title: 'Caught mid-giggle',
     caption: 'Cafeteria, lunch break, zero composure.',
@@ -114,7 +114,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'lastyear',
-    mood: 'nostalgic',
+    mood: 'oneyear',
     when: '23 December 2024',
     title: 'One year ago today',
     caption: 'Same date, same smile. Different year.',
@@ -122,7 +122,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'red',
-    mood: 'warm',
+    mood: 'welcome',
     when: 'December 2024',
     title: 'Christmas in red',
     caption: 'Some colours just belong to some people.',
@@ -136,7 +136,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'flowers',
-    mood: 'dreamy',
+    mood: 'lovewords',
     when: '31 December 2024',
     title: 'Nine poses, zero bad angles',
     caption: 'One evening, one tiny flower, a whole photoshoot.',
@@ -157,7 +157,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'colours',
-    mood: 'playful',
+    mood: 'maara',
     when: 'February to June 2025',
     title: 'Pink, then yellow',
     caption: 'Pink dress and a peace sign at the office mirror, then yellow on a windy terrace. Every outfit got its own photoshoot.',
@@ -240,7 +240,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'beach',
-    mood: 'warm',
+    mood: 'saltair',
     when: '28 to 30 December 2025',
     title: 'Salt air',
     caption: 'A welcome-home sign, a bench under the ivy, a café on the sand and the sea right behind you. The last days of the year, spent well.',
@@ -266,7 +266,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'forever',
-    mood: 'romantic',
+    mood: 'husband',
     when: 'February 2026',
     title: 'And then, forever',
     caption: 'The day a new chapter began.',

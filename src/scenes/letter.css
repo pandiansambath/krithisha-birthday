@@ -17,7 +17,25 @@
   position: relative;
   perspective: 1400px;
   transform-style: preserve-3d;
-  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.5));
+  /* held up in the evening light: a soft contact shadow, not a sticker floating on the photo */
+  filter: drop-shadow(0 16px 20px rgba(14, 6, 2, 0.55)) drop-shadow(0 3px 5px rgba(14, 6, 2, 0.4)) saturate(0.92);
+}
+/* backlit by the low sun: a warm rim along the top, the lower half falling into shade */
+.env::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: 6px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 184, 104, 0.3) 0%, rgba(255, 184, 104, 0) 32%),
+    linear-gradient(0deg, rgba(36, 16, 6, 0.42) 0%, rgba(36, 16, 6, 0) 58%),
+    radial-gradient(120% 90% at 50% 0%, transparent 55%, rgba(30, 12, 4, 0.28) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 216, 160, 0.7), inset 0 0 0 1px rgba(90, 60, 30, 0.25);
+  transition: opacity 0.6s ease;
+}
+.env.is-open::after {
+  opacity: 0;
 }
 .env-back,
 .env-front,
@@ -27,7 +45,7 @@
   border-radius: 6px;
 }
 .env-back {
-  background: linear-gradient(180deg, #cdb894, #bda47a);
+  background: linear-gradient(180deg, #a68a63, #876d4f);
   z-index: 0;
 }
 .env-paper {
@@ -39,14 +57,14 @@
   z-index: 2;
   padding: 9% 8%;
   border-radius: 3px;
-  background: linear-gradient(175deg, #fffdf7, #f7f0e1);
+  background: linear-gradient(175deg, #f6ecda, #e6d7bb);
   color: var(--ink);
   font-size: 1.05rem;
-  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.18);
 }
 .env-front {
   z-index: 3;
-  background: linear-gradient(185deg, #f2e6cf 0%, #e8d8b9 100%);
+  background: linear-gradient(185deg, #d9c5a1 0%, #c6ad86 55%, #ab906a 100%);
   clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
 }
 .env-front::before {
@@ -54,14 +72,14 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top right, rgba(120, 90, 50, 0.16) 0 49.6%, transparent 50%) left bottom / 50% 100% no-repeat,
-    linear-gradient(to top left, rgba(120, 90, 50, 0.16) 0 49.6%, transparent 50%) right bottom / 50% 100% no-repeat;
+  background: linear-gradient(to top right, rgba(90, 62, 30, 0.2) 0 49.6%, transparent 50%) left bottom / 50% 100% no-repeat,
+    linear-gradient(to top left, rgba(90, 62, 30, 0.2) 0 49.6%, transparent 50%) right bottom / 50% 100% no-repeat;
 }
 .env-front::after {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.35  0 0 0 0 0.2  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.32  0 0 0 0 0.18  0 0 0 0.16 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
   mix-blend-mode: multiply;
 }
 .env-flap {
@@ -79,11 +97,11 @@
   backface-visibility: hidden;
 }
 .flap-front {
-  background: linear-gradient(180deg, #f4e9d4 0%, #e3d1af 100%);
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
+  background: linear-gradient(180deg, #dfcba7 0%, #c9b08a 100%);
+  filter: drop-shadow(0 3px 3px rgba(30, 14, 4, 0.35));
 }
 .flap-back {
-  background: linear-gradient(0deg, #c9b38c, #bba179);
+  background: linear-gradient(0deg, #9d8261, #87704f);
   transform: rotateX(180deg);
 }
 
@@ -109,7 +127,7 @@
     filter: drop-shadow(0 0 0 rgba(255, 120, 140, 0));
   }
   50% {
-    filter: drop-shadow(0 0 12px rgba(255, 140, 150, 0.55));
+    filter: drop-shadow(0 0 8px rgba(255, 150, 110, 0.35));
   }
 }
 .seal-half {
@@ -128,8 +146,8 @@
   display: grid;
   place-items: center;
   border-radius: 47% 53% 51% 49% / 52% 47% 53% 48%;
-  background: radial-gradient(circle at 34% 30%, #ec5a70 0%, #c22740 30%, #93142b 66%, #6c0b1c 100%);
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4), inset 0 2px 3px rgba(255, 190, 200, 0.4), inset 0 -4px 8px rgba(60, 0, 10, 0.55);
+  background: radial-gradient(circle at 34% 30%, #c84452 0%, #9e1e30 32%, #7a1022 68%, #560815 100%);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 180, 160, 0.3), inset 0 -4px 8px rgba(50, 0, 8, 0.6);
 }
 /* her initial, pressed into the wax */
 .seal-mark {
@@ -151,6 +169,19 @@
 }
 .letter-tap {
   margin: 0;
+  color: rgba(255, 238, 214, 0.92);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85);
+  letter-spacing: 0.02em;
+}
+/* one fine grain over the photo and the envelope, so they sit in the same picture */
+.letter-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
 }
 
 /* ── Reading view ──────────────────────────────────────── */

@@ -253,6 +253,30 @@ button {
   z-index: 70;
 }
 
+/* back · again · next, on every page */
+.page-nav {
+  position: fixed;
+  top: calc(14px + var(--safe-top));
+  left: 14px;
+  z-index: 70;
+  display: flex;
+  gap: 8px;
+}
+.page-nav-btn {
+  width: 40px;
+  height: 40px;
+}
+@media (max-width: 600px) {
+  .page-nav {
+    gap: 6px;
+    left: 10px;
+  }
+  .page-nav-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 /* ── Polaroid ───────────────────────────────────────────── */
 .polaroid {
   --pad: calc(var(--w) * 0.055);
@@ -328,6 +352,24 @@ button {
   white-space: nowrap;
   overflow: hidden;
   transform: rotate(-1.2deg);
+}
+.polaroid,
+.polaroid img,
+.polaroid video {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.live-badge.is-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  gap: 6px;
+  padding: 6px 11px 6px 9px;
+  font: inherit;
+  border: 0;
+}
+.live-badge.is-btn svg {
+  display: block;
 }
 .live-badge {
   position: absolute;
@@ -505,3 +547,6 @@ button {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
+
+/* the film plays full screen: the page buttons step aside */
+.kb-film-open .page-nav { display: none; }

@@ -1,4 +1,5 @@
 import data from './videos.generated.json';
+import { assetUrl } from '../lib/assets';
 
 export interface VideoMeta {
   src: string;
@@ -31,7 +32,7 @@ export function videoSource(id: string, tall = tallScreen()) {
   const v = videos[id];
   const portrait = tall && !!v.srcP;
   return {
-    src: portrait ? v.srcP! : v.src,
+    src: assetUrl(portrait ? v.srcP! : v.src),
     poster: portrait ? v.posterP! : v.poster,
     w: portrait ? v.wP! : v.w,
     h: portrait ? v.hP! : v.h,

@@ -18,6 +18,7 @@ import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeRenderer, makeStudioEnv, noiseNormalMap, canvasTexture, disposeScene } from './common';
+import { makeFoilLetter, type FoilLetter } from './foilLetter';
 import { clamp, rand, pick, tier } from '../lib/util';
 
 export interface PopInfo {
@@ -494,6 +495,58 @@ interface Puff {
   vy: number;
 }
 
+
+/** A clear morning: deep blue overhead, warm haze at the horizon, the low sun's glow, drifting clouds. */
+const SKY_FRAG = `
+uniform float uTime;
+uniform float uAspect;
+uniform vec2 uSun;
+varying vec2 vUv;
+float h2( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float n2( vec2 p ) {
+  vec2 i = floor( p ), f = fract( p );
+  vec2 u = f * f * ( 3.0 - 2.0 * f );
+  return mix( mix( h2( i ), h2( i + vec2( 1.0, 0.0 ) ), u.x ), mix( h2( i + vec2( 0.0, 1.0 ) ), h2( i + vec2( 1.0, 1.0 ) ), u.x ), u.y );
+}
+float fbm( vec2 p ) {
+  float v = 0.0, a = 0.5;
+  for ( int i = 0; i < 6; i++ ) { v += a * n2( p ); p = p * 2.03 + vec2( 1.7, 9.2 ); a *= 0.5; }
+  return v;
+}
+vec3 lin( vec3 c ) { return pow( c, vec3( 2.2 ) ); }
+void main() {
+  vec2 uv = vUv;
+  float y = uv.y;
+  vec3 zen = lin( vec3( 0.17, 0.39, 0.74 ) );
+  vec3 mid = lin( vec3( 0.46, 0.67, 0.92 ) );
+  vec3 low = lin( vec3( 0.93, 0.80, 0.74 ) );
+  vec3 hor = lin( vec3( 1.00, 0.86, 0.70 ) );
+  vec3 col = mix( hor, low, smoothstep( 0.0, 0.16, y ) );
+  col = mix( col, mid, smoothstep( 0.12, 0.55, y ) );
+  col = mix( col, zen, smoothstep( 0.5, 1.05, y ) );
+  vec2 d = ( uv - uSun ) * vec2( uAspect, 1.0 );
+  float r = length( d );
+  col += lin( vec3( 1.0, 0.8, 0.55 ) ) * exp( -r * 2.6 ) * 0.5;
+  col += vec3( 1.0, 0.92, 0.8 ) * exp( -r * 14.0 ) * 0.8;
+  // two layers of cloud drifting at different speeds (the nearer, faster one larger)
+  vec2 p = vec2( uv.x * uAspect, uv.y );
+  float c1 = fbm( p * 2.4 + vec2( uTime * 0.008, 0.0 ) + fbm( p * 1.3 ) * 0.9 );
+  float c2 = fbm( p * 4.2 + vec2( uTime * 0.014, 3.1 ) );
+  float band = smoothstep( 0.06, 0.32, y ) * ( 1.0 - 0.35 * smoothstep( 0.75, 1.0, y ) );
+  float cov1 = smoothstep( 0.47, 0.8, c1 ) * band;
+  float cov2 = smoothstep( 0.55, 0.84, c2 ) * band * 0.6;
+  float lit = clamp( 1.15 - r * 0.85, 0.45, 1.0 );
+  vec3 cloudLit = mix( lin( vec3( 0.84, 0.86, 0.93 ) ), lin( vec3( 1.0, 0.95, 0.9 ) ), lit );
+  vec3 cloudShade = lin( vec3( 0.66, 0.71, 0.84 ) );
+  float shade = smoothstep( 0.55, 0.95, c1 ) * 0.5;
+  col = mix( col, mix( cloudLit, cloudShade, shade ), cov1 * 0.85 );
+  col = mix( col, cloudLit, cov2 * 0.6 );
+  // a little film grain so the gradient never bands on phone screens
+  col += ( h2( uv * vec2( 913.0, 457.0 ) + uTime ) - 0.5 ) / 255.0;
+  gl_FragColor = vec4( col, 1.0 );
+  #include <colorspace_fragment>
+}`;
+
 export class BalloonWorld {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -547,6 +600,14 @@ export class BalloonWorld {
 
   onPop: (p: PopInfo) => void = () => {};
 
+  // her name, in foil letters: each pop frees the next one, and it flies up into its place
+  private letters: { L: FoilLetter; slot: THREE.Vector3; from: THREE.Vector3; t0: number; on: boolean; ph: number; s: number; wave: number }[] = [];
+  private shown = 0;
+  private sweep: THREE.PointLight | null = null;
+  private sweepT = -1;
+  onLetter: (shown: number, total: number) => void = () => {};
+  onSpelled: () => void = () => {};
+
   constructor(private canvas: HTMLCanvasElement, dpr: number, opts: { skyImage?: string } = {}) {
     this.quality = tier;
     this.renderer = makeRenderer(canvas, dpr);
@@ -587,19 +648,14 @@ export class BalloonWorld {
     this.bg = new THREE.Mesh(
       new THREE.PlaneGeometry(2, 2),
       new THREE.ShaderMaterial({
-        uniforms: { map: { value: this.skyRT.texture }, exposure: { value: 0.36 } },
+        uniforms: { uTime: { value: 0 }, uAspect: { value: 1 }, uSun: { value: new THREE.Vector2(0.2, 0.14) } },
         vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 1.0, 1.0 ); }',
-        fragmentShader: `uniform sampler2D map; uniform float exposure; varying vec2 vUv;
-void main() {
-  gl_FragColor = vec4( texture2D( map, vUv ).rgb * exposure, 1.0 );
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`,
+        fragmentShader: SKY_FRAG,
         depthWrite: false,
         depthTest: false,
+        toneMapped: false,
       }),
     );
-    if (this.tune?.[0]) (this.bg.material as THREE.ShaderMaterial).uniforms.exposure.value = this.tune[0];
     this.bg.frustumCulled = false;
     this.bg.renderOrder = -1000;
     this.scene.add(this.bg);
@@ -653,9 +709,111 @@ void main() {
     this.halfW = this.halfH * this.camera.aspect;
     this.count = clamp(Math.round(7 + this.camera.aspect * 6), 10, 18);
     const buf = this.renderer.getDrawingBufferSize(new THREE.Vector2());
-    const sc = this.quality === 'low' ? 0.35 : 0.5;
+    const sc = this.quality === 'low' ? 0.4 : this.quality === 'mid' ? 0.6 : 0.75;
     this.skyRT.setSize(Math.max(2, Math.round(buf.x * sc)), Math.max(2, Math.round(buf.y * sc)));
     this.placeSun();
+    this.layoutLetters();
+  }
+
+  /** The word the pops spell, letter by letter (the letters are made now so the first pop never stutters). */
+  spellName(word: string) {
+    const colors = ['#E8BE63', '#EDB09B']; // gold, rose gold
+    this.letters = [...word.toUpperCase()].map((ch, i) => {
+      const L = makeFoilLetter(ch, colors[i % 2], 1, null);
+      L.group.visible = false;
+      this.scene.add(L.group);
+      return { L, slot: new THREE.Vector3(), from: new THREE.Vector3(), t0: -1, on: false, ph: Math.random() * 6.28, s: 1, wave: -1 };
+    });
+    this.layoutLetters();
+    // compile the foil once, off screen, before the first pop
+    const l0 = this.letters[0];
+    if (l0) {
+      l0.L.group.visible = true;
+      l0.L.group.position.set(0, -100, 0);
+      this.renderer.compile(this.scene, this.camera);
+      l0.L.group.visible = false;
+    }
+  }
+
+  /** Phones: two rows (KRITH / ISHA); wider screens: one row across the upper sky. */
+  private layoutLetters() {
+    if (!this.letters.length) return;
+    const ZL = 2.4;
+    const hh = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * (this.camera.position.z - ZL);
+    const hw = hh * this.camera.aspect;
+    const tall = this.camera.aspect < 0.8;
+    const split = tall ? Math.ceil(this.letters.length / 2) + (this.letters.length % 2 ? 0 : 1) : this.letters.length;
+    const rows = tall ? [this.letters.slice(0, split), this.letters.slice(split)] : [this.letters];
+    const gap = 0.1;
+    const rowW = (r: typeof this.letters) => r.reduce((a, l) => a + l.L.w, 0) + gap * (r.length - 1);
+    const maxW = Math.max(...rows.map(rowW));
+    const s = Math.min((hw * 2 * (tall ? 0.84 : 0.74)) / maxW, tall ? 1.5 : 1.4);
+    const y0 = tall ? hh * 0.5 : hh * 0.36;
+    rows.forEach((r, ri) => {
+      let x = (-rowW(r) * s) / 2;
+      r.forEach((l) => {
+        l.s = s;
+        l.L.group.scale.setScalar(s);
+        l.slot.set(x + (l.L.w * s) / 2, y0 - ri * s * 1.5, ZL);
+        x += (l.L.w + gap) * s;
+      });
+    });
+  }
+
+  /** Where letter i will sit, in screen pixels (for sparkles). */
+  letterScreen(i: number) {
+    const l = this.letters[i];
+    return l ? this.screenOf(l.slot) : { x: this.W / 2, y: this.H / 3 };
+  }
+
+  private revealLetter(at: THREE.Vector3) {
+    const l = this.letters[this.shown++];
+    if (!l) return;
+    l.from.copy(at);
+    l.t0 = this.t;
+    l.on = true;
+    l.L.group.visible = true;
+    this.onLetter(this.shown, this.letters.length);
+    if (this.shown === this.letters.length) setTimeout(() => this.onSpelled(), 1250);
+  }
+
+  /** The name is complete: a wave runs through the letters and a light sweeps across the foil. */
+  celebrate() {
+    this.letters.forEach((l, i) => (l.wave = this.t + 0.2 + i * 0.09));
+    if (!this.sweep) {
+      this.sweep = new THREE.PointLight(0xfff0d6, 0, 9, 1.6);
+      this.scene.add(this.sweep);
+    }
+    this.sweepT = this.t;
+    this.release();
+  }
+
+  private updateLetters() {
+    const t = this.t;
+    for (const l of this.letters) {
+      if (!l.on) continue;
+      const u = clamp((t - l.t0) / 1.15, 0, 1);
+      const e = 1 - Math.pow(1 - u, 3);
+      const g = l.L.group;
+      g.position.lerpVectors(l.from, l.slot, e);
+      g.position.y += Math.sin(Math.PI * e) * 0.9 + (u >= 1 ? Math.sin((t + l.ph) * 1.3) * 0.05 : 0);
+      if (l.wave > 0) {
+        const w = clamp((t - l.wave) / 0.55, 0, 1);
+        g.position.y += Math.sin(Math.PI * w) * 0.32 * l.s;
+      }
+      const grow = u < 1 ? 1 - 0.75 * Math.cos(u * Math.PI * 1.6) * Math.exp(-4 * u) : 1;
+      g.scale.setScalar(l.s * grow);
+      g.rotation.y = (1 - e) * Math.PI * 2.2 + Math.sin((t + l.ph) * 0.6) * 0.2;
+      g.rotation.z = Math.sin((t + l.ph) * 0.8) * 0.045;
+    }
+    if (this.sweep && this.sweepT >= 0) {
+      const a = clamp((t - this.sweepT - 0.3) / 1.7, 0, 1);
+      const hh = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * (this.camera.position.z - 2.4);
+      const hw = hh * this.camera.aspect;
+      const y = this.letters[0]?.slot.y ?? 0;
+      this.sweep.position.set(-hw - 1 + a * (hw * 2 + 2), y - 0.2, 4.2);
+      this.sweep.intensity = Math.sin(Math.PI * a) * 26;
+    }
   }
 
   /** Put the sun low in the lower-left of the frame, behind the balloons, and rebuild the reflections. */
@@ -676,6 +834,7 @@ void main() {
       return;
     }
     this.sky.material.uniforms.sunPosition.value.copy(sunSky);
+    (this.bg.material as THREE.ShaderMaterial).uniforms.uSun.value.set(nx * 0.5 + 0.5, ny * 0.5 + 0.5);
     this.sun.position.copy(dCam).multiplyScalar(30);
     this.flareAnchor.position.copy(dCam).multiplyScalar(300);
     // mobile browsers resize constantly as the address bar moves; only rebuild reflections for real shape changes
@@ -774,24 +933,51 @@ void main(){
 
   private buildEnvironment(sunSky: THREE.Vector3) {
     const envScene = new THREE.Scene();
-    const envSky = new Sky();
-    envSky.scale.setScalar(1000);
-    const a = this.sky.material.uniforms;
-    const b = envSky.material.uniforms;
-    for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG', 'cloudCoverage', 'cloudDensity', 'cloudElevation', 'cloudScale']) b[k].value = a[k].value;
-    b.sunPosition.value.copy(sunSky);
-    b.showSunDisc.value = 0;
-    envScene.add(envSky);
-    // sunlit ground far below: warm and dim, so reflections have a horizon without going black
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(900, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color('#6a5644').multiplyScalar(2.2) }));
+    // the same morning as the painted sky: blue overhead, warm at the horizon, the sun low and golden
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(900, 48, 24),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: { uSun: { value: sunSky.clone().normalize() } },
+        vertexShader: 'varying vec3 vDir; void main() { vDir = normalize( position ); gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+        fragmentShader: `uniform vec3 uSun; varying vec3 vDir;
+vec3 lin( vec3 c ) { return pow( c, vec3( 2.2 ) ); }
+void main() {
+  float y = vDir.y;
+  vec3 col = mix( lin( vec3( 1.0, 0.86, 0.72 ) ), lin( vec3( 0.48, 0.68, 0.92 ) ), smoothstep( -0.02, 0.35, y ) );
+  col = mix( col, lin( vec3( 0.18, 0.4, 0.75 ) ), smoothstep( 0.35, 1.0, y ) );
+  col = mix( col, lin( vec3( 0.86, 0.76, 0.64 ) ), smoothstep( 0.0, -0.12, y ) );
+  float s = max( dot( normalize( vDir ), uSun ), 0.0 );
+  col += vec3( 1.0, 0.86, 0.66 ) * ( pow( s, 300.0 ) * 30.0 + pow( s, 12.0 ) * 0.9 );
+  gl_FragColor = vec4( col, 1.0 );
+}`,
+      }),
+    );
+    envScene.add(dome);
+    // a few soft clouds for the foil to catch
+    for (let i = 0; i < 6; i++) {
+      const cl = new THREE.Mesh(new THREE.PlaneGeometry(260, 90), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(1.15), transparent: true, opacity: 0.55, map: this.puffTex, depthWrite: false }));
+      const a = (i / 6) * Math.PI * 2 + 0.4;
+      cl.position.set(Math.cos(a) * 600, 160 + (i % 3) * 70, Math.sin(a) * 600);
+      cl.lookAt(0, 0, 0);
+      envScene.add(cl);
+    }
+    // sunlit sand far below: warm and light, so foil and chrome reflect gold and blush, never mud
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(900, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color('#e4cdb2').multiplyScalar(1.2) }));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -45;
     envScene.add(ground);
     const pm = new THREE.PMREMGenerator(this.renderer);
     const rt = pm.fromScene(envScene, 0.02, 0.1, 3000, { size: this.quality === 'low' ? 128 : 256 });
     pm.dispose();
-    envSky.geometry.dispose();
-    envSky.material.dispose();
+    // the clouds borrow the puff texture: free geometry and materials only
+    envScene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || m === ground) return;
+      m.geometry.dispose();
+      (m.material as THREE.Material).dispose();
+    });
     ground.geometry.dispose();
     (ground.material as THREE.Material).dispose();
     this.envTex?.dispose();
@@ -1145,6 +1331,7 @@ void main(){
       this.found.add(memoryIndex);
     }
     this.onPop({ x: scr.x, y: scr.y, color: b.look.color, memoryIndex });
+    if (this.letters.length && this.shown < this.letters.length) this.revealLetter(center);
     if (this.respawn) {
       setTimeout(() => {
         if (!this.respawn) return;
@@ -1426,15 +1613,15 @@ void main(){
   }
 
   render() {
-    if (!this.videoSky && this.frame++ % 3 === 0) {
-      this.renderer.setRenderTarget(this.skyRT);
-      this.renderer.render(this.skyScene, this.skyCam);
-      this.renderer.setRenderTarget(null);
-    }
+    this.updateLetters();
+    const su = (this.bg.material as THREE.ShaderMaterial).uniforms;
+    su.uTime.value = this.t;
+    su.uAspect.value = this.camera.aspect;
     this.renderer.render(this.scene, this.camera);
   }
 
   dispose() {
+    this.letters.forEach((l) => l.L.dispose());
     for (let i = this.balloons.length - 1; i >= 0; i--) this.removeBalloon(i);
     this.scraps.forEach((s) => s.mesh.geometry.dispose());
     disposeScene(this.scene);

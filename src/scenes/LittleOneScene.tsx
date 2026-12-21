@@ -80,7 +80,9 @@ export default function LittleOneScene({ next }: SceneProps) {
   const cards: { id?: string; note?: string }[] = [{ id: 'pink-1', note: 'badge on ✌' }, { id: 'forever-2', note: 'you two ♡' }, {}].slice(0, n);
 
   useEffect(() => {
-    music.play('emotional', 3);
+    // the Irugapattru theme: its first swell arrives with the first card
+    music.play('emotional', 1.2);
+    music.warmSamples(); // the cake's Happy Birthday, two pages from now
     const bokeh = new Bokeh(bokehRef.current!, { count: 30, intensity: 0.85 });
     bokeh.start();
     const onResize = () => bokeh.resize();

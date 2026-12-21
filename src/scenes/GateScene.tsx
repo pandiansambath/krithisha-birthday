@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import type { SceneProps } from '../App';
+import type { SceneId, SceneProps } from '../App';
+import { onProgress, progress, whenFirstReady } from '../lib/assets';
 import { audio } from '../audio/engine';
 import { music } from '../audio/music';
 import { config } from '../config';
@@ -32,7 +33,14 @@ const hasPass = () => {
   }
 };
 
-export function GateScene({ next, onOpen }: SceneProps & { onOpen: () => void }) {
+/** How much of her surprise has arrived on this phone (the front page downloads everything first). */
+function useDownload() {
+  const [p, setP] = useState(progress);
+  useEffect(() => onProgress(() => setP(progress())), []);
+  return p;
+}
+
+export function GateScene({ next, goto, onOpen, resume }: SceneProps & { onOpen: () => void; resume: SceneId | null }) {
   const unlockAt = new Date(config.unlockAt).getTime();
   const gated = config.countdownGate && !flags.preview && !hasPass() && nowMs() < unlockAt;
   const [locked, setLocked] = useState(gated);
@@ -51,10 +59,12 @@ export function GateScene({ next, onOpen }: SceneProps & { onOpen: () => void })
   const toastN = useRef(0);
   const dateTaps = useRef<number[]>([]);
   const remaining = unlockAt - now;
+  const dl = useDownload();
+  const [waiting, setWaiting] = useState(false);
 
   // the music waits for her first tap; ask for it now so that tap starts it
   useEffect(() => {
-    music.play('night', 3);
+    music.play('welcome', 3);
   }, []);
 
   // the present
@@ -128,12 +138,20 @@ export function GateScene({ next, onOpen }: SceneProps & { onOpen: () => void })
     window.setTimeout(() => toastN.current === n && setToast(''), 2400);
   };
 
-  const open = async () => {
+  const open = async (target?: SceneId) => {
     if (opening) return;
     setOpening(true);
+    // the first scenes must be on the phone before she goes in (a slow network still lets her in after a while)
+    if (!progress().firstReady) {
+      setWaiting(true);
+      audio.init();
+      music.play('welcome', 3);
+      await whenFirstReady();
+      setWaiting(false);
+    }
     audio.init();
     music.preload();
-    music.play('night', 3);
+    music.play('welcome', 3);
     audio.chime();
     audio.whoosh(1.2);
     vibrate([20, 30, 60]);
@@ -149,7 +167,8 @@ export function GateScene({ next, onOpen }: SceneProps & { onOpen: () => void })
       gsap.fromTo(wash, { opacity: 0 }, { opacity: 1, duration: 1.15, ease: 'power2.in' });
     }
     if (world.current) await world.current.open();
-    next({ color: '#fff3dc', out: 0.25, in: 1.3 });
+    if (target) goto(target, { color: '#fff3dc', out: 0.25, in: 1.3 });
+    else next({ color: '#fff3dc', out: 0.25, in: 1.3 });
   };
 
   const tapGift = () => {
@@ -175,7 +194,7 @@ export function GateScene({ next, onOpen }: SceneProps & { onOpen: () => void })
   const waitWithSound = () => {
     audio.init();
     music.preload();
-    music.play('night', 3);
+    music.play('welcome', 3);
     setSoundOn(true);
     vibrate(15);
   };
@@ -220,14 +239,21 @@ export function GateScene({ next, onOpen }: SceneProps & { onOpen: () => void })
               <h1 className="gate-title gate-in">
                 For you, <span className="gate-name">{config.name}</span>
               </h1>
-              <button className="btn btn-solid gate-open gate-in" onClick={open} disabled={opening}>
-                {content.gate.open}
+              <button className="btn btn-solid gate-open gate-in" onClick={() => open()} disabled={opening}>
+                {resume ? content.gate.fromStart : content.gate.open}
               </button>
+              {resume && (
+                <button className="btn btn-plain gate-resume gate-in" onClick={() => open(resume)} disabled={opening}>
+                  {content.gate.resume}
+                </button>
+              )}
               <p className="label gate-sound gate-in">{content.gate.soundHint}</p>
             </>
           )}
         </div>
       </div>
+
+      <Download p={dl} waiting={waiting} />
 
       <div className="gate-wash" aria-hidden="true" />
 
@@ -254,6 +280,20 @@ export function GateScene({ next, onOpen }: SceneProps & { onOpen: () => void })
         />
       )}
     </section>
+  );
+}
+
+/** A thin gold thread along the bottom: everything arriving. Says a word only while she'd have to wait. */
+function Download({ p, waiting }: { p: ReturnType<typeof progress>; waiting: boolean }) {
+  if (p.allReady && !waiting) return null;
+  const pct = Math.round((waiting ? p.first : p.all) * 100);
+  return (
+    <div className={`gate-dl${waiting ? ' is-waiting' : ''}${p.firstReady ? ' is-first' : ''}`} aria-live="polite">
+      <div className="gate-dl-bar">
+        <span style={{ transform: `scaleX(${Math.max(0.02, waiting ? p.first : p.all)})` }} />
+      </div>
+      <p className="gate-dl-text">{waiting ? content.gate.arriving(pct) : p.firstReady ? content.gate.readyRest(pct) : content.gate.loading(pct)}</p>
+    </div>
   );
 }
 

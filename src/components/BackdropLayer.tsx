@@ -1,23 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { backgrounds, type BgId } from '../data/backgrounds';
-import { firstVideo, videoSource } from '../data/videos';
+import { videoSource } from '../data/videos';
+import { lookImage, lookVideo, type BackdropLook } from '../data/looks';
+import { bgFile } from '../lib/assets';
 
-/** How a scene wants its backdrop: which photo (or clip), how dark, tinted toward what. */
-export interface BackdropLook {
-  id: BgId | null;
-  /** a different photo for tall phone screens */
-  portrait?: BgId;
-  /** clips to prefer over the photo, first one that exists wins (see assets-raw/videos) */
-  video?: string[];
-  /** 0..1 darkness laid over the picture so text stays readable */
-  dim?: number;
-  /** colour of the dimming layer */
-  tint?: string;
-  /** slow drift: zoom in, zoom out, or hold still (only ever within the picture's real resolution) */
-  drift?: 'in' | 'out' | 'none';
-  /** where to anchor the landscape clip on wide screens (CSS object-position), when its focal point isn't right */
-  pos?: string;
-}
+export type { BackdropLook };
 
 interface Layer {
   key: number;
@@ -29,12 +16,6 @@ interface Layer {
 
 let keySeq = 0;
 
-const pickId = (look: BackdropLook): BgId | null => {
-  if (!look.id) return null;
-  if (look.portrait && window.innerWidth / window.innerHeight < 0.8) return look.portrait;
-  return look.id;
-};
-
 /** How wide the picture is drawn (object-fit: cover), in device pixels. */
 function coverWidth(w: number, h: number) {
   const vw = window.innerWidth;
@@ -45,8 +26,8 @@ function coverWidth(w: number, h: number) {
 /** Full-screen photographs and clips behind every scene, crossfading as the story moves on. Never blurred. */
 export function BackdropLayer({ look }: { look: BackdropLook }) {
   const [layers, setLayers] = useState<Layer[]>([]);
-  const id = pickId(look);
-  const video = firstVideo(...(look.video ?? []));
+  const id = lookImage(look);
+  const video = lookVideo(look);
   const sig = `${video ?? id}|${look.dim}|${look.tint}`;
 
   useEffect(() => {
@@ -68,9 +49,8 @@ export function BackdropLayer({ look }: { look: BackdropLook }) {
       poster.src = videoSource(video).poster;
       poster.decode().catch(() => {}).then(show);
     } else if (id) {
-      const b = backgrounds[id];
       const img = new Image();
-      img.src = b.src2x && coverWidth(b.w, b.h) > b.w * 1.02 ? b.src2x : b.src;
+      img.src = bgFile(backgrounds[id]);
       img.decode().catch(() => {}).then(show);
     }
     return () => {
@@ -96,9 +76,6 @@ function BackdropImage({ id, drift }: { id: BgId; drift: 'in' | 'out' | 'none' }
   const [fx, fy] = b.focal;
   const ref = useRef<HTMLImageElement>(null);
   const [canDrift, setCanDrift] = useState(false);
-  const aspect = b.w / b.h;
-  // drawn width for cover: the full viewport width, or the height times the picture's aspect
-  const sizes = `(min-aspect-ratio: ${b.w}/${b.h}) 100vw, ${(aspect * 100).toFixed(1)}vh`;
   const check = () => {
     const img = ref.current;
     if (!img) return;
@@ -108,9 +85,7 @@ function BackdropImage({ id, drift }: { id: BgId; drift: 'in' | 'out' | 'none' }
   return (
     <img
       ref={ref}
-      src={b.src}
-      srcSet={b.src2x ? `${b.src} ${b.w}w, ${b.src2x} ${b.w2x}w` : undefined}
-      sizes={b.src2x ? sizes : undefined}
+      src={bgFile(b)}
       alt=""
       decoding="async"
       onLoad={check}

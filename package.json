@@ -5,13 +5,14 @@
   "type": "module",
   "description": "A locked little universe for Krithisha's birthday — 23 December.",
   "scripts": {
-    "dev": "vite --host",
-    "build": "vite build",
-    "build:check": "tsc --noEmit && vite build",
+    "dev": "node scripts/media-sizes.mjs && vite --host",
+    "build": "node scripts/media-sizes.mjs && vite build",
+    "build:check": "node scripts/media-sizes.mjs && tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "photos": "node scripts/process-photos.mjs",
     "typecheck": "tsc --noEmit",
-    "assets": "node scripts/process-assets.mjs"
+    "assets": "node scripts/process-assets.mjs",
+    "sizes": "node scripts/media-sizes.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bodoni-moda": "^5.3.1",

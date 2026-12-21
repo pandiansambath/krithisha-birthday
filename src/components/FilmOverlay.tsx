@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { assetUrl } from '../lib/assets';
+import { useEffect, useRef, useState } from 'react';
 import { music } from '../audio/music';
 import { content } from '../content';
 import './film-overlay.css';
@@ -20,6 +21,8 @@ export async function filmAvailable(): Promise<boolean> {
 
 /** The birthday film, full screen, with its own sound. */
 export function FilmOverlay({ onClose }: { onClose: () => void }) {
+  // the copy the front page downloaded, when it's in (fixed for as long as the overlay is open)
+  const [filmSrc] = useState(() => assetUrl(FILM_SRC));
   const video = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -38,7 +41,7 @@ export function FilmOverlay({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="film-overlay" role="dialog" aria-modal="true" aria-label={content.film.title} onPointerDown={(e) => e.stopPropagation()}>
-      <video ref={video} className="film-video" src={FILM_SRC} poster={FILM_POSTER} controls playsInline preload="auto" />
+      <video ref={video} className="film-video" src={filmSrc} poster={FILM_POSTER} controls playsInline preload="auto" />
       <div className="film-bar">
         <a className="btn btn-plain" href={FILM_FULL} download={content.film.fileName}>
           {content.film.save}
