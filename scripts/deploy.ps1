@@ -5,11 +5,15 @@
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 
-foreach ($tool in 'node', 'npm', 'aws', 'terraform') {
+foreach ($tool in 'node', 'npm.cmd', 'aws', 'terraform') {
   if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "$tool is not installed (see docs/LOCAL_SETUP.md)" }
 }
 
-function Tf($name) { (terraform -chdir=infra output -raw $name).Trim() }
+function Tf($name) {
+  $value = terraform -chdir=infra output -raw $name
+  if ($null -eq $value) { return '' }
+  return $value.Trim()
+}
 $Bucket = Tf 'bucket_name'
 $Dist = Tf 'distribution_id'
 $Url = Tf 'site_url'
@@ -29,7 +33,7 @@ if ($LASTEXITCODE -ne 0) { throw "The AWS CLI is not signed in for profile '$($e
 
 Write-Host "-> Building for $Url"
 $env:SITE_URL = $Url
-npm run build:check
+npm.cmd run build:check
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 
 $S3 = "s3://$Bucket"

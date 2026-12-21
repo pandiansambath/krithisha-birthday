@@ -21,6 +21,7 @@ public/og.jpg
 
 # terraform: state and personal settings stay on the laptop
 infra/.terraform/
+infra/tfplan
 *.tfstate
 *.tfstate.*
 infra/terraform.tfvars

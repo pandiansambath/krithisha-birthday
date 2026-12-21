@@ -14,8 +14,10 @@ terraform {
 }
 
 provider "aws" {
-  region  = var.aws_region
-  profile = var.aws_profile
+  region = var.aws_region
+  # An empty value uses AWS environment credentials, avoiding changes to another
+  # account's local AWS CLI profile.
+  profile = var.aws_profile == "" ? null : var.aws_profile
 
   default_tags {
     tags = {

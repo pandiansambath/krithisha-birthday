@@ -11,9 +11,9 @@ variable "aws_region" {
 }
 
 variable "aws_profile" {
-  description = "AWS CLI profile on this laptop (see: aws configure list-profiles)."
+  description = "Optional AWS CLI profile. Leave blank to use environment credentials."
   type        = string
-  default     = "default"
+  default     = ""
 }
 
 variable "price_class" {
