@@ -253,7 +253,12 @@ export default function BookScene({ next }: SceneProps) {
   const BEAT = BAR / 4;
   /** The page's clock: the song's own time (counting on through its repeats), or the wall clock if it can't play. */
   const clock = () => {
+    // the book waits at 0, in silence, until its pages are drawn and uploaded and its song begins (startSong)
+    if (!songOn.current) return 0;
     const sg = song.current;
+    // asked to start but still loading (no copy on the phone: it comes from the network): wait for the sound, so the
+    // riffle stays on the drop (a song that never comes lets the page carry on by the clock after 6 s)
+    if (sg && sg.el.paused && !sg.el.error && !looping.current && performance.now() - mountAt.current < 6000) return 0;
     const now = performance.now();
     let t: number;
     if (sg && !sg.el.paused && !sg.el.error) t = passStart.current + sg.el.currentTime;
@@ -274,7 +279,28 @@ export default function BookScene({ next }: SceneProps) {
   const spreadFrame = portrait ? spreadFit(W, H) : openFrame;
   const tf = (f: Frame) => `translate(${f.ox}px, ${f.oy}px) scale(${f.s})`;
 
-  // the song starts with the page; the pages are built while the voice sings
+  // First the book is made, in silence: the last chapter's song fades out, Zulfein is decoded, the pages are drawn
+  // and uploaded to the graphics chip and the 3D book is warmed ("Binding the pages…" on the cover). Only then does
+  // Zulfein start, so nothing heavy happens while it plays: on a first visit that work (all done at once, nothing
+  // cached yet) made the song stop and crackle as the pages riffled (Ravi, 22 Dec). A slow phone waits at most 9 s.
+  const songOn = useRef(false);
+  const [songStarted, setSongStarted] = useState(false);
+  const startSong = () => {
+    if (songOn.current) return;
+    songOn.current = true;
+    setSongStarted(true);
+    mountAt.current = performance.now();
+    if (song.current) song.current.start(0.25);
+    else music.play('book', 2.5);
+  };
+  useEffect(() => {
+    music.stop(0.9);
+    music.prepare('zulfein');
+    const safety = window.setTimeout(startSong, 9000);
+    return () => window.clearTimeout(safety);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     mountAt.current = performance.now();
     const sg = music.song('zulfein');
@@ -292,10 +318,7 @@ export default function BookScene({ next }: SceneProps) {
         song.current?.start(1.2, 0, true);
       }, 900);
     };
-    if (sg) {
-      sg.start(0.25);
-      sg.el.addEventListener('ended', onEnd);
-    } else music.play('book', 2.5);
+    if (sg) sg.el.addEventListener('ended', onEnd);
     let alive = true;
     (async () => {
       await within(Promise.all([fontReady(`600 40px ${FONTS.hand}`), fontReady(`500 36px ${FONTS.hand}`)]), 2500, undefined);
@@ -347,13 +370,17 @@ export default function BookScene({ next }: SceneProps) {
     window.setTimeout(() => setStage('riffle'), 60);
   };
 
-  // while the voice sings: build the 3D book, upload its pages and decode the open-book photo, so the cut at
-  // 9.7 s is only a fade (doing this at the cut is what made it stutter)
+  // before the song: build the 3D book, upload its pages and decode the open-book photo, so the riffle on the drop
+  // and the cut at 9.7 s are only movement (that work under the song is what made it stutter), then start the song
   const openImgRef = useRef<HTMLImageElement>(null);
   useEffect(() => {
-    if (!ready || stage !== 'cover' || riffle.current || !art.current || !webglAvailable()) return;
+    if (!ready || stage !== 'cover') return;
+    if (riffle.current || !art.current || !webglAvailable()) {
+      startSong();
+      return;
+    }
     const t = window.setTimeout(() => {
-      if (riffle.current || !art.current || !canvasRef.current) return;
+      if (riffle.current || !art.current || !canvasRef.current) return startSong();
       try {
         const a = art.current;
         const r = new BookRiffle(canvasRef.current, bookDpr(W, H), a.pages, a.prologue, a.finalRight);
@@ -364,8 +391,12 @@ export default function BookScene({ next }: SceneProps) {
       } catch {
         /* the riffle will try again when it starts */
       }
-      openImgRef.current?.decode?.().catch(() => {});
-    }, 400);
+      const img = openImgRef.current;
+      Promise.resolve(img?.decode?.())
+        .catch(() => {})
+        // two frames after the warm-up (its uploads finish on the graphics chip), then the song
+        .then(() => requestAnimationFrame(() => requestAnimationFrame(startSong)));
+    }, 200);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, stage]);
@@ -647,7 +678,7 @@ export default function BookScene({ next }: SceneProps) {
           <p className="lede bk-lede" style={{ opacity: 0 }}>
             {c.lede}
           </p>
-          {!ready && <p className="quiet bk-binding">{c.preparing}</p>}
+          {!songStarted && <p className="quiet bk-binding">{c.preparing}</p>}
         </div>
       </div>
 

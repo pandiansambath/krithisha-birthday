@@ -128,7 +128,16 @@ function notify() {
 
 const TYPES: Record<string, string> = { mp4: 'video/mp4', mp3: 'audio/mpeg', webp: 'image/webp', jpg: 'image/jpeg' };
 
+/**
+ * Set once the browser can't keep any more downloaded copies. A private (incognito) window on Android keeps them in
+ * memory only, about 1% of the phone's RAM, and when that is full it still hands back a copy, but an empty one that
+ * can't be read: a song pointed at it plays nothing (Ravi heard silence from "Salt air" on, 22 Dec). So every copy
+ * is read back before it's used, and once one fails, the rest simply play straight from the network.
+ */
+let blobFull = false;
+
 async function fetchBlob(it: Item) {
+  if (blobFull) return; // (it streams from the network when its page needs it)
   const r = await fetch(it.url);
   if (!r.ok) throw new Error(`${r.status}`);
   const len = Number(r.headers.get('content-length')) || it.bytes;
@@ -148,14 +157,30 @@ async function fetchBlob(it: Item) {
   } else {
     blob = await r.blob();
   }
+  // a copy the browser couldn't really keep fails to read: never hand that one to a song or a clip
+  try {
+    await blob.slice(0, 1).arrayBuffer();
+    if (blob.size > 1) await blob.slice(blob.size - 1).arrayBuffer();
+  } catch {
+    blobFull = true;
+    return;
+  }
   if (!handed.has(it.url)) blobs.set(it.url, URL.createObjectURL(blob));
 }
+
+/**
+ * The photos and backgrounds downloaded ahead stay referenced here, so the browser keeps them in memory and each one
+ * shows at once when its page comes. (A private window has no disk cache: without this they'd be pushed out by the
+ * clips and load again from the network, painting in top to bottom.) About 30 MB on a phone.
+ */
+const keep: HTMLImageElement[] = [];
 
 function fetchImage(it: Item) {
   return new Promise<void>((res) => {
     const im = new Image();
     im.decoding = 'async';
     im.onload = () => {
+      keep.push(im);
       im.decode?.().catch(() => {}).finally(() => res()) ?? res();
     };
     im.onerror = () => res();
@@ -171,6 +196,7 @@ async function load(it: Item) {
       return;
     } catch {
       it.got = 0;
+      if (blobFull) return;
       await new Promise((r) => setTimeout(r, 1500));
     }
   }
@@ -180,6 +206,11 @@ async function load(it: Item) {
 export function startDownloads() {
   if (started) return;
   started = true;
+  // The first pages' files first, as planned. Then every remaining song before the clips and photos: songs are
+  // small (about 45 MB in all) and each should be on the phone before its page, even where storage runs short
+  // (a clip can stream, a song shouldn't stop). The order is otherwise kept (the sort is stable).
+  const song = (it: Item) => (it.phase === 1 && it.url.startsWith('audio/') ? 0 : 1);
+  items.sort((a, b) => a.phase - b.phase || song(a) - song(b));
   let next = 0;
   let active = 0;
   const pump = () => {

@@ -113,8 +113,12 @@ export default function BalloonScene({ next }: SceneProps) {
   const landedN = filled.filter(Boolean).length;
 
   useEffect(() => {
-    music.play('party', 2.5);
-    if (!webglAvailable()) return;
+    // the balloons' song starts once the sky is built and drawn, not while it builds (heavy work under a playing song
+    // can make it crackle on a first visit)
+    if (!webglAvailable()) {
+      music.play('party', 2.5);
+      return;
+    }
     const canvas = canvasRef.current!;
     let world: BalloonWorld | null = null;
     let stop = () => {};
@@ -149,9 +153,14 @@ export default function BalloonScene({ next }: SceneProps) {
         setDrops((d) => [...d, { key: Date.now() + i, index: i, x, y }]);
       };
       window.addEventListener('resize', resize);
+      let first = true;
       stop = rafLoop((dt) => {
         world!.update(dt);
         world!.render();
+        if (first) {
+          first = false;
+          requestAnimationFrame(() => alive && music.play('party', 2.5));
+        }
       });
     });
     gsap.fromTo(root.current!.querySelector('.balloon-top'), { opacity: 0 }, { opacity: 1, duration: 1.0, delay: 0.8 });

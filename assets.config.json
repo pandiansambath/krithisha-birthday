@@ -1286,6 +1286,21 @@
     "lufs": -17,
     "use": "memories: 'Office hours' (FRIENDSHIP tha sothu namaku, a reel). Its four bars once more, joins on the beat (125 bpm, loop 1.712 to 9.392)",
     "credit": "Office hours (reel)"
+   },
+   {
+    "id": "remo-bgm",
+    "src": "music/songs/remo-bgm.mp3",
+    "segments": [
+     [
+      0,
+      13.08
+     ]
+    ],
+    "fadeIn": 0.3,
+    "fadeOut": 1.2,
+    "lufs": -17,
+    "use": "memories: 'Happy Children\u2019s Day' (Anirudh's Remo love BGM, a 13 s clip): whole, loops (it opens softly and winds down, so the loop breathes)",
+    "credit": "Remo BGM (Anirudh)"
    }
   ]
  }

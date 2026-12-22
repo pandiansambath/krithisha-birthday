@@ -580,6 +580,11 @@ export class CakeWorld {
     return !!best;
   }
 
+  /** Resolves once the album covers carry their real photos (the room is then fully loaded after one more frame). */
+  get photosLoaded(): Promise<void> {
+    return this.room?.photosLoaded ?? Promise.resolve();
+  }
+
   get litCount() {
     return this.candles.filter((c) => c.lit).length;
   }

@@ -49,6 +49,8 @@ export interface AlbumRoom {
   pickables: THREE.Object3D[];
   /** the room itself (so a tap can tell the cake in front from the shelves behind) */
   group: THREE.Group;
+  /** resolves once the real photos are drawn onto the album covers (the next frame uploads them) */
+  photosLoaded: Promise<void>;
   dispose(): void;
 }
 
@@ -93,6 +95,8 @@ export function addAlbumRoom(scene: THREE.Scene, opts: { maxAnisotropy: number }
     actx.drawImage(img, sx, sy, sw, sh, cx, cy, CELL_W, CELL_H);
   };
   let alive = true;
+  let photosDone: () => void = () => {};
+  const photosLoaded = new Promise<void>((resolve) => (photosDone = resolve));
   const load = (src: string) =>
     new Promise<HTMLImageElement | null>((resolve) => {
       const img = new Image();
@@ -110,7 +114,7 @@ export function addAlbumRoom(scene: THREE.Scene, opts: { maxAnisotropy: number }
         if (img && alive) drawInto(img, img.naturalWidth, img.naturalHeight, i, (p.focal as [number, number]) ?? [0.5, 0.4]);
       }),
     );
-    if (!alive) return;
+    if (!alive) return photosDone();
     atlas.needsUpdate = true;
     // then the real (small) photos: the front page already downloaded them for the memory book
     const imgs = await Promise.all(
@@ -125,10 +129,11 @@ export function addAlbumRoom(scene: THREE.Scene, opts: { maxAnisotropy: number }
         return { img, i, p };
       }),
     );
-    if (!alive) return;
+    if (!alive) return photosDone();
     for (const { img, i, p } of imgs) if (img) drawInto(img, img.naturalWidth, img.naturalHeight, i, (p.focal as [number, number]) ?? [0.5, 0.4]);
     atlas.needsUpdate = true;
-  })();
+    photosDone();
+  })().catch(() => photosDone());
 
   // ── textures ──
   const grain = (base: string, dark: string, light: string, w = 512) =>
@@ -732,6 +737,7 @@ export function addAlbumRoom(scene: THREE.Scene, opts: { maxAnisotropy: number }
   return {
     pickables,
     group,
+    photosLoaded,
     update(t: number, glow: number) {
       sets.forEach((m, k) => (m.opacity = 0.62 + 0.38 * (0.5 + 0.5 * Math.sin(t * (0.9 + k * 0.37) + k * 2.1))));
       flameMat.opacity = 0.75 + 0.25 * Math.sin(t * 9.3) * Math.sin(t * 5.1 + 1);

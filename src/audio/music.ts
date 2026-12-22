@@ -45,6 +45,7 @@ const TRACK_FOR: Partial<Record<MoodName, string>> = {
   pavizha: 'pavizha-mazha', // 'Diwali glow'
   carrom: 'carrom-reel', // 'Christmas in red' and 'Invites by day, carrom by night'
   friendship: 'friendship', // 'Office hours'
+  remo: 'remo-bgm', // 'Happy Children’s Day' (Anirudh's Remo BGM)
   front: 'front-reel', // the front page (countdown and gift); 'Is it you?' and the lock keep With Love
   haiyo: 'haiyo-haiyo', // 'The little couple'
   garden: 'haiyo-desk', // 'The desk garden'
@@ -183,7 +184,7 @@ interface Mood {
   gain: number;
 }
 
-const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending' | 'breeze' | 'welcome' | 'idhaya' | 'husband' | 'lovewords' | 'saltair' | 'maara' | 'oneyear' | 'anbil' | 'pardesi' | 'rules' | 'unmask' | 'pavizha' | 'haiyo' | 'garden' | 'carrom' | 'friendship' | 'front'>, Mood> = {
+const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending' | 'breeze' | 'welcome' | 'idhaya' | 'husband' | 'lovewords' | 'saltair' | 'maara' | 'oneyear' | 'anbil' | 'pardesi' | 'rules' | 'unmask' | 'pavizha' | 'haiyo' | 'garden' | 'carrom' | 'friendship' | 'front' | 'remo'>, Mood> = {
   night: {
     bpm: 54, meter: 4, key: 62, scale: 'major', prog: [0, 3, 5, 3], reverb: 0.75, gain: 0.85,
     layers: [
@@ -293,7 +294,7 @@ const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending' | 'breeze
   },
 };
 
-const MOODS: Record<MoodName, Mood> = { ...MOODS_BASE, party: MOODS_BASE.playful, book: MOODS_BASE.nostalgic, ending: MOODS_BASE.romantic, breeze: MOODS_BASE.nostalgic, welcome: MOODS_BASE.night, idhaya: MOODS_BASE.playful, husband: MOODS_BASE.romantic, lovewords: MOODS_BASE.playful, saltair: MOODS_BASE.warm, maara: MOODS_BASE.dreamy, oneyear: MOODS_BASE.nostalgic, anbil: MOODS_BASE.romantic, pardesi: MOODS_BASE.playful, rules: MOODS_BASE.playful, unmask: MOODS_BASE.sneaky, pavizha: MOODS_BASE.festive, haiyo: MOODS_BASE.sweet, garden: MOODS_BASE.tender, carrom: MOODS_BASE.festive, friendship: MOODS_BASE.playful, front: MOODS_BASE.festive };
+const MOODS: Record<MoodName, Mood> = { ...MOODS_BASE, party: MOODS_BASE.playful, book: MOODS_BASE.nostalgic, ending: MOODS_BASE.romantic, breeze: MOODS_BASE.nostalgic, welcome: MOODS_BASE.night, idhaya: MOODS_BASE.playful, husband: MOODS_BASE.romantic, lovewords: MOODS_BASE.playful, saltair: MOODS_BASE.warm, maara: MOODS_BASE.dreamy, oneyear: MOODS_BASE.nostalgic, anbil: MOODS_BASE.romantic, pardesi: MOODS_BASE.playful, rules: MOODS_BASE.playful, unmask: MOODS_BASE.sneaky, pavizha: MOODS_BASE.festive, haiyo: MOODS_BASE.sweet, garden: MOODS_BASE.tender, carrom: MOODS_BASE.festive, friendship: MOODS_BASE.playful, front: MOODS_BASE.festive, remo: MOODS_BASE.playful };
 
 // ── melody writer ───────────────────────────────────────────
 const RHYTHMS: Record<3 | 4, Record<'sparse' | 'medium' | 'busy', number[][]>> = {
@@ -665,11 +666,15 @@ class MemoryPlayer implements SongClock {
     if (!ctx || (!force && !assetReady(this.url))) return;
     this.loading = true;
     this.err = null;
-    fetch(assetUrl(this.url))
-      .then((r) => {
+    const get = (u: string) =>
+      fetch(u).then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.arrayBuffer();
-      })
+      });
+    const first = assetUrl(this.url);
+    get(first)
+      // the downloaded copy couldn't be read (a private window out of room): fetch the song from the network
+      .catch((e) => (first.startsWith('blob:') ? get(this.url) : Promise.reject(e)))
       .then((a) => new Promise<AudioBuffer>((res, rej) => ctx.decodeAudioData(a, res, rej)))
       .then((b) => {
         this.buf = b;
@@ -721,7 +726,7 @@ class MemoryPlayer implements SongClock {
     a.preload = 'auto';
     a.crossOrigin = 'anonymous';
     a.loop = this.looping;
-    a.src = assetUrl(this.url);
+    a.src = this.url; // (straight from the network: the downloaded copy is what just failed)
     try {
       a.currentTime = this.pos;
     } catch {
@@ -820,6 +825,8 @@ class RealTrack {
   readonly mem: MemoryPlayer | null = null;
   private out: GainNode | null = null;
   private stopTimer = 0;
+  /** should be playing (a fade-in asked for, no fade-out since): a reload from the network resumes only then */
+  private wanted = false;
   /** a fade asked for while the in-memory song was still decoding: it runs when the sound really starts */
   private held: { fade: number; soft: boolean } | null = null;
   constructor(readonly id: string, private url: string, loop = true, public level = 0.9, memory: { duration: number } | null = null) {
@@ -835,6 +842,13 @@ class RealTrack {
       a.preload = 'auto';
       a.loop = loop;
       a.crossOrigin = 'anonymous';
+      // if that copy can't be read (a private window out of room), play it straight from the network instead
+      a.addEventListener('error', () => {
+        if (!a.currentSrc.startsWith('blob:') && !a.src.startsWith('blob:')) return;
+        a.src = this.url;
+        a.load();
+        if (this.wanted) a.play().catch(() => {});
+      });
       this.media = a;
       this.el = a;
     }
@@ -876,6 +890,7 @@ class RealTrack {
   /** `soft`: rise from silence on a straight line (an audible fade-in), instead of easing on from where it is. */
   fadeIn(ctx: AudioContext, fade: number, from?: number, soft = false) {
     const g = this.wire(ctx);
+    this.wanted = true;
     clearTimeout(this.stopTimer);
     this.attach();
     if (this.el.ended) this.el.currentTime = 0;
@@ -900,6 +915,7 @@ class RealTrack {
   }
   fadeOut(ctx: AudioContext, fade: number) {
     this.held = null;
+    this.wanted = false;
     const g = this.out;
     if (!g) return;
     const t = ctx.currentTime;
@@ -913,7 +929,7 @@ class RealTrack {
 
 const MUSIC_LEVEL = 0.88;
 /** Tracks that begin again from the top when a page brings them back (their intros matter). */
-const FROM_TOP = new Set(['with-love', 'husband-song', 'idhaya', 'love-languages', 'anisha-theme', 'maara', 'one-year-ago', 'anbil-avan', 'pardesi', 'maanja-rules', 'maanja-unmask', 'pavizha-mazha', 'haiyo-haiyo', 'haiyo-desk', 'carrom-reel', 'friendship', 'front-reel']);
+const FROM_TOP = new Set(['with-love', 'husband-song', 'idhaya', 'love-languages', 'anisha-theme', 'maara', 'one-year-ago', 'anbil-avan', 'pardesi', 'maanja-rules', 'maanja-unmask', 'pavizha-mazha', 'haiyo-haiyo', 'haiyo-desk', 'carrom-reel', 'friendship', 'front-reel', 'remo-bgm']);
 
 export interface SongHandle {
   el: SongClock;
@@ -968,11 +984,14 @@ class Music {
     return t;
   }
 
-  /** Decode a song a page will keep time with, a page or two ahead, so it starts the moment its page does. */
+  /**
+   * Decode a song a page will keep time with, a page or two ahead, so it starts the moment its page does. From the
+   * downloaded copy, or the network if there's none (a private window out of room), so it's ready either way.
+   */
   prepare(id: string) {
     const info = TRACKS[id];
     if (!info || !audio.context) return;
-    this.memTrack(id, info, id === 'gira-gira' ? 0.82 : 0.9).mem?.prepare();
+    this.memTrack(id, info, id === 'gira-gira' ? 0.82 : 0.9).mem?.prepare(true);
   }
 
   private realTrack(id: string, src: string, loop = true, level = 0.9) {

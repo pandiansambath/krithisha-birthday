@@ -79,6 +79,7 @@ files are already in `public/audio/tracks/` (in the zip); the raw ones only matt
 | `pavizha-mazha.mp3` | pavizha-mazha-athiran-film-song….mp3 | Diwali glow | the reel, then its last chorus line once more |
 | `carrom-reel.mp3` | ReelAudio-56688.mp3 | Christmas in red, and Invites by day, carrom by night | its four bars once more |
 | `friendship.mp3` | FRIENDSHIP_tha_sothu_namaku.mp3 | Office hours | its four bars once more |
+| `remo-bgm.mp3` | Anirudh_BGM_Remo….mp3 | Happy Children’s Day | whole (13 s), loops |
 | `cake-song.mp3` | cake-senthuri-nee-song.mp3 (Senthuri Nee) | the cake room, from the moment it opens until the candles are out | whole, loops; every pass fades in (1.5 s) and out (3 s) |
 | `haiyo-haiyo.mp3` | haiyo-haiyo-masstamilanio_fXPT68z5.mp3 | The little couple | its 4 bars, three times through |
 | `haiyo-desk.mp3` | haiyo-haiyo-masstamilanio_vmRlu2O2.mp3 | The desk garden | its 2-bar groove twice more |

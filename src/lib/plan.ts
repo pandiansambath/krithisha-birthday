@@ -53,6 +53,7 @@ export function preloadEverything() {
       if (c.mood === 'pavizha') addTrack('pavizha-mazha', 1); // 'Diwali glow'
       if (c.mood === 'carrom') addTrack('carrom-reel', 1); // 'Christmas in red', 'Invites by day, carrom by night'
       if (c.mood === 'friendship') addTrack('friendship', 1); // 'Office hours'
+      if (c.mood === 'remo') addTrack('remo-bgm', 1); // 'Happy Children’s Day'
       if (c.mood === 'haiyo') addTrack('haiyo-haiyo', 1); // 'The little couple'
       if (c.mood === 'garden') addTrack('haiyo-desk', 1); // 'The desk garden'
       c.photos.forEach((p) => photoSound[p.id] && addTrack(photoSound[p.id], 1)); // a story's own song

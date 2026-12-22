@@ -31,25 +31,39 @@ export default function WishScene({ next }: SceneProps) {
     resizeRef.current();
   }, [stage]);
 
-  // the cake room's own song (Senthuri Nee), from the moment the page opens until the candles are out. It plays from
-  // memory, so the busy 3D room can never make it stutter, and loops; every pass fades in and out (baked into the
-  // file, assets.config.json → cake-song), and it fades in here as the letter's song fades away.
+  // The cake room's own song (Senthuri Nee). Nothing plays while the room is still loading (Ravi, 22 Dec): the
+  // letter's song fades out as the flame appears, and while the room builds in that silence, this song and the
+  // finale's are decoded (heavy work, so never under a playing song). The song starts the moment the room is
+  // revealed, fully loaded, and loops until the candles are out; every pass fades in and out (baked into the file).
+  const [roomReady, setRoomReady] = useState(false);
   useEffect(() => {
-    const song = music.song('cake-song', 0.9);
-    // the finale's song decodes now too, while this one is still silent at the start of its fade-in (decoding while a
-    // song is audible can make it blip on a phone); the fireworks need it ready, even if this page is skipped
+    music.stop(1.0);
+    music.prepare('cake-song');
     music.prepare('gira-gira');
+  }, []);
+  // the title rises in with the revealed room, then the button appears
+  useEffect(() => {
+    if (!roomReady) return;
+    const tl = gsap.timeline({ delay: 0.6 });
+    tl.fromTo(root.current!.querySelectorAll('.wish-top > *'), { opacity: 0, y: 10, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.4, stagger: 0.5 }).add(() => setStage('ready'), '+=1.6');
+    return () => {
+      tl.kill();
+    };
+  }, [roomReady]);
+  useEffect(() => {
+    if (!roomReady) return;
+    const song = music.song('cake-song', 0.9);
     if (!song) return;
     song.el.loop = true;
     song.start(2.5);
     // leaving any other way (the arrows at the top): fade it out (the candles going out fade it in onAllOut)
     return () => song.stop(1.2);
-  }, []);
+  }, [roomReady]);
 
   // The room (the cake and 95 albums) is heavy to build: a phone works on it for a second or two. It's built once the
-  // page-turn curtain has lifted (src/lib/curtain.ts); until then, and while it builds, a single candle flame glows in
-  // the dark (.wish-ember, pure CSS, so it keeps flickering however busy the phone is). Then the room fades in round it.
-  const [roomReady, setRoomReady] = useState(false);
+  // page-turn curtain has lifted (src/lib/curtain.ts); until then, and while it builds and its album photos load, a
+  // single candle flame glows in the dark (.wish-ember, pure CSS, so it keeps flickering however busy the phone is).
+  // Then the room fades in round it, finished, and its song begins.
   useEffect(() => {
     if (!webglAvailable()) {
       next();
@@ -108,9 +122,14 @@ export default function WishScene({ next }: SceneProps) {
       w.update(dt, realDt);
       w.render();
       if (first) {
-        // the first frame is drawn (the slow one): fade the room in round the flame
+        // the first frame is drawn (the slow one). Wait for the albums' real photos too (their upload is the other
+        // heavy moment), then fade the room in round the flame. A slow phone waits at most 8 s.
         first = false;
-        requestAnimationFrame(() => setRoomReady(true));
+        Promise.race([w.photosLoaded, new Promise<void>((r) => window.setTimeout(r, 8000))]).then(() => {
+          if (world.current !== w) return;
+          // two frames: the one that uploads the photos, then one more, before anything starts
+          requestAnimationFrame(() => requestAnimationFrame(() => world.current === w && setRoomReady(true)));
+        });
       }
       acc += dt;
       if (acc > 0.12) {
@@ -120,11 +139,8 @@ export default function WishScene({ next }: SceneProps) {
       }
     });
     if (flags.test) (window as unknown as { __cake: CakeWorld }).__cake = w;
-    const tl = gsap.timeline({ delay: 0.8 });
-    tl.fromTo(root.current!.querySelectorAll('.wish-top > *'), { opacity: 0, y: 10, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.4, stagger: 0.5 }).add(() => setStage('ready'), '+=1.6');
     return () => {
       stop();
-      tl.kill();
       window.removeEventListener('resize', resize);
       window.removeEventListener('resize', onBokehResize);
       bokeh.stop();

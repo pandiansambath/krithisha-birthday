@@ -242,10 +242,12 @@ class AudioEngine {
     thump.frequency.exponentialRampToValueAtTime(45, t + 0.09);
   }
 
+  // (the small, frequent clicks below are dry: a reverb send would wake the 3.2 s convolver on every click, extra
+  // work for the sound card's thread while a song plays)
   tick(pan = 0) {
     if (!this.ctx) return;
     const t = this.now();
-    const o = this.out(pan, 0.05, 0.3);
+    const o = this.out(pan, 0, 0.3);
     this.noiseSrc(t, 0.015, this.filter('bandpass', 3300, 6, this.env(t, 0.32, 0.0005, 0.022, o)));
     this.osc('sine', 2150, t, 0.04, this.env(t, 0.05, 0.0005, 0.03, o));
   }
@@ -333,7 +335,7 @@ class AudioEngine {
   paper(pan = 0) {
     if (!this.ctx) return;
     const t = this.now();
-    const o = this.out(pan, 0.08, 0.6);
+    const o = this.out(pan, 0, 0.6);
     this.noiseSrc(t, 0.07, this.filter('bandpass', rand(1800, 2600), 0.9, this.env(t, 0.16, 0.004, 0.05, o)));
     this.noiseSrc(t + 0.05, 0.06, this.filter('bandpass', rand(2600, 3400), 1.1, this.env(t + 0.05, 0.1, 0.003, 0.04, o)));
   }
@@ -352,7 +354,7 @@ class AudioEngine {
   candleOut(pan = 0) {
     if (!this.ctx) return;
     const t = this.now();
-    const o = this.out(pan, 0.1, 0.8);
+    const o = this.out(pan, 0, 0.8);
     this.noiseSrc(t, 0.25, this.filter('bandpass', 1300, 0.8, this.env(t, 0.14, 0.01, 0.16, o)));
   }
 
@@ -517,7 +519,7 @@ class AudioEngine {
   pen(seconds = 1.2) {
     if (!this.ctx) return;
     const t0 = this.now() + 0.01;
-    const o = this.out(0.15, 0.05, seconds + 0.5);
+    const o = this.out(0.15, 0, seconds + 0.5); // dry: it scratches on under Zulfein
     for (let t = t0; t < t0 + seconds; t += 0.07 + Math.random() * 0.09) {
       const d = 0.05 + Math.random() * 0.08;
       this.noiseSrc(t, d, this.filter('bandpass', 3800 + Math.random() * 1600, 2.2, this.env(t, 0.05 + Math.random() * 0.05, 0.01, d, o)));

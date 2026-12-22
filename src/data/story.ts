@@ -27,7 +27,7 @@ export type MoodName =
   | 'night' | 'playful' | 'party' | 'festive' | 'tender' | 'nostalgic' | 'warm' | 'dreamy' | 'fun' | 'sneaky'
   | 'sweet' | 'romantic' | 'emotional' | 'letter' | 'book' | 'ending'
   | 'breeze' | 'welcome' | 'idhaya' | 'husband' | 'lovewords' | 'saltair' | 'maara' | 'oneyear' | 'anbil' | 'pardesi'
-  | 'rules' | 'unmask' | 'pavizha' | 'haiyo' | 'garden' | 'carrom' | 'friendship' | 'front';
+  | 'rules' | 'unmask' | 'pavizha' | 'haiyo' | 'garden' | 'carrom' | 'friendship' | 'front' | 'remo';
 
 export interface Chapter {
   id: string;
@@ -234,7 +234,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'kids',
-    mood: 'playful',
+    mood: 'remo', // Anirudh's Remo BGM (Ravi, 22 Dec)
     when: '14 November 2025',
     title: 'Happy Children’s Day',
     caption: 'Same day, different case: one paper napkin, two stick figures nobody can explain, and a very official verdict in your handwriting.',

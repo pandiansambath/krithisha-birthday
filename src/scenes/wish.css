@@ -28,9 +28,12 @@
 .wish:not(.room-ready) .wish-bokeh {
   opacity: 0;
 }
-/* the title rises in with the room (GSAP), not before it */
+/* the title rises in with the room (GSAP, from opacity 0), not before it */
 .wish:not(.room-ready) .wish-top {
   visibility: hidden;
+}
+.wish-top > * {
+  opacity: 0;
 }
 .wish-ember {
   position: absolute;
