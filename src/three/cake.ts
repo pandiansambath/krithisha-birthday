@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { canvasTexture, disposeScene, makeRenderer, makeStudioEnv, noiseNormalMap, radialTexture, smokeTexture } from './common';
 import { blueberries, buttercreamNormal, contactShadow, ganache, goldLeaf, macaron, marbleTexture, mergeByMaterial, nameTopper, rosetteGeometry, shellGeometry, spiralCandleGeometry, strawberry, tierGeometry } from './cakeParts';
 import { rand } from '../lib/util';
+import { addAlbumRoom, type AlbumRoom } from './albumRoom';
 
 const flameVert = /* glsl */ `
 uniform float uTime; uniform float uBend; uniform float uSeed; uniform float uSize;
@@ -88,6 +89,8 @@ export class CakeWorld {
   private t = 0;
   private blow = 0;
   private portrait = false;
+  private frameCorners: THREE.Vector3[] = [];
+  private room: AlbumRoom | null = null;
   private allOutFired = false;
   private envLevel = 0.45;
   private W = 1;
@@ -131,6 +134,10 @@ export class CakeWorld {
       this.lights.push(l);
     }
 
+    // the room: bookcases of photo albums behind the table, a little fog for depth
+    this.room = addAlbumRoom(s, { maxAnisotropy: this.renderer.capabilities.getMaxAnisotropy() });
+    s.fog = new THREE.Fog('#100604', 13, 40);
+
     // a velvet table that melts into the dark at its edges (no hard rim against the background)
     const fade = canvasTexture(512, 512, (ctx) => {
       const g = ctx.createRadialGradient(256, 256, 0, 256, 256, 256);
@@ -165,7 +172,7 @@ export class CakeWorld {
     wood.repeat.set(2.2, 2.2);
     wood.anisotropy = 8;
     const table = new THREE.Mesh(
-      new THREE.CircleGeometry(9, 96),
+      new THREE.CircleGeometry(7.6, 96), // fades out just before the bookcases
       new THREE.MeshStandardMaterial({ color: '#c48a62', map: wood, roughness: 0.58, metalness: 0, normalMap: noiseNormalMap(256, 0.4, 3), normalScale: new THREE.Vector2(0.25, 0.25), alphaMap: fade, transparent: true }),
     );
     table.rotation.x = -Math.PI / 2;
@@ -400,9 +407,15 @@ export class CakeWorld {
         ph.position.z = 0.04;
         frame.add(ph);
       });
-      frame.position.set(1.95, 0.66, -1.05);
-      frame.rotation.set(-0.1, -0.5, 0);
+      // further back on the table and a little larger: the cake's base sits below the screen's edge now, and
+      // from back here the whole frame stays in view above it
+      frame.scale.setScalar(1.22);
+      frame.position.set(2.45, 0.66 * 1.22, -2.35);
+      frame.rotation.set(-0.1, -0.55, 0);
       s.add(frame);
+      frame.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(frame);
+      for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) this.frameCorners.push(new THREE.Vector3(x, y, z));
     }
   }
 
@@ -421,59 +434,74 @@ export class CakeWorld {
     this.frameCake();
   }
 
+  /** Where the screen's bottom edge cuts the cake: above the stand and the board, low in the bottom tier. */
+  static readonly CUT = 1.0;
+
   private frameCake() {
     const cam = this.camera;
     cam.clearViewOffset();
     cam.updateProjectionMatrix();
-    // everything that must stay visible, traced along the cake's real outline: stand, board, tiers,
-    // flames and the name topper (and the photo frame when there's room beside the cake)
+    // The cake rises from the bottom of the screen: its stand and board stay below the edge, and everything
+    // above (the tiers, flames and the name topper, and the photo frame beside it on a wide screen) fits
+    // between the heading and the bottom edge.
     const corners: THREE.Vector3[] = [];
-    const ring = (r: number, y: number, n = 24) => {
+    const cut: THREE.Vector3[] = [];
+    const ring = (out: THREE.Vector3[], r: number, y: number, n = 24) => {
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2;
-        corners.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
+        out.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
       }
     };
-    ring(1.62, 0.7);
-    ring(1.52, 0.8);
-    ring(1.34, 1.74);
-    ring(0.99, 2.54);
-    ring(0.66, 3.22);
-    ring(0.48, 4.12, 12);
+    ring(cut, 1.34, CakeWorld.CUT, 36);
+    // the board's rim, where it shows beside the tier (the camera looks down, so its sides sit higher on
+    // screen than the front of the cut): all of it has to be under the edge too
+    const base: THREE.Vector3[] = [];
+    ring(base, 1.62, 0.8, 72);
+    for (let i = base.length - 1; i >= 0; i--) if (base[i].z < -0.25) base.splice(i, 1);
+    ring(corners, 1.34, 1.74);
+    ring(corners, 0.99, 2.54);
+    ring(corners, 0.66, 3.22);
+    ring(corners, 0.48, 4.12, 12);
     corners.push(new THREE.Vector3(-0.62, 4.5, -0.42), new THREE.Vector3(0.62, 4.5, -0.42));
-    if (!this.portrait) {
-      for (const [x, y, z] of [[1.55, 0.3, -0.85], [2.38, 0.3, -1.25], [1.55, 1.34, -0.85], [2.38, 1.34, -1.25]]) corners.push(new THREE.Vector3(x, y, z));
-    }
+    if (!this.portrait) corners.push(...this.frameCorners);
     const dir = new THREE.Vector3(0, Math.sin(this.elev), Math.cos(this.elev));
-    const bandH = Math.max(90, this.band.bottom - this.band.top);
-    const wantH = (bandH / this.H) * 0.94;
+    // the cut sits a hair below the edge, so no sliver of the board shows
+    const edge = this.H * 1.012;
+    const wantH = (Math.max(90, edge - this.band.top) / this.H) * 0.985;
     const p = new THREE.Vector3();
     const measure = (d: number) => {
       cam.position.copy(this.target).addScaledVector(dir, d);
       cam.lookAt(this.target);
       cam.updateMatrixWorld();
       const axis = p.set(0, this.target.y, 0).project(cam).x;
-      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      let x0 = Infinity, x1 = -Infinity, y1 = -Infinity, yc = Infinity;
       for (const c of corners) {
         p.copy(c).project(cam);
         x0 = Math.min(x0, p.x);
         x1 = Math.max(x1, p.x);
-        y0 = Math.min(y0, p.y);
         y1 = Math.max(y1, p.y);
       }
-      return { axis, fw: Math.max(axis - x0, x1 - axis), fh: (y1 - y0) / 2, cy: (y0 + y1) / 2 };
+      for (const c of cut) {
+        p.copy(c).project(cam);
+        x0 = Math.min(x0, p.x);
+        x1 = Math.max(x1, p.x);
+        yc = Math.min(yc, p.y);
+      }
+      // the line that goes on the edge: the front of the cut, or higher if the board would peek out beside it
+      for (const c of base) yc = Math.max(yc, p.copy(c).project(cam).y);
+      return { axis, fw: Math.max(axis - x0, x1 - axis), fh: (y1 - yc) / 2, yc };
     };
     let d = 9;
-    for (let it = 0; it < 5; it++) {
+    for (let it = 0; it < 6; it++) {
       const m = measure(d);
       d *= Math.max(m.fh / wantH, m.fw / 0.92);
     }
     const m = measure(d);
     this.frameD = d;
-    const yc = ((1 - m.cy) / 2) * this.H;
-    const yb = (this.band.top + this.band.bottom) / 2;
+    // slide the view so the front of the cut lands on the bottom edge
+    const ycPx = ((1 - m.yc) / 2) * this.H;
     const xc = ((m.axis + 1) / 2) * this.W;
-    cam.setViewOffset(this.W, this.H, xc - this.W / 2, yc - yb, this.W, this.H);
+    cam.setViewOffset(this.W, this.H, xc - this.W / 2, ycPx - edge, this.W, this.H);
   }
 
   setBlow(level: number) {
@@ -574,6 +602,7 @@ export class CakeWorld {
     this.lights.forEach((l, i) => (l.intensity = 7.5 * frac * flick * (1 - b * 0.35) * (i ? 1.02 : 0.98)));
     if (this.pool) (this.pool.material as THREE.MeshBasicMaterial).opacity = frac * flick;
     this.fill.intensity = 1.1 * frac * (0.94 + 0.06 * flick);
+    this.room?.update(performance.now() / 1000, frac);
     this.envLevel += (0.08 + 0.37 * frac - this.envLevel) * Math.min(1, dt * 3);
     this.scene.environmentIntensity = this.envLevel;
 
@@ -606,6 +635,7 @@ export class CakeWorld {
   }
 
   dispose() {
+    this.room?.dispose();
     disposeScene(this.scene);
     this.smokeTex.dispose();
     this.glowTex.dispose();

@@ -1,7 +1,7 @@
 /** What each scene will show, queued for the front-page download in story order (see lib/assets.ts). */
 import { addBg, addBgFile, addBlob, addPhoto, addTrack, addVideo, startDownloads, videoAudio } from './assets';
 import { chapterBackdrop, LOOKS, lookImage, lookVideo, type SceneId } from '../data/looks';
-import { cakeFramePhoto, chapters, endingPhoto, letterPhoto, photos } from '../data/story';
+import { cakeFramePhoto, chapters, endingPhoto, letterPhoto, letterPhotos, photos, photoSound } from '../data/story';
 import { backgrounds } from '../data/backgrounds';
 
 let queued = false;
@@ -27,6 +27,8 @@ export function preloadEverything() {
     addVideo('date-dust', 0);
     addVideo('date-burst', 0);
     look('kural', 0);
+    look('balloons', 0); // the branches-and-sky clip
+    letterPhotos.forEach((p) => addPhoto(p.id, 0)); // the photos inside the letter balloons
     addTrack('ukulele-kids', 0); // the balloons' song
     // ── everything after, downloading while she plays ──
     addVideo('nature-sky', 1, false); // the memories open on Ravi's own clip (landscape, its own frame)
@@ -42,6 +44,15 @@ export function preloadEverything() {
       if (c.mood === 'saltair') addTrack('anisha-theme', 1); // 'Salt air'
       if (c.mood === 'maara') addTrack('maara', 1); // 'Pink, then yellow'
       if (c.mood === 'oneyear') addTrack('one-year-ago', 1); // 'One year ago today'
+      if (c.mood === 'anbil') addTrack('anbil-avan', 1); // 'Sunflower morning'
+      if (c.mood === 'pardesi') addTrack('pardesi', 1); // 'The bird whisperer'
+      if (c.mood === 'rules') addTrack('maanja-rules', 1); // 'Rule no. 1' and 'Rule no. 2'
+      if (c.mood === 'unmask') addTrack('maanja-unmask', 1); // 'Operation Unmask'
+      if (c.mood === 'pavizha') addTrack('pavizha-mazha', 1); // 'Diwali glow'
+      if (c.mood === 'carrom') addTrack('carrom-reel', 1); // 'Invites by day, carrom by night'
+      if (c.mood === 'haiyo') addTrack('haiyo-haiyo', 1); // 'The little couple'
+      if (c.mood === 'garden') addTrack('haiyo-desk', 1); // 'The desk garden'
+      c.photos.forEach((p) => photoSound[p.id] && addTrack(photoSound[p.id], 1)); // a story's own song
       if (i === 1) ['ukulele-a', 'ukulele-b', 'festive', 'music-box', 'lullaby', 'creepy-box', 'romantic-a'].forEach((t) => addTrack(t, 1));
     });
     addTrack('zulfein', 1); // the book: the voice over the wind clip, then the pages on the drop

@@ -297,6 +297,8 @@ export default function BookScene({ next }: SceneProps) {
     return () => {
       alive = false;
       sg?.el.removeEventListener('ended', onEnd);
+      riffle.current?.dispose(); // a book warmed up but never opened (she pressed Next)
+      riffle.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -316,6 +318,29 @@ export default function BookScene({ next }: SceneProps) {
     gsap.fromTo(openRef.current, { opacity: 0 }, { opacity: 1, duration: 0.5, delay: 0.05, ease: 'power1.out' });
     window.setTimeout(() => setStage('riffle'), 60);
   };
+
+  // while the voice sings: build the 3D book, upload its pages and decode the open-book photo, so the cut at
+  // 9.7 s is only a fade (doing this at the cut is what made it stutter)
+  const openImgRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (!ready || stage !== 'cover' || riffle.current || !art.current || !webglAvailable()) return;
+    const t = window.setTimeout(() => {
+      if (riffle.current || !art.current || !canvasRef.current) return;
+      try {
+        const a = art.current;
+        const r = new BookRiffle(canvasRef.current, Math.min(pixelRatio(), 2), a.pages, a.prologue, a.finalRight);
+        r.frame(openFrame, W, H);
+        r.warm();
+        riffle.current = r;
+        if (flags.test) (window as unknown as { __riffle: BookRiffle; __riffleWarm: number }).__riffleWarm = performance.now();
+      } catch {
+        /* the riffle will try again when it starts */
+      }
+      openImgRef.current?.decode?.().catch(() => {});
+    }, 400);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, stage]);
 
   // the book opens itself in the hush after the voice, as soon as its pages are ready
   useEffect(() => {
@@ -339,7 +364,8 @@ export default function BookScene({ next }: SceneProps) {
       return;
     }
     const a = art.current;
-    const r = new BookRiffle(canvasRef.current!, Math.min(pixelRatio(), 2), a.pages, a.prologue, a.finalRight);
+    // usually already built and warmed during the voice
+    const r = riffle.current ?? new BookRiffle(canvasRef.current!, Math.min(pixelRatio(), 2), a.pages, a.prologue, a.finalRight);
     riffle.current = r;
     if (flags.test) (window as unknown as { __riffle: BookRiffle }).__riffle = r;
     r.frame(openFrame, W, H);
@@ -609,7 +635,7 @@ export default function BookScene({ next }: SceneProps) {
       >
         {(openFrame.letterbox || (stage === 'pages' && portrait)) && <div className="bk-fill" />}
         <div ref={openPhotoRef} className="bk-photo" style={{ transform: tf(openFrame) }}>
-          <img src={openImg.src} alt="" width={1920} height={1920} draggable={false} className={openFrame.letterbox ? 'is-boxed' : ''} />
+          <img ref={openImgRef} src={openImg.src} alt="" width={1920} height={1920} draggable={false} className={openFrame.letterbox ? 'is-boxed' : ''} />
           <div ref={writeRef} className="bk-writing" aria-label={c.write.join(' ')}>
             {c.write.map((t, i) => (
               <span key={i} className="bk-ink" style={{ left: BOOK.lineX0 + (i === 0 ? 0 : 6), top: BOOK.rule0 + BOOK.ruleGap * (i * 2 + 1) - 44 }}>

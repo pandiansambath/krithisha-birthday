@@ -20,7 +20,7 @@
   "poster": "video/night-tree.webp",
   "w": 1920,
   "h": 1080,
-  "duration": 12.55,
+  "duration": 18.69,
   "focal": [
    0.3,
    0.5
@@ -30,6 +30,22 @@
   "posterP": "video/night-tree-p.webp",
   "wP": 606,
   "hP": 1080
+ },
+ "night-lake": {
+  "src": "video/night-lake.mp4",
+  "poster": "video/night-lake.webp",
+  "w": 1280,
+  "h": 720,
+  "duration": 12.35,
+  "focal": [
+   0.45,
+   0.45
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/night-lake-p.mp4",
+  "posterP": "video/night-lake-p.webp",
+  "wP": 404,
+  "hP": 720
  },
  "date-burst": {
   "src": "video/date-burst.mp4",
@@ -322,6 +338,22 @@
   "credit": "Pixabay",
   "srcP": "video/love-sea-p.mp4",
   "posterP": "video/love-sea-p.webp",
+  "wP": 720,
+  "hP": 1280
+ },
+ "sky-branches": {
+  "src": "video/sky-branches.mp4",
+  "poster": "video/sky-branches.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 12.4,
+  "focal": [
+   0.5,
+   0.45
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/sky-branches-p.mp4",
+  "posterP": "video/sky-branches-p.webp",
   "wP": 720,
   "hP": 1280
  }

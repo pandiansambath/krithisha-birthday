@@ -28,8 +28,10 @@ function Words({ text, className }: { text: string; className?: string }) {
 }
 
 /**
- * Yaara Ezhuthiyatho, starting on the seal. When each block of the letter begins (seconds of the song):
- * the greeting on the second sung line, the paragraphs on new phrases, the Tamil line on the long last note.
+ * Yaara Ezhuthiyatho rises softly once the letter is open (the music before fades away as the seal breaks), and
+ * the writing waits for it. When each block of the letter begins (seconds of the song): the greeting on the second
+ * sung line, the paragraphs on new phrases, the Tamil line on the long last note. Then the song plays on, from the
+ * top after a breath, for as long as she stays on the page.
  */
 const BLOCK_AT = [3.7, 5.0, 13.3, 19.3, 27.0, 29.8];
 const BLOCK_END = [4.8, 13.0, 18.9, 26.6, 29.5, 30.7];
@@ -41,15 +43,16 @@ export default function LetterScene({ next }: SceneProps) {
   const [stage, setStage] = useState<'sealed' | 'opening' | 'reading' | 'done'>('sealed');
   const writeTl = useRef<gsap.core.Timeline | null>(null);
   const song = useRef<SongHandle | null>(null);
-  const crackAt = useRef(0);
+  const songAt = useRef(0);
+  const loopTimer = useRef(0);
   const synced = useRef(true);
   const W = Math.min(window.innerWidth * 0.86, 420);
 
-  /** The letter's clock: the song's time, or seconds since the seal broke if it can't play. */
+  /** The letter's clock: the song's time, or seconds since the song was due if it can't play. */
   const clock = () => {
     const sg = song.current;
     if (sg && !sg.el.paused && !sg.el.error) return sg.el.currentTime;
-    return (performance.now() - crackAt.current) / 1000;
+    return (performance.now() - songAt.current) / 1000;
   };
 
   useEffect(() => {
@@ -58,25 +61,35 @@ export default function LetterScene({ next }: SceneProps) {
     gsap.fromTo(envRef.current, { y: 60, opacity: 0, rotation: -4 }, { y: 0, opacity: 1, rotation: -2, duration: 1.3, ease: 'power3.out', delay: 0.3 });
     gsap.fromTo(root.current!.querySelector('.letter-tap'), { opacity: 0 }, { opacity: 1, duration: 1, delay: 1.6 });
     return () => {
+      clearTimeout(loopTimer.current);
       song.current?.el.removeEventListener('ended', onSongEnd);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // after the song, a quiet piano while she reads on
-  const onSongEnd = () => music.play('letter', 4);
+  // the song carries the whole page: when it ends, a breath, then it rises again from the top
+  const onSongEnd = () => {
+    clearTimeout(loopTimer.current);
+    loopTimer.current = window.setTimeout(() => song.current?.start(2.0, 0, true), 900);
+  };
+
+  /** The letter is open: the song rises from silence, and the writing will wait for its second line. */
+  const startSong = () => {
+    songAt.current = performance.now();
+    const sg = music.song('yaara');
+    song.current = sg;
+    if (sg) {
+      sg.start(1.6, 0, true);
+      sg.el.addEventListener('ended', onSongEnd);
+    } else music.play('letter', 2);
+  };
 
   const crack = () => {
     if (stage !== 'sealed') return;
     setStage('opening');
     audio.init();
-    crackAt.current = performance.now();
-    const sg = music.song('yaara');
-    song.current = sg;
-    if (sg) {
-      sg.start(0.35);
-      sg.el.addEventListener('ended', onSongEnd);
-    } else music.play('letter', 2);
+    // the page before's music fades away while the envelope opens; the song comes in with the letter
+    music.stop(2.8);
     audio.waxCrack();
     vibrate([25, 20, 15]);
     const q = (s: string) => root.current!.querySelector(s) as HTMLElement;
@@ -105,7 +118,18 @@ export default function LetterScene({ next }: SceneProps) {
         gsap.fromTo(
           read,
           { x: from.left + from.width / 2 - (to.left + to.width / 2), y: from.top + from.height / 2 - (to.top + to.height / 2), scale: from.width / to.width, opacity: 0.6 },
-          { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.9, ease: 'power3.inOut', onComplete: () => setStage('reading') },
+          {
+            x: 0,
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.9,
+            ease: 'power3.inOut',
+            onComplete: () => {
+              startSong();
+              setStage('reading');
+            },
+          },
         );
         // folded in three: it opens downwards as it comes up to her
         const paper = read.querySelector<HTMLElement>('.letter-paper');

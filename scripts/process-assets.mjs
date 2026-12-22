@@ -297,7 +297,7 @@ async function music() {
         fs.rmSync(tmp);
       }
       const grid = beats(dst);
-      out[fs_.id] = { src: fs_.out ?? `audio/tracks/${fs_.id}.mp3`, duration: +duration(dst).toFixed(2), hit: fs_.hit, ...grid, ...(fs_.climax ? { drop: fs_.climax } : {}) };
+      out[fs_.id] = { src: fs_.out ?? `audio/tracks/${fs_.id}.mp3`, duration: +duration(dst).toFixed(2), hit: fs_.hit, ...grid, ...(fs_.climax ? { drop: fs_.climax } : {}), ...(fs_.future ? { marks: { future: fs_.future } } : {}) };
       console.log(`  finale ${fs_.id}: ${out[fs_.id].duration}s, ${grid.bpm} BPM, ${grid.beats.length} beats, drop at ${grid.drop}s`);
     }
   }
@@ -318,9 +318,17 @@ async function music() {
     if (stale(src, dst) || specChanged) {
       const X = 0.04; // crossfade at each join; half of it on each side keeps the bar grid where it was
       const segs = s.segments.map(([a, b], i) => [i > 0 ? a - X / 2 : a, i < s.segments.length - 1 ? b + X / 2 : b]);
-      // one input per segment (asplit + atrim drops audio when a later segment starts earlier in the file)
+      const srcLen = duration(src);
+      // one input per segment (asplit + atrim drops audio when a later segment starts earlier in the file).
+      // A join at the very start or end of the file has no audio for its half of the crossfade: pad it with
+      // silence there, or every beat after the join would arrive early by the missing part.
       let chain = '';
-      segs.forEach(([a, b], i) => (chain += `[${i}:a]atrim=start=${a.toFixed(3)}:end=${b.toFixed(3)},asetpts=PTS-STARTPTS[t${i}];`));
+      segs.forEach(([a, b], i) => {
+        let f = `[${i}:a]atrim=start=${Math.max(0, a).toFixed(3)}:end=${Math.min(srcLen, b).toFixed(3)},asetpts=PTS-STARTPTS`;
+        if (a < 0) f += `,adelay=delays=${Math.round(-a * 1000)}:all=1`;
+        if (b > srcLen) f += `,apad=pad_dur=${(b - srcLen).toFixed(3)}`;
+        chain += `${f}[t${i}];`;
+      });
       let last = '[t0]';
       for (let i = 1; i < segs.length; i++) {
         chain += `${last}[t${i}]acrossfade=d=${X}:c1=qsin:c2=qsin[j${i}];`;
@@ -360,7 +368,8 @@ function probe(file) {
  *   public/video/<id>.webp / <id>-p.webp   posters
  * Options per clip: start/dur (seconds of the original), speed (<1 = slow motion, motion-interpolated),
  * loop ('xfade' end dissolves into start | 'pingpong' forward then back, for time-lapses | 'none'),
- * x (crossfade seconds), focal [x,y], portrait (false = landscape only), maxW, crf, crfP, grade (ffmpeg
+ * x (crossfade seconds), focal [x,y], portrait (false = landscape only), portraitPan { top, cx: [from, to] }
+ * (phone window that starts `top` down and slides with a moving subject), maxW, crf, crfP, grade (ffmpeg
  * filters), denoise, sharpen, fadeOut, audio (keep the clip's own sound as a track).
  */
 function clipFilter(c, info, portrait) {
@@ -376,6 +385,20 @@ function clipFilter(c, info, portrait) {
   if (portrait && info.h > info.w) {
     // already a tall clip (made for phones): just size it
     f.push(`scale=-2:${Math.min(1280, info.h)}:flags=lanczos`);
+  } else if (portrait && c.portraitPan) {
+    // a subject that travels (the moon in a time-lapse) wider than a phone shows: the 9:16 window starts `top` down
+    // the frame and its centre slides from cx[0] to cx[1] across the cut, so the subject stays in view. Cropped in
+    // 4:4:4 at exact pixels so the slide moves one pixel at a time instead of stepping by two.
+    const pp = c.portraitPan;
+    const y0 = Math.round(((pp.top ?? 0) * info.h) / 2) * 2;
+    const ch = Math.floor((info.h - y0) / 2) * 2;
+    const cw = Math.floor((ch * 9) / 16 / 2) * 2;
+    const clampX = (fx) => Math.max(0, Math.min(info.w - cw, fx * info.w - cw / 2));
+    const xa = clampX(pp.cx[0]);
+    const xb = clampX(pp.cx[1]);
+    const len = (c.dur || 10) / (c.speed || 1);
+    f.push('format=yuv444p', `crop=${cw}:${ch}:'${xa.toFixed(1)}+${(xb - xa).toFixed(1)}*clip(t/${len},0,1)':${y0}:exact=1`);
+    f.push(`scale=720:1280:flags=lanczos`);
   } else if (portrait) {
     const cw = Math.floor((info.h * 9) / 16 / 2) * 2;
     const fx = c.focal?.[0] ?? 0.5;

@@ -378,15 +378,17 @@
  ],
  "finaleSong": {
   "id": "gira-gira",
-  "_about": "The firework page's song: only '1-specially-for-firework-page-Gira Gira Gingiraagirey Song Bgm' (part 1), as Ravi asked. Fades in over 1.4 s and out over its last 2 s; quieter than before so it never startles.",
+  "_about": "The fireworks page's song: '1-specially-for-firework-page-Gira Gira' (part 1) for the fireworks, then part 2 carries on under the wishes, as Ravi asked (Gira Gira for the whole firework part). Fades in over 1.4 s and out over its last 2.5 s; Senjudare rises in those 2.5 s and her photo appears as Gira Gira ends.",
   "parts": [
-   "music/gira-gira-part1.mp3"
+   "music/gira-gira-part1.mp3",
+   "music/gira-gira-part2.mp3"
   ],
   "lufs": -16,
   "fadeIn": 1.4,
-  "fadeOut": 2.0,
+  "fadeOut": 2.5,
   "hit": 0.78,
-  "climax": 15.964
+  "climax": 15.964,
+  "future": 23.5
  },
  "videos": {
   "_about": "Every clip the site plays. Raw files live in assets-raw/videos/ (unzip trees-swaying.zip, your-keyword-videos-part1.zip and your-keyword-videos-part2.zip there, each into a folder of the same name). `npm run assets videos` makes public/video/<id>.mp4 (landscape) and <id>-p.mp4 (portrait crop for phones) plus posters. start/dur are seconds of the original; loop: xfade | pingpong | none; focal: where the phone crop centres.",
@@ -403,21 +405,43 @@
      0.4
     ],
     "denoise": true,
-    "crf": 25
+    "crf": 25,
+    "portraitPan": {
+     "top": 0.165,
+     "cx": [
+      0.4265,
+      0.5435
+     ]
+    }
    },
    {
     "id": "night-tree",
-    "use": "intro",
+    "use": "lock page (the padlock)",
     "src": "your-keyword-videos-part1/sky-night/225587_medium.mp4",
-    "start": 2,
-    "dur": 14,
-    "x": 1.5,
+    "start": 0.5,
+    "dur": 26,
     "focal": [
      0.3,
      0.5
     ],
     "denoise": true,
-    "crf": 25
+    "crf": 25,
+    "speed": 2.8,
+    "loop": "pingpong"
+   },
+   {
+    "id": "night-lake",
+    "use": "intro (Is it you?)",
+    "src": "your-keyword-videos-part1/sky-night/227007_medium.mp4",
+    "start": 0.2,
+    "dur": 6.2,
+    "loop": "pingpong",
+    "focal": [
+     0.45,
+     0.45
+    ],
+    "denoise": true,
+    "crf": 23
    },
    {
     "id": "date-burst",
@@ -660,6 +684,19 @@
      0.42
     ],
     "crf": 23
+   },
+   {
+    "id": "sky-branches",
+    "use": "balloons: looking up through branches swaying in the wind, a bright blue sky for the letter balloons",
+    "src": "your-keyword-videos-part1/trees-wind/31461-387662172_medium.mp4",
+    "start": 2,
+    "dur": 14,
+    "x": 1.6,
+    "focal": [
+     0.5,
+     0.45
+    ],
+    "crf": 23
    }
   ]
  },
@@ -785,18 +822,18 @@
     "segments": [
      [
       0,
-      12.0
+      12
      ],
      [
-      0.17,
-      12.0
+      0.147,
+      12
      ],
      [
-      0.17,
-      12.0
+      0.147,
+      12
      ],
      [
-      0.17,
+      0.147,
       14.88
      ]
     ],
@@ -830,11 +867,11 @@
       11.78
      ],
      [
-      0.01,
+      0.042,
       11.78
      ],
      [
-      0.01,
+      0.042,
       12.3
      ]
     ],
@@ -853,11 +890,11 @@
       15.19
      ],
      [
-      3.18,
+      3.188,
       15.19
      ],
      [
-      3.18,
+      3.188,
       21.0
      ]
     ],
@@ -876,11 +913,11 @@
       23.5
      ],
      [
-      10.99,
+      11.135,
       23.5
      ],
      [
-      10.99,
+      11.135,
       28.2
      ]
     ],
@@ -896,18 +933,18 @@
     "segments": [
      [
       0,
-      8.36
+      8.357
      ],
      [
-      0.03,
-      8.36
+      0,
+      8.357
      ],
      [
-      0.03,
-      8.36
+      0,
+      8.357
      ],
      [
-      0.03,
+      0,
       8.37
      ]
     ],
@@ -916,6 +953,204 @@
     "lufs": -17,
     "use": "memories: 'One year ago today'. The reel is exactly 16 beats, so it repeats seamlessly",
     "credit": "A year ago today (reel)"
+   },
+   {
+    "id": "pardesi",
+    "src": "music/songs/pardesi.mp3",
+    "segments": [
+     [
+      0.4,
+      13.4
+     ],
+     [
+      0.347,
+      13.4
+     ]
+    ],
+    "fadeIn": 0.3,
+    "fadeOut": 2.0,
+    "lufs": -17,
+    "use": "memories: 'The bird whisperer'. Two passes: the two sung phrases, then the full section",
+    "credit": "Pardesiya"
+   },
+   {
+    "id": "anbil-avan",
+    "src": "music/songs/anbil-avan.mp3",
+    "segments": [
+     [
+      0,
+      14.05
+     ],
+     [
+      0.048,
+      16.55
+     ]
+    ],
+    "fadeIn": 0.6,
+    "fadeOut": 1.5,
+    "lufs": -17,
+    "use": "memories: 'Sunflower morning'. Kalla Nikkiriye (Anbil Avan), twice",
+    "credit": "Kalla Nikkiriye (Anbil Avan)"
+   },
+   {
+    "id": "maanja-rules",
+    "src": "music/songs/maanja-rules.mp3",
+    "segments": [
+     [
+      0,
+      16.044
+     ],
+     [
+      4.042,
+      16.044
+     ],
+     [
+      4.042,
+      16.044
+     ],
+     [
+      4.042,
+      21.62
+     ]
+    ],
+    "fadeIn": 0.8,
+    "fadeOut": 2.0,
+    "lufs": -17,
+    "use": "memories: 'Rule no. 1' carrying on into 'Rule no. 2'. Maanja: its 4-bar groove repeated twice, joins on the beat",
+    "credit": "Maanja (Maan Karate)"
+   },
+   {
+    "id": "maanja-unmask",
+    "src": "music/songs/maanja-unmask.mp3",
+    "segments": [
+     [
+      0,
+      15.556
+     ],
+     [
+      3.555,
+      15.556
+     ],
+     [
+      3.555,
+      23.39
+     ]
+    ],
+    "fadeIn": 0.8,
+    "fadeOut": 2.0,
+    "lufs": -17,
+    "use": "memories: 'Operation Unmask'. Maanja: its 4-bar groove once more, joins on the beat",
+    "credit": "Maanja (Maan Karate)"
+   },
+   {
+    "id": "pavizha-mazha",
+    "src": "music/songs/pavizha-mazha.mp3",
+    "segments": [
+     [
+      0,
+      14.388
+     ],
+     [
+      9.055,
+      14.388
+     ],
+     [
+      9.055,
+      16.16
+     ]
+    ],
+    "fadeIn": 0.8,
+    "fadeOut": 2.0,
+    "lufs": -17,
+    "use": "memories: 'Diwali glow'. The reel, then its last chorus line once more",
+    "credit": "Pavizha Mazha (Athiran)"
+   },
+   {
+    "id": "desk-story",
+    "src": "music/songs/desk-story.m4a",
+    "segments": [
+     [
+      0,
+      18.62
+     ]
+    ],
+    "fadeIn": 0.05,
+    "fadeOut": 0.2,
+    "lufs": -17,
+    "use": "memories: the desk garden's 'mission accomplished' story plays with its own song (in step with the clip, looping with it)"
+   },
+   {
+    "id": "haiyo-haiyo",
+    "src": "music/songs/haiyo-haiyo.mp3",
+    "segments": [
+     [
+      0,
+      7.961
+     ],
+     [
+      0.143,
+      7.961
+     ],
+     [
+      0.143,
+      9.41
+     ]
+    ],
+    "fadeIn": 0.6,
+    "fadeOut": 1.5,
+    "lufs": -17,
+    "use": "memories: 'The little couple'. The reel's four bars, three times through, joins on the beat",
+    "credit": "Haiyo Haiyo"
+   },
+   {
+    "id": "haiyo-desk",
+    "src": "music/songs/haiyo-desk.mp3",
+    "segments": [
+     [
+      0,
+      9.272
+     ],
+     [
+      5.37,
+      9.272
+     ],
+     [
+      5.37,
+      9.272
+     ],
+     [
+      5.37,
+      12.54
+     ]
+    ],
+    "fadeIn": 0.6,
+    "fadeOut": 1.5,
+    "lufs": -17,
+    "use": "memories: 'The desk garden' (the 'mission accomplished' story plays its own song instead). Its 2-bar groove twice more, joins on the beat",
+    "credit": "Haiyo Haiyo"
+   },
+   {
+    "id": "carrom-reel",
+    "src": "music/songs/carrom-reel.mp3",
+    "segments": [
+     [
+      0,
+      10.83
+     ],
+     [
+      2.819,
+      10.83
+     ],
+     [
+      2.819,
+      14.24
+     ]
+    ],
+    "fadeIn": 0.8,
+    "fadeOut": 1.8,
+    "lufs": -17,
+    "use": "memories: 'Invites by day, carrom by night' (ReelAudio-56688). Its four bars once more, joins on the beat",
+    "credit": "Invites by day (reel)"
    }
   ]
  }

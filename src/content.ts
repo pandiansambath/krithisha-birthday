@@ -70,11 +70,11 @@ export const content = {
   },
 
   balloons: {
-    instruction: 'Pop the balloons. Something is hiding inside each one.',
+    instruction: 'Pop the letters of your name. There’s a photo inside each one.',
     keep: 'Keep going…',
     found: (n: number, total: number) => `${n} of ${total} letters`,
     happy: 'Happy Birthday',
-    done: 'Even the sky knows your name today.',
+    done: 'Nine letters, nine memories. Every one of them you.',
     next: 'Continue',
   },
 
@@ -140,11 +140,11 @@ export const content = {
 
   wish: {
     title: 'Make a wish.',
-    sub: 'Close your eyes for a second. Then blow out the candles.',
-    mic: 'Blow into the mic',
+    sub: 'Close your eyes for a second. Then say “Happy birthday!” out loud, and watch the candles.',
+    mic: 'Turn on the mic',
     hold: 'Hold to blow',
-    listening: 'Blow gently towards your phone',
-    noMic: 'The mic isn’t available here. Hold the button and blow anyway.',
+    listening: 'Say “Happy birthday!” out loud (or blow)',
+    noMic: 'The mic isn’t available here. Hold the button, or tap each flame.',
   },
 
   finale: {

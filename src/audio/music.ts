@@ -22,7 +22,7 @@ export interface TrackInfo {
   downbeats?: number[];
   strong?: number[];
   drop?: number;
-  marks?: { open?: number; pickup?: number; drop?: number; bar?: number; phrases?: number[] };
+  marks?: { open?: number; pickup?: number; drop?: number; bar?: number; phrases?: number[]; future?: number };
   /** one of the Tamil (and other) songs, not a Pixabay track */
   kind?: 'song';
 }
@@ -38,6 +38,14 @@ const TRACK_FOR: Partial<Record<MoodName, string>> = {
   saltair: 'anisha-theme', // 'Salt air'
   maara: 'maara', // 'Pink, then yellow': her spoken lines, then the song
   oneyear: 'one-year-ago', // 'One year ago today'
+  anbil: 'anbil-avan', // 'Sunflower morning': Kalla Nikkiriye
+  pardesi: 'pardesi', // 'The bird whisperer'
+  rules: 'maanja-rules', // 'Rule no. 1' carrying on into 'Rule no. 2'
+  unmask: 'maanja-unmask', // 'Operation Unmask'
+  pavizha: 'pavizha-mazha', // 'Diwali glow'
+  carrom: 'carrom-reel', // 'Invites by day, carrom by night'
+  haiyo: 'haiyo-haiyo', // 'The little couple'
+  garden: 'haiyo-desk', // 'The desk garden'
   night: 'music-box',
   playful: 'ukulele-a',
   party: 'ukulele-kids',
@@ -173,7 +181,7 @@ interface Mood {
   gain: number;
 }
 
-const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending' | 'breeze' | 'welcome' | 'idhaya' | 'husband' | 'lovewords' | 'saltair' | 'maara' | 'oneyear'>, Mood> = {
+const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending' | 'breeze' | 'welcome' | 'idhaya' | 'husband' | 'lovewords' | 'saltair' | 'maara' | 'oneyear' | 'anbil' | 'pardesi' | 'rules' | 'unmask' | 'pavizha' | 'haiyo' | 'garden' | 'carrom'>, Mood> = {
   night: {
     bpm: 54, meter: 4, key: 62, scale: 'major', prog: [0, 3, 5, 3], reverb: 0.75, gain: 0.85,
     layers: [
@@ -283,7 +291,7 @@ const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending' | 'breeze
   },
 };
 
-const MOODS: Record<MoodName, Mood> = { ...MOODS_BASE, party: MOODS_BASE.playful, book: MOODS_BASE.nostalgic, ending: MOODS_BASE.romantic, breeze: MOODS_BASE.nostalgic, welcome: MOODS_BASE.night, idhaya: MOODS_BASE.playful, husband: MOODS_BASE.romantic, lovewords: MOODS_BASE.playful, saltair: MOODS_BASE.warm, maara: MOODS_BASE.dreamy, oneyear: MOODS_BASE.nostalgic };
+const MOODS: Record<MoodName, Mood> = { ...MOODS_BASE, party: MOODS_BASE.playful, book: MOODS_BASE.nostalgic, ending: MOODS_BASE.romantic, breeze: MOODS_BASE.nostalgic, welcome: MOODS_BASE.night, idhaya: MOODS_BASE.playful, husband: MOODS_BASE.romantic, lovewords: MOODS_BASE.playful, saltair: MOODS_BASE.warm, maara: MOODS_BASE.dreamy, oneyear: MOODS_BASE.nostalgic, anbil: MOODS_BASE.romantic, pardesi: MOODS_BASE.playful, rules: MOODS_BASE.playful, unmask: MOODS_BASE.sneaky, pavizha: MOODS_BASE.festive, haiyo: MOODS_BASE.sweet, garden: MOODS_BASE.tender, carrom: MOODS_BASE.festive };
 
 // ── melody writer ───────────────────────────────────────────
 const RHYTHMS: Record<3 | 4, Record<'sparse' | 'medium' | 'busy', number[][]>> = {
@@ -566,13 +574,19 @@ class RealTrack {
     this.out.connect(audio.musicBus());
     return this.out;
   }
-  fadeIn(ctx: AudioContext, fade: number, from?: number) {
+  /** `soft`: rise from silence on a straight line (an audible fade-in), instead of easing on from where it is. */
+  fadeIn(ctx: AudioContext, fade: number, from?: number, soft = false) {
     const g = this.wire(ctx);
     clearTimeout(this.stopTimer);
     const t = ctx.currentTime;
     g.gain.cancelScheduledValues(t);
-    g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t);
-    g.gain.exponentialRampToValueAtTime(this.level, t + Math.max(0.02, fade));
+    if (soft) {
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(this.level, t + Math.max(0.02, fade));
+    } else {
+      g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t);
+      g.gain.exponentialRampToValueAtTime(this.level, t + Math.max(0.02, fade));
+    }
     this.attach();
     if (this.el.ended) this.el.currentTime = 0;
     if (from !== undefined) {
@@ -598,12 +612,12 @@ class RealTrack {
 
 const MUSIC_LEVEL = 0.88;
 /** Tracks that begin again from the top when a page brings them back (their intros matter). */
-const FROM_TOP = new Set(['with-love', 'husband-song', 'idhaya', 'love-languages', 'anisha-theme', 'maara', 'one-year-ago']);
+const FROM_TOP = new Set(['with-love', 'husband-song', 'idhaya', 'love-languages', 'anisha-theme', 'maara', 'one-year-ago', 'anbil-avan', 'pardesi', 'maanja-rules', 'maanja-unmask', 'pavizha-mazha', 'haiyo-haiyo', 'haiyo-desk', 'carrom-reel']);
 
 export interface SongHandle {
   el: HTMLAudioElement;
   info: TrackInfo;
-  start: (fade?: number, from?: number) => void;
+  start: (fade?: number, from?: number, soft?: boolean) => void;
   stop: (fade: number) => void;
 }
 
@@ -662,7 +676,7 @@ class Music {
     return {
       el: t.el,
       info,
-      start: (fade = 0.4, from = 0) => {
+      start: (fade = 0.4, from = 0, soft = false) => {
         this.current?.stop(1.2);
         this.current = null;
         if (this.currentReal && this.currentReal !== t) this.currentReal.fadeOut(ctx, 1.2);
@@ -677,7 +691,7 @@ class Music {
         } catch {
           /* not seekable yet: it starts from the top */
         }
-        t.fadeIn(ctx, fade);
+        t.fadeIn(ctx, fade, undefined, soft);
       },
       stop: (fade: number) => {
         t.fadeOut(ctx, fade);

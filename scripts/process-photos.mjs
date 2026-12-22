@@ -95,8 +95,11 @@ for (const p of cfg.photos) {
   if (clipFile) {
     const tmp = path.join(outDir, `.${p.id}.tmp.mp4`);
     const cropVf = p.crop ? `crop=iw*${(r - l).toFixed(4)}:ih*${(b - t).toFixed(4)}:iw*${l.toFixed(4)}:ih*${t.toFixed(4)},` : '';
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', clipFile, '-an', '-vf', `${cropVf}scale='min(720,iw)':-2:flags=lanczos,format=yuv420p`,
-      '-c:v', 'libx264', '-profile:v', 'main', '-crf', '24', '-preset', 'slow', '-movflags', '+faststart', '-map_metadata', '-1', tmp]);
+    // a busy clip (pebbles, leaves, a moving camera) can ask for a smaller size and a bitrate cap
+    const cw = p.clipWidth ?? 720;
+    const cap = p.clipMaxrate ? ['-maxrate', p.clipMaxrate, '-bufsize', `${parseInt(p.clipMaxrate, 10) * 2}k`] : [];
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', clipFile, '-an', '-vf', `${cropVf}scale='min(${cw},iw)':-2:flags=lanczos,format=yuv420p`,
+      '-c:v', 'libx264', '-profile:v', 'main', '-crf', String(p.clipCrf ?? 24), ...cap, '-preset', 'slow', '-movflags', '+faststart', '-map_metadata', '-1', tmp]);
     await fs.rename(tmp, path.join(outDir, `${p.id}.mp4`));
     await fs.unlink(file);
     entry.live = `photos/${p.id}.mp4`;

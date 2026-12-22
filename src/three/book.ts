@@ -170,6 +170,25 @@ export class BookRiffle {
     cam.updateProjectionMatrix();
   }
 
+  /** Upload every page texture and compile the shaders now, while nothing is moving, so the cut into the
+   *  riffle never stalls a frame. */
+  warm() {
+    const seen = new Set<THREE.Texture>();
+    this.scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+      for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
+        for (const v of Object.values(mat as unknown as Record<string, unknown>)) {
+          if (v instanceof THREE.Texture && !seen.has(v)) {
+            seen.add(v);
+            this.renderer.initTexture(v);
+          }
+        }
+      }
+    });
+    this.renderer.compile(this.scene, this.camera);
+    this.renderer.render(this.scene, this.camera);
+  }
+
   /** An outside clock (the song): seconds since the riffle began, or null to run on frame time. */
   clock: (() => number | null) | null = null;
 
@@ -362,7 +381,10 @@ export class BookRiffle {
     this.renderer.render(this.scene, this.camera);
   }
 
+  private disposed = false;
   dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh) {

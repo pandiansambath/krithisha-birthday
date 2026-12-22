@@ -21,7 +21,7 @@ The code is in git; the media is **not** (see RULES.md). The site needs these fo
 
 | Folder | What | Made from |
 |---|---|---|
-| `public/photos/` | her photos as webp (3 sizes each) + the two live clips + three Instagram story clips (`kids-1`, `rakhi-1`, `desk-3`) | `photos-raw/` → `npm run photos` |
+| `public/photos/` | her photos as webp (3 sizes each) + the two live clips + four story clips (`kids-1`, `rakhi-1`, `desk-3`, `office-9` the pebble-path walk) | `photos-raw/` → `npm run photos` |
 | `public/bg/` | Pixabay backgrounds | `assets-raw/pixabay/` → `npm run assets bg` |
 | `public/audio/tracks/` | the music, loudness-matched, incl. Gira Gira and Ravi's songs (below) | `assets-raw/music/` → `npm run assets music` |
 | `public/audio/inst/` | instrument samples for the generated music | comes with the project zip |
@@ -37,6 +37,11 @@ has no media until you copy `public/` back from it.
 `toy-2.jpg`); `photos.config.json` records each one's original file name in `_from`. A `clip` entry (the napkin,
 roses and money-plant stories: `kids-1`, `rakhi-1`, `desk-3`) is a video: one frame becomes the photo and the clip
 plays inside its polaroid.
+**The photos from 22 Dec (zipfinal.zip and zipfi.zip)** are in `photos-raw/` under their camera names (the
+pebble-path clip, trimmed to 3.5–20.5 s, is `photos-raw/kri2/office-stones.mp4`; its `clipWidth`, `clipCrf` and
+`clipMaxrate` keep it at 4.4 MB). They are `diwali-3`, `treats-7`, `red-6` to `red-8`, `office-4` to `office-9` and
+`campus-6`, `invites-7`.
+
 **The toy photo at the PIN screen** is `photos-raw/toy-heart.jpg`: it sits inside the padlock's shackle and slips out
 when the lock opens. Photos whose originals aren't on the laptop keep their processed versions.
 
@@ -49,23 +54,39 @@ plus a 720×1280 portrait cut for phones taken from the full-resolution original
 soft landscape video. Which scene uses which clip: `LOOKS` and `CHAPTER_VIDEO` in `src/data/looks.ts`, and the date, book and
 finale scenes.
 
-**The songs (21 Dec).** Ravi's songs are cut, faded and levelled for the page each one plays on. The processed
+**The songs (22 Dec, 09:15).** Ravi's songs are cut, faded and levelled for the page each one plays on. The processed
 files are already in `public/audio/tracks/` (in the zip); the raw ones only matter for re-cutting. Raw files go in
 `assets-raw/music/songs/` under these names, then `npm run assets music`:
 
 | Raw file (rename to) | From | Plays on | Cut |
 |---|---|---|---|
-| `with-love-theme.mp3` | withlove-theme-music.mp3 | front page, "Is it you?", the lock, Christmas in red | whole, loops |
+| `with-love-theme.mp3` | withlove-theme-music.mp3 | front page, "Is it you?", the lock, Little hands, Christmas in red | whole, loops |
 | `idhaya.mp3` | idhaya-song.mp3 | That laugh + Caught mid-giggle (one song across both) | whole, loops |
 | `zulfein.mp3` | zulfein.mp3 | the book: voice over the wind clip, opens at 9.70 s, pages riffle from the drop at 10.30 s | 0 to 29.7 s, then its 8 bars once more |
-| `yaara-ezhuthiyatho.mp3` | yaara-ezhuthiyatho-song-thegidi-movie.mp3 | the letter: starts on the seal, paragraphs on its phrases | whole |
-| `senjudare.mp3` | senjudare-from-om-movie-2026.mp3 | after the fireworks: the wishes and her photo page | whole, loops |
+| `yaara-ezhuthiyatho.mp3` | yaara-ezhuthiyatho-song-thegidi-movie.mp3 | the letter: rises once the letter is open, paragraphs on its phrases, then plays on | whole, loops on the page |
+| `senjudare.mp3` | senjudare-from-om-movie-2026.mp3 | the finale: rises 2.5 s before her yellow-dress photo | whole, loops |
 | `irugapattru-climax-bgm.mp3` | irugapattru-climax-sad-bgm.mp3 | Employee → Wife → Amma | whole, loops |
 | `husband-song.mp3` | ReelAudio-55044.mp3 | And then, forever | its 4-chord phrase repeated |
 | `love-languages.mp3` | ReelAudio-7829.mp3 | Nine poses (the takes flip on its beat) | 18-beat passes ×3 |
 | `anisha-theme.mp3` | Anisha_Theme…Sean_Roldan….mp3 | Salt air | intro, then its 6 s groove repeated |
-| `maara.mp3` | maara-movei-song.mp3 | Pink, then yellow (her spoken lines, then the song) | speech, then phrases repeated |
+| `maara.mp3` | maara-movei-song.mp3 | Pink, then yellow, carrying on into Golden hour on campus | speech, then phrases repeated |
 | `one-year-ago.mp3` | reelaudio-51346….mp3 | One year ago today | 16-beat loop ×4 |
+| `pardesi.mp3` | pardesiya-320….mp3 | The bird whisperer | twice through |
+| `anbil-avan.mp3` | a copy of kalla-nikkiriye.mp3 | Sunflower morning | twice through |
+| `maanja-rules.mp3` | maanja_hfKMx4X4.mp3 | Rule no. 1, carrying on into Rule no. 2 | its 4-bar groove twice more |
+| `maanja-unmask.mp3` | maanja_QIhs2dys.mp3 | Operation Unmask | its 4-bar groove once more |
+| `pavizha-mazha.mp3` | pavizha-mazha-athiran-film-song….mp3 | Diwali glow | the reel, then its last chorus line once more |
+| `carrom-reel.mp3` | ReelAudio-56688.mp3 | Invites by day, carrom by night | its four bars once more |
+| `haiyo-haiyo.mp3` | haiyo-haiyo-masstamilanio_fXPT68z5.mp3 | The little couple | its 4 bars, three times through |
+| `haiyo-desk.mp3` | haiyo-haiyo-masstamilanio_vmRlu2O2.mp3 | The desk garden | its 2-bar groove twice more |
+| `desk-story.m4a` | the sound of `photos-raw/kri2/desk-3.mp4` | the "mission accomplished" story (plays with the clip, in step, instead of the chapter's song) | whole, loops with the clip |
+
+Every join in a repeated song sits on the song's own beat: the gap from the last beat before a join to the first beat
+after it is exactly one beat, measured on the finished files. A join at the very start or end of a file is padded
+with silence where the crossfade has no audio, so its beats keep time.
+
+The finale's Gira Gira is `finaleSong` (part 1 and part 2 joined): it plays under the whole firework show and the
+wishes (they start at its `future` mark, 23.5 s), and Senjudare rises over its last 2.5 s.
 
 The cuts, fades and loudness live in `assets.config.json` → `songs.list` (`segments` are seconds of the original;
 `marks` are the moments a page syncs to). Which page plays which song: `TRACK_FOR` in `src/audio/music.ts` and the

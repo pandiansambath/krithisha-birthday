@@ -122,8 +122,9 @@ export default function WishScene({ next }: SceneProps) {
     const ok = await d.start();
     if (ok) {
       mic.current = d;
-      // very quiet music while we listen, so the speaker doesn't fill the mic
-      music.duck(true, 0.12);
+      // the room goes quiet for the wish: the music drops almost to silence while we listen, so the speaker
+      // can't put the candles out by itself (it comes back when they're out)
+      music.duck(true, 0.035);
       if (flags.test) (window as unknown as { __mic: BlowDetector }).__mic = d;
       setMicState('on');
     } else setMicState('denied');

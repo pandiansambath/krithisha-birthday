@@ -26,7 +26,8 @@ export type ChapterMode = 'stack' | 'flipbook';
 export type MoodName =
   | 'night' | 'playful' | 'party' | 'festive' | 'tender' | 'nostalgic' | 'warm' | 'dreamy' | 'fun' | 'sneaky'
   | 'sweet' | 'romantic' | 'emotional' | 'letter' | 'book' | 'ending'
-  | 'breeze' | 'welcome' | 'idhaya' | 'husband' | 'lovewords' | 'saltair' | 'maara' | 'oneyear';
+  | 'breeze' | 'welcome' | 'idhaya' | 'husband' | 'lovewords' | 'saltair' | 'maara' | 'oneyear' | 'anbil' | 'pardesi'
+  | 'rules' | 'unmask' | 'pavizha' | 'haiyo' | 'garden' | 'carrom';
 
 export interface Chapter {
   id: string;
@@ -67,18 +68,19 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'diwali',
-    mood: 'festive',
+    mood: 'pavizha',
     when: 'November 2024',
     title: 'Diwali glow',
     caption: 'Outshining every lamp in the mall.',
     photos: [
       { id: 'diwali-1', note: 'festival mode ✌' },
       { id: 'diwali-2', note: 'two diyas' },
+      { id: 'diwali-3', note: 'the festival squad' },
     ],
   },
   {
     id: 'drinks',
-    mood: 'playful',
+    mood: 'rules',
     when: 'November 2024 to May 2025',
     title: 'Rule no. 1',
     caption: 'The drink always gets the front seat.',
@@ -91,7 +93,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'treats',
-    mood: 'sweet',
+    mood: 'rules',
     when: 'Every single working day',
     title: 'Rule no. 2',
     caption: 'Never check the price. Filter coffee, dosa, noodles, ice cream, sweets: whatever was asked for, you paid before anyone could even reach for a wallet.',
@@ -102,11 +104,12 @@ export const chapters: Chapter[] = [
       { id: 'treats-4', note: 'the vending machine knew you' },
       { id: 'treats-5', note: 'four bites, five stars' },
       { id: 'treats-6', note: 'snack run, take two' },
+      { id: 'treats-7', note: 'cake first, work later' },
     ],
   },
   {
     id: 'little',
-    mood: 'tender',
+    mood: 'welcome',
     when: 'November 2024',
     title: 'Little hands',
     caption: 'Every little one’s favourite person.',
@@ -132,6 +135,9 @@ export const chapters: Chapter[] = [
       { id: 'red-3', note: 'partners in red' },
       { id: 'red-4', note: 'merry & bright' },
       { id: 'red-5', note: 'the shy pose ☺' },
+      { id: 'red-6', note: 'tree spotted, squad assembled 🎄' },
+      { id: 'red-7', note: 'red umbrella, red everything' },
+      { id: 'red-8', note: 'one more for the album' },
     ],
   },
   {
@@ -148,11 +154,17 @@ export const chapters: Chapter[] = [
     mood: 'fun',
     when: '2024 to 2025',
     title: 'Office hours',
-    caption: 'Deadlines, lift selfies and a whole gang.',
+    caption: 'Deadlines, lift selfies, a balcony photoshoot, evenings on the steps and a whole gang.',
     photos: [
+      { id: 'office-4', note: 'the tiny flower, handed over 🌼' },
+      { id: 'office-9', note: 'the pebble path challenge 😂' },
       { id: 'office-1', note: 'deadline mode' },
       { id: 'office-2', note: 'lift selfie' },
       { id: 'office-3', note: 'the gang' },
+      { id: 'office-5', note: 'balcony photoshoot' },
+      { id: 'office-6', note: 'the steps gang' },
+      { id: 'office-7', note: 'photobomb, perfected' },
+      { id: 'office-8', note: 'last workday of 2024' },
     ],
   },
   {
@@ -169,14 +181,15 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'campus',
-    mood: 'dreamy',
-    when: '2025 to 2026',
+    mood: 'maara',
+    when: '2024 to 2026',
     title: 'Golden hour on campus',
     caption: 'The lake at sunset, the long steel canopy, glass towers catching the sun, the walk out after dark. And one photo with your name in the credits.',
     photos: [
       { id: 'campus-1', note: 'the lake at 6 pm' },
       { id: 'campus-2', note: 'the long walk in' },
       { id: 'campus-3', note: 'sun on the glass' },
+      { id: 'campus-6', note: 'walking into golden hour' },
       { id: 'campus-4', note: 'logging off' },
       { id: 'campus-5', note: 'photo credit: you 📸' },
     ],
@@ -191,7 +204,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'aviary',
-    mood: 'fun',
+    mood: 'pardesi',
     when: '27 August 2025',
     title: 'The bird whisperer',
     caption: 'A holiday at the aviary: parakeets queuing up on your fingers, a conure that refused to leave your hand, and cats acting like they weren’t impressed.',
@@ -206,7 +219,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'varun',
-    mood: 'sneaky',
+    mood: 'unmask',
     when: 'Top secret, 14 November 2025',
     title: 'Operation Unmask',
     caption: 'A celebrity who always hides his girlfriend’s face. Two detectives, five exhibits and one very obliging AI. Tap through the evidence.',
@@ -228,7 +241,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'yes',
-    mood: 'romantic',
+    mood: 'anbil',
     when: '4 December 2025',
     title: 'Sunflower morning',
     caption: 'A sunflower tucked behind your ear on the way there, garlands by evening. The day it all became real.',
@@ -252,7 +265,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'invites',
-    mood: 'festive',
+    mood: 'carrom',
     when: 'January 2026',
     title: 'Invites by day, carrom by night',
     caption: 'The day the whole office found out.',
@@ -262,6 +275,7 @@ export const chapters: Chapter[] = [
       { id: 'invites-2', note: 'you’re invited' },
       { id: 'invites-4', note: 'winning ✌' },
       { id: 'invites-5', note: 'aim…' },
+      { id: 'invites-7', note: 'focus face 🎯' },
     ],
   },
   {
@@ -273,11 +287,12 @@ export const chapters: Chapter[] = [
     photos: [
       { id: 'forever-1', note: '19.02.2026' },
       { id: 'forever-2', note: 'you two ♡' },
+      { id: 'yes-3', note: 'from garlands to forever' },
     ],
   },
   {
     id: 'toy',
-    mood: 'sweet',
+    mood: 'haiyo',
     when: 'March 2026',
     title: 'The little couple',
     caption: 'Remember the two tiny ones at the lock? A boy in a red hoodie holding out a big red heart, a girl in a red cap pretending not to notice. Months later they’re still on the shelf, still holding on.',
@@ -291,7 +306,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'desk',
-    mood: 'tender',
+    mood: 'garden',
     when: 'Between meetings, 2026',
     title: 'The desk garden',
     caption: 'Jasmine and kanakambaram strung by hand between meetings, roses in a glass bottle, then a money plant smuggled in from the office garden to keep them company. Mission accomplished.',
@@ -309,7 +324,7 @@ export const chapters: Chapter[] = [
     title: 'The keychain theory',
     caption: 'You once said gifting a keychain starts a fight. Then you gifted one anyway. Still no fight. Still kept safe.',
     photos: [
-      { id: 'keychain-1', note: 'sanda varuma? 🙂' },
+      { id: 'keychain-1', note: 'myth busted ✅' },
       { id: 'keychain-2', note: 'still safe 🦄' },
     ],
   },
@@ -323,6 +338,22 @@ export const balloonMemories: { id: string; note: string }[] = [
   { id: 'giggle-1', note: 'caught giggling' },
   { id: 'drinks-1', note: 'drinks first, always' },
   { id: 'flowers-1', note: 'flower girl' },
+  { id: 'invites-4', note: 'carrom champion' },
+];
+
+/** One photo inside each letter balloon of her name, in order: K R I T H I S H A. */
+/** Stories that came with their own song: it plays with the clip (in step, looping with it) instead of the chapter's music. */
+export const photoSound: Record<string, string> = { 'desk-3': 'desk-story' };
+
+export const letterPhotos: { id: string; note: string }[] = [
+  { id: 'red-1', note: 'in red' },
+  { id: 'laugh-1', note: 'that laugh' },
+  { id: 'giggle-1', note: 'caught giggling' },
+  { id: 'drinks-1', note: 'drinks first, always' },
+  { id: 'flowers-1', note: 'flower girl' },
+  { id: 'beach-2', note: 'under the ivy' },
+  { id: 'yes-2', note: 'deep breath 🌼' },
+  { id: 'aviary-1', note: 'fan club' },
   { id: 'invites-4', note: 'carrom champion' },
 ];
 

@@ -110,13 +110,27 @@ function BackdropVideo({ id, pos }: { id: string; pos?: string }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    el.play().catch(() => {
-      /* muted autoplay is allowed everywhere; if a data-saver mode blocks it the poster stays */
-    });
+    // Safari checks the muted attribute as well as the property before it allows autoplay
+    el.muted = true;
+    el.defaultMuted = true;
+    const kick = () => {
+      if (el.paused && !document.hidden) el.play().catch(() => {});
+    };
+    kick();
+    // a phone in battery-saver mode (iPhone Low Power Mode) refuses autoplay until the first touch: start it then
+    const opts: AddEventListenerOptions = { capture: true, passive: true };
+    window.addEventListener('pointerdown', kick, opts);
+    window.addEventListener('touchend', kick, opts);
+    window.addEventListener('keydown', kick, opts);
     // hidden tab: stop decoding; back: carry on
-    const vis = () => (document.hidden ? el.pause() : el.play().catch(() => {}));
+    const vis = () => (document.hidden ? el.pause() : kick());
     document.addEventListener('visibilitychange', vis);
-    return () => document.removeEventListener('visibilitychange', vis);
+    return () => {
+      window.removeEventListener('pointerdown', kick, opts);
+      window.removeEventListener('touchend', kick, opts);
+      window.removeEventListener('keydown', kick, opts);
+      document.removeEventListener('visibilitychange', vis);
+    };
   }, [v.src]);
   return (
     <>

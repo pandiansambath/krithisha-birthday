@@ -10,6 +10,10 @@ import { BalloonWorld } from '../three/balloons';
 import { webglAvailable } from '../three/common';
 import { flags, pixelRatio, rafLoop, reducedMotion, vibrate } from '../lib/util';
 import { fontReady, FONTS } from '../lib/fonts';
+import { letterPhotos, photo } from '../data/story';
+import { hasVideo, videoSource } from '../data/videos';
+import { Polaroid } from '../components/Polaroid';
+import { PHOTO_TIER } from '../lib/assets';
 import './balloons.css';
 
 const NAME = config.name.toUpperCase();
@@ -49,20 +53,66 @@ function WrittenScript({ text }: { text: string }) {
   );
 }
 
+interface Drop {
+  key: number;
+  /** which letter (and photo) */
+  index: number;
+  x: number;
+  y: number;
+}
+
+/** The photo freed from a letter: it develops in the middle of the sky, then settles into its letter's slot. */
+function DropCard({ drop, onLanded }: { drop: Drop; onLanded: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const big = Math.min(240, window.innerWidth * 0.6);
+  const m = letterPhotos[drop.index];
+  useEffect(() => {
+    const el = ref.current!;
+    const dev = el.querySelector('.polaroid-develop') as HTMLElement | null;
+    const img = el.querySelector('img') as HTMLElement | null;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const slot = document.querySelector<HTMLElement>(`.bl-slot[data-slot="${drop.index}"] .bl-thumb`)?.getBoundingClientRect();
+    const tx = slot ? slot.left + slot.width / 2 : W / 2;
+    const ty = slot ? slot.top + slot.height / 2 : H - 60;
+    const tw = slot ? slot.width : 56;
+    const tl = gsap.timeline({ onComplete: onLanded });
+    gsap.set(el, { x: drop.x, y: drop.y, xPercent: -50, yPercent: -50, scale: 0.15, rotation: gsap.utils.random(-30, 30), opacity: 1 });
+    if (img) gsap.set(img, { filter: 'saturate(0.1) brightness(1.5) contrast(0.55) sepia(0.4)' });
+    tl.to(el, { x: W / 2, y: H * 0.44, scale: 1, rotation: gsap.utils.random(-5, 5), duration: 0.9, ease: 'back.out(1.4)' });
+    if (dev) tl.to(dev, { opacity: 0, duration: 2.2, ease: 'power1.inOut' }, 0.15);
+    if (img) tl.to(img, { filter: 'saturate(1) brightness(1) contrast(1) sepia(0)', duration: 2.4, ease: 'power1.inOut' }, 0.15);
+    tl.add(() => audio.sparkle(), 0.8)
+      .to(el, { x: tx, y: ty, scale: tw / big, rotation: 0, duration: 0.85, ease: 'power2.inOut' }, 2.7)
+      .add(() => audio.paper((tx / W) * 2 - 1), 3.45);
+    return () => {
+      tl.kill();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div ref={ref} className="drop">
+      <Polaroid photoId={m.id} note={m.note} width={big} eager>
+        <div className="polaroid-develop" />
+        <span className="bl-badge">{NAME[drop.index]}</span>
+      </Polaroid>
+    </div>
+  );
+}
+
 export default function BalloonScene({ next }: SceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const worldRef = useRef<BalloonWorld | null>(null);
   const root = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(0);
   const [spelled, setSpelled] = useState(false);
+  const [drops, setDrops] = useState<Drop[]>([]);
+  const [filled, setFilled] = useState<boolean[]>(() => [...NAME].map(() => false));
+  const landedN = filled.filter(Boolean).length;
 
   useEffect(() => {
     music.play('party', 2.5);
-    if (!webglAvailable()) {
-      setShown(NAME.length);
-      setSpelled(true);
-      return;
-    }
+    if (!webglAvailable()) return;
     const canvas = canvasRef.current!;
     let world: BalloonWorld | null = null;
     let stop = () => {};
@@ -71,7 +121,9 @@ export default function BalloonScene({ next }: SceneProps) {
     // the foil letters are cut from the real typeface: wait for it
     fontReady(`800 100px ${FONTS.sans}`, NAME).then(() => {
       if (!alive) return;
-      world = new BalloonWorld(canvas, Math.min(pixelRatio(), 2));
+      // the branches-and-sky clip plays behind (BackdropLayer); the balloons' reflections are made from its poster
+      const sky = hasVideo('sky-branches') ? videoSource('sky-branches').poster : undefined;
+      world = new BalloonWorld(canvas, Math.min(pixelRatio(), 2), { skyImage: sky });
       worldRef.current = world;
       resize();
       world.spellName(NAME);
@@ -84,20 +136,15 @@ export default function BalloonScene({ next }: SceneProps) {
         vibrate(18);
         fx.burst(p.x, p.y, 36, 460);
       };
-      world.onLetter = (n) => {
-        setShown(n);
-        const at = world!.letterScreen(n - 1);
-        window.setTimeout(() => {
-          fx.glint(at.x, at.y, 16, '#FFE7A8', 140);
-          audio.sparkle();
-        }, 1000);
-      };
-      world.onSpelled = () => {
-        setSpelled(true);
-        world?.celebrate();
-        audio.chime();
-        fx.cannons();
-        vibrate([40, 30, 80]);
+      // a letter bursts: a big pop, gold confetti, and its photo comes out
+      world.onLetterPop = (i, x, y) => {
+        const pan = (x / window.innerWidth) * 2 - 1;
+        audio.pop(pan, 1.15);
+        vibrate([15, 30, 25]);
+        fx.burst(x, y, 90, 680);
+        fx.glint(x, y, 14, '#FFE7A8', 120);
+        setShown((n) => n + 1);
+        setDrops((d) => [...d, { key: Date.now() + i, index: i, x, y }]);
       };
       window.addEventListener('resize', resize);
       stop = rafLoop((dt) => {
@@ -113,6 +160,28 @@ export default function BalloonScene({ next }: SceneProps) {
       world?.dispose();
       worldRef.current = null;
     };
+  }, []);
+
+  // all nine photos are home: the sky celebrates
+  const doneRef = useRef(false);
+  useEffect(() => {
+    if (landedN < NAME.length || doneRef.current) return;
+    doneRef.current = true;
+    const t = window.setTimeout(() => {
+      setSpelled(true);
+      worldRef.current?.celebrate();
+      audio.chime();
+      fx.cannons();
+      vibrate([40, 30, 80]);
+    }, 500);
+    return () => window.clearTimeout(t);
+  }, [landedN]);
+
+  // no 3D: the photos come out one by one on their own
+  useEffect(() => {
+    if (webglAvailable()) return;
+    const ts = [...NAME].map((_, i) => window.setTimeout(() => setDrops((d) => [...d, { key: i, index: i, x: window.innerWidth / 2, y: window.innerHeight }]), 900 + i * 1300));
+    return () => ts.forEach((t) => window.clearTimeout(t));
   }, []);
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -135,15 +204,26 @@ export default function BalloonScene({ next }: SceneProps) {
             {content.balloons.next}
           </button>
         </div>
-      ) : (
-        <div className="balloon-dots" aria-label={content.balloons.found(shown, NAME.length)}>
-          {[...NAME].map((ch, i) => (
-            <span key={i} className={i < shown ? 'on' : ''}>
-              {i < shown ? ch : ''}
-            </span>
-          ))}
-        </div>
-      )}
+      ) : null}
+      {/* her name, one photo per letter: each slot fills as its balloon is popped */}
+      <div className="bl-tray" aria-label={content.balloons.found(landedN, NAME.length)}>
+        {[...NAME].map((ch, i) => (
+          <div key={i} className={`bl-slot${filled[i] ? ' is-filled' : ''}`} data-slot={i}>
+            <div className="bl-thumb">{filled[i] && <img src={photo(letterPhotos[i].id)[PHOTO_TIER === 'sm' ? 'sm' : 'md']} alt={letterPhotos[i].note} draggable={false} />}</div>
+            <span className="bl-letter">{ch}</span>
+          </div>
+        ))}
+      </div>
+      {drops.map((d) => (
+        <DropCard
+          key={d.key}
+          drop={d}
+          onLanded={() => {
+            setFilled((f) => f.map((v, k) => (k === d.index ? true : v)));
+            setDrops((all) => all.filter((x) => x.key !== d.key));
+          }}
+        />
+      ))}
     </section>
   );
 }

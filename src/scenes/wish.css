@@ -21,7 +21,12 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(85% 70% at 50% 55%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  /* the edges in shadow, the bottom of the cake melting into the dark under the buttons, and a darker band
+     behind the heading so it reads over the shelves */
+  background:
+    linear-gradient(to top, rgba(6, 2, 4, 0.78) 0%, rgba(6, 2, 4, 0.42) 12%, rgba(6, 2, 4, 0) 30%),
+    linear-gradient(to bottom, rgba(6, 2, 4, 0.74) 0%, rgba(6, 2, 4, 0.34) 17%, rgba(6, 2, 4, 0) 34%),
+    radial-gradient(85% 70% at 50% 55%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
 }
 .wish-top {
   position: absolute;

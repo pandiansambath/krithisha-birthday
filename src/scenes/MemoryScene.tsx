@@ -4,7 +4,7 @@ import type { SceneProps } from '../App';
 import { audio } from '../audio/engine';
 import { music, TRACKS } from '../audio/music';
 import { content } from '../content';
-import { chapters, photo } from '../data/story';
+import { chapters, photo, photoSound } from '../data/story';
 import { backgrounds } from '../data/backgrounds';
 import { hasVideo, videoSource } from '../data/videos';
 import { chapterBackdrop, type ChapterBackdrop } from '../data/looks';
@@ -182,6 +182,37 @@ export default function MemoryScene({ next }: SceneProps) {
     // buffer the next two chapters' tracks
     music.prefetch(chapters.slice(ci + 1, ci + 3).map((c) => c.mood));
   }, [ci, intro]);
+
+  // A story that came with its own song ("mission accomplished" in the desk garden): while it is the top card, its
+  // song plays in step with the clip instead of the chapter's music, and the chapter's music comes back after.
+  const ciNow = useRef(ci);
+  ciNow.current = ci;
+  useEffect(() => {
+    if (intro) return;
+    const id = ch.photos[top]?.id;
+    const track = id ? photoSound[id] : undefined;
+    if (!track) return;
+    const sg = music.song(track);
+    if (!sg) return;
+    sg.el.loop = true;
+    const clip = () => stackRef.current?.querySelector<HTMLVideoElement>('.mem-card.is-top video') ?? null;
+    // the clip starts from the top when its card comes up; the song starts with it
+    const t0 = window.setTimeout(() => sg.start(0.3, clip()?.currentTime ?? 0), 80);
+    const sync = window.setInterval(() => {
+      const v = clip();
+      if (!v || v.paused || sg.el.paused || !v.duration) return;
+      const d = v.currentTime - sg.el.currentTime;
+      // drifted apart (a stall, or the two loops ending a hair apart): line the song up with the picture
+      if (Math.abs(d) > 0.25 && Math.abs(d) < v.duration - 0.6) sg.el.currentTime = v.currentTime;
+    }, 400);
+    return () => {
+      clearTimeout(t0);
+      clearInterval(sync);
+      sg.stop(0.5);
+      music.play(chapters[ciNow.current].mood, 1.2);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ci, top, intro]);
 
   useLayoutEffect(() => {
     dealIn();

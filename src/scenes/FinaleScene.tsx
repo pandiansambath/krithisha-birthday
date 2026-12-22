@@ -247,12 +247,17 @@ export default function FinaleScene({ goto }: SceneProps) {
       m.drop = true;
       grandFinale(f);
     }
-    // the song fades away over its last two seconds (also baked into the file), then the wishes begin
-    if (!m.fade && st >= info.duration - 2.0) {
+    // part 1 ends: the wishes begin while Gira Gira carries on (part 2)
+    const futureAt = info.marks?.future;
+    if (!m.future && futureAt && st >= futureAt) startFuture();
+    // Senjudare rises over Gira Gira's last 2.5 s, and her photo appears as it ends
+    if (!m.fade && st >= info.duration - 2.5) {
       m.fade = true;
-      s.stop(2.0);
+      s.stop(2.5);
+      music.play('ending', 2.5);
+      cue(2.45, () => !songMarks.current.end && endShow());
     }
-    if (!m.future && (st >= info.duration - 0.25 || s.el.ended)) startFuture();
+    if (!futureAt && !m.future && (st >= info.duration - 0.25 || s.el.ended)) startFuture();
   };
 
   const onBeat = (f: Fireworks, down: boolean, strong: boolean) => {
@@ -316,19 +321,22 @@ export default function FinaleScene({ goto }: SceneProps) {
     setTamil(false);
     setHint(false);
     setTease(false);
-    // Senjudare rises as the wishes begin and stays on her photo page
-    music.play('ending', 2.5);
+    // Gira Gira carries on under the wishes; Senjudare waits for her photo
     const f = fwRef.current!;
     for (let i = 0; i < 14; i++) cue(i * 0.85 + rand(0, 0.4), () => releaseLantern());
     const lines = content.future.lines;
-    const STEP = 2.9;
+    // the wishes fit inside Gira Gira's second part (~23 s): seven lines, the couplet, then her photo
+    const STEP = 2.5;
     lines.forEach((_, i) => cue(1.0 + i * STEP, () => setLine(i)));
     const kAt = 1.0 + lines.length * STEP;
     cue(kAt, () => {
       setLine(-1);
       setShowKural(true);
     });
-    // then her photo page, always (whatever the song is doing)
+    // without the song (no audio), the same by the clock: Senjudare two seconds ahead of her photo
+    cue(kAt + 4, () => {
+      if (!songMarks.current.end && (!song.current || song.current.el.paused)) music.play('ending', 2.5);
+    });
     cue(kAt + 6, () => {
       if (!songMarks.current.end) endShow();
     });
@@ -379,7 +387,7 @@ export default function FinaleScene({ goto }: SceneProps) {
     const el = root.current!.querySelector('.fin-line');
     if (!el) return;
     const tl = gsap.timeline();
-    tl.fromTo(el, { opacity: 0, y: 12, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.0, ease: 'power2.out' }).to(el, { opacity: 0, y: -10, filter: 'blur(8px)', duration: 0.7, ease: 'power2.in' }, '+=1.15');
+    tl.fromTo(el, { opacity: 0, y: 12, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9, ease: 'power2.out' }).to(el, { opacity: 0, y: -10, filter: 'blur(8px)', duration: 0.55, ease: 'power2.in' }, '+=1.0');
     return () => {
       tl.kill();
     };

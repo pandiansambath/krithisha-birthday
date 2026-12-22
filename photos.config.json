@@ -1,905 +1,1013 @@
 {
-  "_readme": "Photo pipeline input. Put the original photos in ./photos-raw (same file names), then run `npm run photos`. crop = [left, top, right, bottom] as fractions of the (auto-rotated) original. focal = [x, y] fraction inside the cropped image that must stay visible (her face).",
-  "photos": [
-    {
-      "id": "laugh-1",
-      "src": "IMG_20240712_181217236_MP.jpg",
-      "crop": [
-        0.31,
-        0.33,
-        0.69,
-        0.55
-      ],
-      "live": true,
-      "focal": [
-        0.42,
-        0.3
-      ]
-    },
-    {
-      "id": "laugh-2",
-      "src": "IMG_20240712_181220157_MP.jpg",
-      "crop": [
-        0.31,
-        0.33,
-        0.69,
-        0.55
-      ],
-      "live": true,
-      "focal": [
-        0.45,
-        0.3
-      ]
-    },
-    {
-      "id": "laugh-3",
-      "src": "IMG_20240712_181159051.jpg",
-      "crop": [
-        0.14,
-        0.17,
-        0.96,
-        0.62
-      ]
-    },
-    {
-      "id": "giggle-1",
-      "src": "IMG-20241008-WA0022.jpg",
-      "crop": [
-        0.04,
-        0.1,
-        0.96,
-        0.84
-      ]
-    },
-    {
-      "id": "giggle-2",
-      "src": "IMG-20241008-WA0017.jpg",
-      "crop": [
-        0.04,
-        0.1,
-        0.96,
-        0.88
-      ]
-    },
-    {
-      "id": "diwali-1",
-      "src": "IMG-20241109-WA0041.jpg",
-      "crop": [
-        0.0,
-        0.1,
-        0.6,
-        1.0
-      ],
-      "focal": [
-        0.4,
-        0.35
-      ]
-    },
-    {
-      "id": "diwali-2",
-      "src": "IMG-20241109-WA0040.jpg",
-      "crop": [
-        0.06,
-        0.06,
-        0.96,
-        0.97
-      ]
-    },
-    {
-      "id": "drinks-1",
-      "src": "IMG-20241109-WA0059.jpg",
-      "crop": [
-        0.0,
-        0.02,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "id": "drinks-2",
-      "src": "IMG-20241109-WA0058.jpg",
-      "crop": [
-        0.0,
-        0.02,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "id": "drinks-3",
-      "src": "IMG-20241109-WA0060.jpg",
-      "crop": [
-        0.0,
-        0.02,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "id": "drinks-4",
-      "src": "IMG_20250526_200942.jpg",
-      "crop": [
-        0.0,
-        0.02,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "id": "little-1",
-      "src": "IMG-20241118-WA0021~3.jpg",
-      "crop": [
-        0,
-        0,
-        1,
-        1
-      ],
-      "focal": [
-        0.5,
-        0.3
-      ]
-    },
-    {
-      "id": "lastyear-1",
-      "src": "IMG-20241223-WA0128.jpg",
-      "crop": [
-        0.04,
-        0.03,
-        0.98,
-        1.0
-      ]
-    },
-    {
-      "id": "red-1",
-      "src": "IMG-20241226-WA0058.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        1.0,
-        0.92
-      ]
-    },
-    {
-      "id": "red-2",
-      "src": "IMG-20241226-WA0055.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        1.0,
-        0.92
-      ]
-    },
-    {
-      "id": "red-3",
-      "src": "IMG-20241226-WA0036.jpg",
-      "crop": [
-        0.0,
-        0.1,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "id": "red-4",
-      "src": "IMG-20241226-WA0020.jpg",
-      "crop": [
-        0.345,
-        0.14,
-        0.615,
-        1.0
-      ],
-      "focal": [
-        0.5,
-        0.25
-      ]
-    },
-    {
-      "id": "flowers-1",
-      "src": "IMG-20241231-WA0045.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        1.0,
-        0.86
-      ]
-    },
-    {
-      "id": "flowers-2",
-      "src": "IMG-20241231-WA0038.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        1.0,
-        0.86
-      ]
-    },
-    {
-      "id": "flowers-3",
-      "src": "IMG-20241231-WA0040.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        1.0,
-        0.86
-      ]
-    },
-    {
-      "id": "flowers-4",
-      "src": "IMG-20241231-WA0046.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        1.0,
-        0.86
-      ]
-    },
-    {
-      "id": "flowers-5",
-      "src": "IMG-20241231-WA0041.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        1.0,
-        0.86
-      ]
-    },
-    {
-      "id": "flowers-6",
-      "src": "IMG-20241231-WA0050.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        1.0,
-        0.86
-      ]
-    },
-    {
-      "id": "flowers-7",
-      "src": "IMG-20241231-WA0051.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        1.0,
-        0.86
-      ]
-    },
-    {
-      "id": "flowers-8",
-      "src": "IMG-20241231-WA0052.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        1.0,
-        0.86
-      ]
-    },
-    {
-      "id": "flowers-9",
-      "src": "IMG-20241231-WA0053.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        1.0,
-        0.86
-      ]
-    },
-    {
-      "id": "office-1",
-      "src": "IMG-20241231-WA0073.jpg",
-      "crop": [
-        0.0,
-        0.08,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "id": "office-2",
-      "src": "IMG-20241231-WA0055.jpg",
-      "crop": [
-        0.12,
-        0.26,
-        0.92,
-        0.62
-      ]
-    },
-    {
-      "id": "office-3",
-      "src": "IMG_20250308_172337.jpg",
-      "crop": [
-        0.0,
-        0.06,
-        0.6,
-        1.0
-      ],
-      "focal": [
-        0.4,
-        0.45
-      ]
-    },
-    {
-      "id": "invites-2",
-      "src": "IMG_20260129_180200.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "id": "invites-3",
-      "src": "IMG_20260129_180133.jpg",
-      "crop": [
-        0.33,
-        0.06,
-        0.585,
-        0.98
-      ],
-      "focal": [
-        0.55,
-        0.3
-      ]
-    },
-    {
-      "id": "invites-4",
-      "src": "IMG_20260129_220401.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        0.5,
-        1.0
-      ],
-      "focal": [
-        0.5,
-        0.28
-      ]
-    },
-    {
-      "id": "invites-5",
-      "src": "IMG_20260129_220013.jpg",
-      "crop": [
-        0.0,
-        0.1,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "id": "forever-1",
-      "src": "IMG20260219205728.jpg",
-      "crop": [
-        0.255,
-        0.05,
-        0.505,
-        0.99
-      ],
-      "focal": [
-        0.6,
-        0.32
-      ]
-    },
-    {
-      "id": "treats-1",
-      "src": "new/treat-coffee.jpg",
-      "crop": [
-        0.0,
-        0.03,
-        1.0,
-        1.0
-      ],
-      "focal": [
-        0.5,
-        0.3
-      ]
-    },
-    {
-      "id": "treats-2",
-      "src": "new/treat-lift.jpg",
-      "crop": [
-        0.0,
-        0.06,
-        1.0,
-        0.94
-      ],
-      "focal": [
-        0.55,
-        0.3
-      ]
-    },
-    {
-      "id": "treats-3",
-      "src": "new/treat-noodles.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
-      ],
-      "focal": [
-        0.5,
-        0.6
-      ]
-    },
-    {
-      "id": "keychain-1",
-      "src": "new/keychain-story.jpg",
-      "crop": [
-        0.0,
-        0.0875,
-        1.0,
-        0.8875
-      ],
-      "focal": [
-        0.5,
-        0.5
-      ]
-    },
-    {
-      "id": "varun-1",
-      "src": "new/varun-gemini.jpg",
-      "crop": [
-        0.0417,
-        0.1117,
-        0.9583,
-        0.8422
-      ],
-      "focal": [
-        0.5,
-        0.55
-      ],
-      "redact": [
-        [
-          0.3,
-          0.475,
-          0.535,
-          0.59
-        ]
-      ]
-    },
-    {
-      "id": "series-1",
-      "src": "new/office-series.jpg",
-      "crop": [
-        0.0781,
-        0.2056,
-        0.7984,
-        0.7806
-      ],
-      "focal": [
-        0.4,
-        0.4
-      ]
-    },
-    {
-      "id": "forever-2",
-      "src": "new/couple-beach.jpg",
-      "crop": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
-      ],
-      "focal": [
-        0.55,
-        0.35
-      ]
-    },
-    {
-      "id": "toy-heart",
-      "src": "toy-heart.jpg",
-      "focal": [
-        0.5,
-        0.56
-      ]
-    },
-    {
-      "id": "pink-1",
-      "src": "kri2/pink-1.jpg",
-      "focal": [
-        0.5,
-        0.3
-      ],
-      "_from": "IMG-20250220-WA0059(1).jpg"
-    },
-    {
-      "id": "pink-2",
-      "src": "kri2/pink-2.jpg",
-      "focal": [
-        0.5,
-        0.3
-      ],
-      "_from": "IMG-20250220-WA0060.jpg"
-    },
-    {
-      "id": "yellow-1",
-      "src": "kri2/yellow-1.jpg",
-      "focal": [
-        0.5,
-        0.42
-      ],
-      "_from": "IMG-20250606-WA0027.jpg"
-    },
-    {
-      "id": "campus-1",
-      "src": "kri2/campus-1.jpg",
-      "focal": [
-        0.5,
-        0.45
-      ],
-      "_from": "IMG-20250306-WA0013.jpg"
-    },
-    {
-      "id": "campus-2",
-      "src": "kri2/campus-2.jpg",
-      "focal": [
-        0.5,
-        0.45
-      ],
-      "_from": "IMG-20250225-WA0030.jpg"
-    },
-    {
-      "id": "campus-3",
-      "src": "kri2/campus-3.jpg",
-      "crop": [
-        0,
-        0.085,
-        1,
-        0.885
-      ],
-      "focal": [
-        0.5,
-        0.42
-      ],
-      "_from": "Screenshot_2026-12-20-21-26-30-55_1c337646f29875672b5a61192b9010f9.jpg"
-    },
-    {
-      "id": "campus-4",
-      "src": "kri2/campus-4.jpg",
-      "focal": [
-        0.5,
-        0.5
-      ],
-      "_from": "IMG-20260311-WA0026.jpg"
-    },
-    {
-      "id": "campus-5",
-      "src": "kri2/campus-5.jpg",
-      "crop": [
-        0.02,
-        0.215,
-        0.98,
-        0.9
-      ],
-      "focal": [
-        0.5,
-        0.6
-      ],
-      "_from": "Screenshot_2026-12-20-21-26-23-95_1c337646f29875672b5a61192b9010f9.jpg"
-    },
-    {
-      "id": "aviary-1",
-      "src": "kri2/aviary-1.jpg",
-      "focal": [
-        0.3,
-        0.5
-      ],
-      "_from": "IMG-20250827-WA0041.jpg"
-    },
-    {
-      "id": "aviary-2",
-      "src": "kri2/aviary-2.jpg",
-      "focal": [
-        0.6,
-        0.45
-      ],
-      "_from": "IMG-20250827-WA0038.jpg"
-    },
-    {
-      "id": "aviary-3",
-      "src": "kri2/aviary-3.jpg",
-      "focal": [
-        0.5,
-        0.5
-      ],
-      "_from": "IMG-20250827-WA0045.jpg"
-    },
-    {
-      "id": "aviary-4",
-      "src": "kri2/aviary-4.jpg",
-      "focal": [
-        0.5,
-        0.35
-      ],
-      "_from": "IMG-20250827-WA0042.jpg"
-    },
-    {
-      "id": "aviary-5",
-      "src": "kri2/aviary-5.jpg",
-      "focal": [
-        0.5,
-        0.5
-      ],
-      "_from": "IMG-20250827-WA0043.jpg"
-    },
-    {
-      "id": "aviary-6",
-      "src": "kri2/aviary-6.jpg",
-      "focal": [
-        0.5,
-        0.5
-      ],
-      "_from": "IMG-20250827-WA0044.jpg"
-    },
-    {
-      "id": "treats-4",
-      "src": "kri2/treats-4.jpg",
-      "focal": [
-        0.5,
-        0.4
-      ],
-      "_from": "IMG-20250228-WA0012.jpg"
-    },
-    {
-      "id": "treats-5",
-      "src": "kri2/treats-5.jpg",
-      "focal": [
-        0.5,
-        0.5
-      ],
-      "_from": "IMG-20251106-WA0018.jpg"
-    },
-    {
-      "id": "treats-6",
-      "src": "kri2/treats-6.jpg",
-      "focal": [
-        0.55,
-        0.35
-      ],
-      "_from": "IMG-20260129-WA0040.jpg"
-    },
-    {
-      "id": "varun-2",
-      "src": "kri2/varun-2.jpg",
-      "focal": [
-        0.5,
-        0.6
-      ],
-      "_from": "IMG-20251114-WA0017.jpg"
-    },
-    {
-      "id": "varun-3",
-      "src": "kri2/varun-3.jpg",
-      "focal": [
-        0.5,
-        0.6
-      ],
-      "_from": "IMG-20251114-WA0018.jpg"
-    },
-    {
-      "id": "varun-4",
-      "src": "kri2/varun-4.jpg",
-      "focal": [
-        0.5,
-        0.55
-      ],
-      "redact": [
-        [
-          0.32,
-          0.535,
-          0.44,
-          0.625
-        ]
-      ],
-      "_from": "IMG-20251114-WA0020.jpg"
-    },
-    {
-      "id": "varun-5",
-      "src": "kri2/varun-5.jpg",
-      "focal": [
-        0.5,
-        0.5
-      ],
-      "redact": [
-        [
-          0.3,
-          0.515,
-          0.45,
-          0.64
-        ]
-      ],
-      "_from": "IMG-20251114-WA0021.jpg"
-    },
-    {
-      "id": "yes-1",
-      "src": "kri2/yes-1.jpg",
-      "focal": [
-        0.5,
-        0.35
-      ],
-      "_from": "IMG-20251204-WA0043.jpg"
-    },
-    {
-      "id": "yes-2",
-      "src": "kri2/yes-2.jpg",
-      "focal": [
-        0.5,
-        0.4
-      ],
-      "_from": "IMG-20251204-WA0044.jpg"
-    },
-    {
-      "id": "yes-3",
-      "src": "kri2/yes-3.jpg",
-      "focal": [
-        0.5,
-        0.4
-      ],
-      "_from": "IMG-20251204-WA0019.jpg"
-    },
-    {
-      "id": "beach-1",
-      "src": "kri2/beach-1.jpg",
-      "focal": [
-        0.5,
-        0.35
-      ],
-      "_from": "IMG-20251230-WA0022.jpg"
-    },
-    {
-      "id": "beach-2",
-      "src": "kri2/beach-2.jpg",
-      "focal": [
-        0.5,
-        0.45
-      ],
-      "_from": "IMG-20251230-WA0018.jpg"
-    },
-    {
-      "id": "beach-3",
-      "src": "kri2/beach-3.jpg",
-      "focal": [
-        0.65,
-        0.45
-      ],
-      "_from": "IMG-20251228-WA0003.jpg"
-    },
-    {
-      "id": "invites-6",
-      "src": "kri2/invites-6.jpg",
-      "focal": [
-        0.5,
-        0.12
-      ],
-      "_from": "IMG-20260129-WA0011.jpg"
-    },
-    {
-      "id": "toy-1",
-      "src": "kri2/toy-1.jpg",
-      "focal": [
-        0.5,
-        0.45
-      ],
-      "_from": "IMG-20260311-WA0013.jpg"
-    },
-    {
-      "id": "toy-2",
-      "src": "kri2/toy-2.jpg",
-      "focal": [
-        0.5,
-        0.55
-      ],
-      "_from": "IMG-20260311-WA0008.jpg"
-    },
-    {
-      "id": "toy-3",
-      "src": "kri2/toy-3.jpg",
-      "focal": [
-        0.5,
-        0.4
-      ],
-      "_from": "IMG-20260311-WA0010.jpg"
-    },
-    {
-      "id": "toy-4",
-      "src": "kri2/toy-4.jpg",
-      "focal": [
-        0.5,
-        0.35
-      ],
-      "_from": "IMG-20260311-WA0011.jpg"
-    },
-    {
-      "id": "toy-5",
-      "src": "kri2/toy-5.jpg",
-      "crop": [
-        0.04,
-        0.06,
-        0.98,
-        0.94
-      ],
-      "focal": [
-        0.42,
-        0.5
-      ],
-      "_from": "IMG-20261118-WA0023.jpg"
-    },
-    {
-      "id": "desk-1",
-      "src": "kri2/desk-1.jpg",
-      "focal": [
-        0.6,
-        0.6
-      ],
-      "_from": "IMG-20260526-WA0025.jpg"
-    },
-    {
-      "id": "desk-2",
-      "src": "kri2/desk-2.jpg",
-      "focal": [
-        0.5,
-        0.55
-      ],
-      "_from": "IMG-20260526-WA0026.jpg"
-    },
-    {
-      "id": "keychain-2",
-      "src": "kri2/keychain-2.jpg",
-      "crop": [
-        0,
-        0.085,
-        1,
-        0.885
-      ],
-      "focal": [
-        0.5,
-        0.5
-      ],
-      "_from": "Screenshot_2026-12-20-20-55-53-23_1c337646f29875672b5a61192b9010f9.jpg"
-    },
-    {
-      "id": "kids-1",
-      "clip": "kri2/kids-1.mp4",
-      "poster": 14.6,
-      "focal": [
-        0.5,
-        0.5
-      ],
-      "_from": "AQOapvRyILpP7Ca8dFs8fj6r….mp4"
-    },
-    {
-      "id": "rakhi-1",
-      "clip": "kri2/rakhi-1.mp4",
-      "poster": 2.0,
-      "crop": [
-        0.07,
-        0.105,
-        0.93,
-        0.95
-      ],
-      "focal": [
-        0.5,
-        0.55
-      ],
-      "_from": "AQPMV-hfxu3s47qDJUSR3q9m….mp4"
-    },
-    {
-      "id": "desk-3",
-      "clip": "kri2/desk-3.mp4",
-      "poster": 17.6,
-      "focal": [
-        0.5,
-        0.5
-      ],
-      "_from": "snapgram.io_343935271634….mp4"
-    },
-    {
-      "id": "red-5",
-      "src": "IMG-20241227-WA0020.jpg",
-      "focal": [
-        0.5,
-        0.32
-      ]
-    }
-  ]
+ "_readme": "Photo pipeline input. Put the original photos in ./photos-raw (same file names), then run `npm run photos`. crop = [left, top, right, bottom] as fractions of the (auto-rotated) original. focal = [x, y] fraction inside the cropped image that must stay visible (her face).",
+ "photos": [
+  {
+   "id": "laugh-1",
+   "src": "IMG_20240712_181217236_MP.jpg",
+   "crop": [
+    0.31,
+    0.33,
+    0.69,
+    0.55
+   ],
+   "live": true,
+   "focal": [
+    0.42,
+    0.3
+   ]
+  },
+  {
+   "id": "laugh-2",
+   "src": "IMG_20240712_181220157_MP.jpg",
+   "crop": [
+    0.31,
+    0.33,
+    0.69,
+    0.55
+   ],
+   "live": true,
+   "focal": [
+    0.45,
+    0.3
+   ]
+  },
+  {
+   "id": "laugh-3",
+   "src": "IMG_20240712_181159051.jpg",
+   "crop": [
+    0.14,
+    0.17,
+    0.96,
+    0.62
+   ]
+  },
+  {
+   "id": "giggle-1",
+   "src": "IMG-20241008-WA0022.jpg",
+   "crop": [
+    0.04,
+    0.1,
+    0.96,
+    0.84
+   ]
+  },
+  {
+   "id": "giggle-2",
+   "src": "IMG-20241008-WA0017.jpg",
+   "crop": [
+    0.04,
+    0.1,
+    0.96,
+    0.88
+   ]
+  },
+  {
+   "id": "diwali-1",
+   "src": "IMG-20241109-WA0041.jpg",
+   "crop": [
+    0.0,
+    0.1,
+    0.6,
+    1.0
+   ],
+   "focal": [
+    0.4,
+    0.35
+   ]
+  },
+  {
+   "id": "diwali-2",
+   "src": "IMG-20241109-WA0040.jpg",
+   "crop": [
+    0.06,
+    0.06,
+    0.96,
+    0.97
+   ]
+  },
+  {
+   "id": "drinks-1",
+   "src": "IMG-20241109-WA0059.jpg",
+   "crop": [
+    0.0,
+    0.02,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "id": "drinks-2",
+   "src": "IMG-20241109-WA0058.jpg",
+   "crop": [
+    0.0,
+    0.02,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "id": "drinks-3",
+   "src": "IMG-20241109-WA0060.jpg",
+   "crop": [
+    0.0,
+    0.02,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "id": "drinks-4",
+   "src": "IMG_20250526_200942.jpg",
+   "crop": [
+    0.0,
+    0.02,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "id": "little-1",
+   "src": "IMG-20241118-WA0021~3.jpg",
+   "crop": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "focal": [
+    0.5,
+    0.3
+   ]
+  },
+  {
+   "id": "lastyear-1",
+   "src": "IMG-20241223-WA0128.jpg",
+   "crop": [
+    0.04,
+    0.03,
+    0.98,
+    1.0
+   ]
+  },
+  {
+   "id": "red-1",
+   "src": "IMG-20241226-WA0058.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.92
+   ]
+  },
+  {
+   "id": "red-2",
+   "src": "IMG-20241226-WA0055.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.92
+   ]
+  },
+  {
+   "id": "red-3",
+   "src": "IMG-20241226-WA0036.jpg",
+   "crop": [
+    0.0,
+    0.1,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "id": "red-4",
+   "src": "IMG-20241226-WA0020.jpg",
+   "crop": [
+    0.345,
+    0.14,
+    0.615,
+    1.0
+   ],
+   "focal": [
+    0.5,
+    0.25
+   ]
+  },
+  {
+   "id": "flowers-1",
+   "src": "IMG-20241231-WA0045.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.86
+   ]
+  },
+  {
+   "id": "flowers-2",
+   "src": "IMG-20241231-WA0038.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.86
+   ]
+  },
+  {
+   "id": "flowers-3",
+   "src": "IMG-20241231-WA0040.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.86
+   ]
+  },
+  {
+   "id": "flowers-4",
+   "src": "IMG-20241231-WA0046.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.86
+   ]
+  },
+  {
+   "id": "flowers-5",
+   "src": "IMG-20241231-WA0041.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.86
+   ]
+  },
+  {
+   "id": "flowers-6",
+   "src": "IMG-20241231-WA0050.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.86
+   ]
+  },
+  {
+   "id": "flowers-7",
+   "src": "IMG-20241231-WA0051.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.86
+   ]
+  },
+  {
+   "id": "flowers-8",
+   "src": "IMG-20241231-WA0052.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.86
+   ]
+  },
+  {
+   "id": "flowers-9",
+   "src": "IMG-20241231-WA0053.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.86
+   ]
+  },
+  {
+   "id": "office-1",
+   "src": "IMG-20241231-WA0073.jpg",
+   "crop": [
+    0.0,
+    0.08,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "id": "office-2",
+   "src": "IMG-20241231-WA0055.jpg",
+   "crop": [
+    0.12,
+    0.26,
+    0.92,
+    0.62
+   ]
+  },
+  {
+   "id": "office-3",
+   "src": "IMG_20250308_172337.jpg",
+   "crop": [
+    0.0,
+    0.06,
+    0.6,
+    1.0
+   ],
+   "focal": [
+    0.4,
+    0.45
+   ]
+  },
+  {
+   "id": "invites-2",
+   "src": "IMG_20260129_180200.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "id": "invites-3",
+   "src": "IMG_20260129_180133.jpg",
+   "crop": [
+    0.33,
+    0.06,
+    0.585,
+    0.98
+   ],
+   "focal": [
+    0.55,
+    0.3
+   ]
+  },
+  {
+   "id": "invites-4",
+   "src": "IMG_20260129_220401.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    0.5,
+    1.0
+   ],
+   "focal": [
+    0.5,
+    0.28
+   ]
+  },
+  {
+   "id": "invites-5",
+   "src": "IMG_20260129_220013.jpg",
+   "crop": [
+    0.0,
+    0.1,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "id": "forever-1",
+   "src": "IMG20260219205728.jpg",
+   "crop": [
+    0.255,
+    0.05,
+    0.505,
+    0.99
+   ],
+   "focal": [
+    0.6,
+    0.32
+   ]
+  },
+  {
+   "id": "treats-1",
+   "src": "new/treat-coffee.jpg",
+   "crop": [
+    0.0,
+    0.03,
+    1.0,
+    1.0
+   ],
+   "focal": [
+    0.5,
+    0.3
+   ]
+  },
+  {
+   "id": "treats-2",
+   "src": "new/treat-lift.jpg",
+   "crop": [
+    0.0,
+    0.06,
+    1.0,
+    0.94
+   ],
+   "focal": [
+    0.55,
+    0.3
+   ]
+  },
+  {
+   "id": "treats-3",
+   "src": "new/treat-noodles.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "focal": [
+    0.5,
+    0.6
+   ]
+  },
+  {
+   "id": "keychain-1",
+   "src": "new/keychain-story.jpg",
+   "crop": [
+    0.0,
+    0.0875,
+    1.0,
+    0.8875
+   ],
+   "focal": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "varun-1",
+   "src": "new/varun-gemini.jpg",
+   "crop": [
+    0.0417,
+    0.1117,
+    0.9583,
+    0.8422
+   ],
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "redact": [
+    [
+     0.3,
+     0.475,
+     0.535,
+     0.59
+    ]
+   ]
+  },
+  {
+   "id": "series-1",
+   "src": "new/office-series.jpg",
+   "crop": [
+    0.0781,
+    0.2056,
+    0.7984,
+    0.7806
+   ],
+   "focal": [
+    0.4,
+    0.4
+   ]
+  },
+  {
+   "id": "forever-2",
+   "src": "new/couple-beach.jpg",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "focal": [
+    0.55,
+    0.35
+   ]
+  },
+  {
+   "id": "toy-heart",
+   "src": "toy-heart.jpg",
+   "focal": [
+    0.5,
+    0.56
+   ]
+  },
+  {
+   "id": "pink-1",
+   "src": "kri2/pink-1.jpg",
+   "focal": [
+    0.5,
+    0.3
+   ],
+   "_from": "IMG-20250220-WA0059(1).jpg"
+  },
+  {
+   "id": "pink-2",
+   "src": "kri2/pink-2.jpg",
+   "focal": [
+    0.5,
+    0.3
+   ],
+   "_from": "IMG-20250220-WA0060.jpg"
+  },
+  {
+   "id": "yellow-1",
+   "src": "kri2/yellow-1.jpg",
+   "focal": [
+    0.5,
+    0.42
+   ],
+   "_from": "IMG-20250606-WA0027.jpg"
+  },
+  {
+   "id": "campus-1",
+   "src": "kri2/campus-1.jpg",
+   "focal": [
+    0.5,
+    0.45
+   ],
+   "_from": "IMG-20250306-WA0013.jpg"
+  },
+  {
+   "id": "campus-2",
+   "src": "kri2/campus-2.jpg",
+   "focal": [
+    0.5,
+    0.45
+   ],
+   "_from": "IMG-20250225-WA0030.jpg"
+  },
+  {
+   "id": "campus-3",
+   "src": "kri2/campus-3.jpg",
+   "crop": [
+    0,
+    0.085,
+    1,
+    0.885
+   ],
+   "focal": [
+    0.5,
+    0.42
+   ],
+   "_from": "Screenshot_2026-12-20-21-26-30-55_1c337646f29875672b5a61192b9010f9.jpg"
+  },
+  {
+   "id": "campus-4",
+   "src": "kri2/campus-4.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ],
+   "_from": "IMG-20260311-WA0026.jpg"
+  },
+  {
+   "id": "campus-5",
+   "src": "kri2/campus-5.jpg",
+   "crop": [
+    0.02,
+    0.215,
+    0.98,
+    0.9
+   ],
+   "focal": [
+    0.5,
+    0.6
+   ],
+   "_from": "Screenshot_2026-12-20-21-26-23-95_1c337646f29875672b5a61192b9010f9.jpg"
+  },
+  {
+   "id": "aviary-1",
+   "src": "kri2/aviary-1.jpg",
+   "focal": [
+    0.3,
+    0.5
+   ],
+   "_from": "IMG-20250827-WA0041.jpg"
+  },
+  {
+   "id": "aviary-2",
+   "src": "kri2/aviary-2.jpg",
+   "focal": [
+    0.6,
+    0.45
+   ],
+   "_from": "IMG-20250827-WA0038.jpg"
+  },
+  {
+   "id": "aviary-3",
+   "src": "kri2/aviary-3.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ],
+   "_from": "IMG-20250827-WA0045.jpg"
+  },
+  {
+   "id": "aviary-4",
+   "src": "kri2/aviary-4.jpg",
+   "focal": [
+    0.5,
+    0.35
+   ],
+   "_from": "IMG-20250827-WA0042.jpg"
+  },
+  {
+   "id": "aviary-5",
+   "src": "kri2/aviary-5.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ],
+   "_from": "IMG-20250827-WA0043.jpg"
+  },
+  {
+   "id": "aviary-6",
+   "src": "kri2/aviary-6.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ],
+   "_from": "IMG-20250827-WA0044.jpg"
+  },
+  {
+   "id": "treats-4",
+   "src": "kri2/treats-4.jpg",
+   "focal": [
+    0.5,
+    0.4
+   ],
+   "_from": "IMG-20250228-WA0012.jpg"
+  },
+  {
+   "id": "treats-5",
+   "src": "kri2/treats-5.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ],
+   "_from": "IMG-20251106-WA0018.jpg"
+  },
+  {
+   "id": "treats-6",
+   "src": "kri2/treats-6.jpg",
+   "focal": [
+    0.55,
+    0.35
+   ],
+   "_from": "IMG-20260129-WA0040.jpg"
+  },
+  {
+   "id": "varun-2",
+   "src": "kri2/varun-2.jpg",
+   "focal": [
+    0.5,
+    0.6
+   ],
+   "_from": "IMG-20251114-WA0017.jpg"
+  },
+  {
+   "id": "varun-3",
+   "src": "kri2/varun-3.jpg",
+   "focal": [
+    0.5,
+    0.6
+   ],
+   "_from": "IMG-20251114-WA0018.jpg"
+  },
+  {
+   "id": "varun-4",
+   "src": "kri2/varun-4.jpg",
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "redact": [
+    [
+     0.32,
+     0.535,
+     0.44,
+     0.625
+    ]
+   ],
+   "_from": "IMG-20251114-WA0020.jpg"
+  },
+  {
+   "id": "varun-5",
+   "src": "kri2/varun-5.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ],
+   "redact": [
+    [
+     0.3,
+     0.515,
+     0.45,
+     0.64
+    ]
+   ],
+   "_from": "IMG-20251114-WA0021.jpg"
+  },
+  {
+   "id": "yes-1",
+   "src": "kri2/yes-1.jpg",
+   "focal": [
+    0.5,
+    0.35
+   ],
+   "_from": "IMG-20251204-WA0043.jpg"
+  },
+  {
+   "id": "yes-2",
+   "src": "kri2/yes-2.jpg",
+   "focal": [
+    0.5,
+    0.4
+   ],
+   "_from": "IMG-20251204-WA0044.jpg"
+  },
+  {
+   "id": "yes-3",
+   "src": "kri2/yes-3.jpg",
+   "focal": [
+    0.5,
+    0.4
+   ],
+   "_from": "IMG-20251204-WA0019.jpg"
+  },
+  {
+   "id": "beach-1",
+   "src": "kri2/beach-1.jpg",
+   "focal": [
+    0.5,
+    0.35
+   ],
+   "_from": "IMG-20251230-WA0022.jpg"
+  },
+  {
+   "id": "beach-2",
+   "src": "kri2/beach-2.jpg",
+   "focal": [
+    0.5,
+    0.45
+   ],
+   "_from": "IMG-20251230-WA0018.jpg"
+  },
+  {
+   "id": "beach-3",
+   "src": "kri2/beach-3.jpg",
+   "focal": [
+    0.65,
+    0.45
+   ],
+   "_from": "IMG-20251228-WA0003.jpg"
+  },
+  {
+   "id": "invites-6",
+   "src": "kri2/invites-6.jpg",
+   "focal": [
+    0.5,
+    0.12
+   ],
+   "_from": "IMG-20260129-WA0011.jpg"
+  },
+  {
+   "id": "toy-1",
+   "src": "kri2/toy-1.jpg",
+   "focal": [
+    0.5,
+    0.45
+   ],
+   "_from": "IMG-20260311-WA0013.jpg"
+  },
+  {
+   "id": "toy-2",
+   "src": "kri2/toy-2.jpg",
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "_from": "IMG-20260311-WA0008.jpg"
+  },
+  {
+   "id": "toy-3",
+   "src": "kri2/toy-3.jpg",
+   "focal": [
+    0.5,
+    0.4
+   ],
+   "_from": "IMG-20260311-WA0010.jpg"
+  },
+  {
+   "id": "toy-4",
+   "src": "kri2/toy-4.jpg",
+   "focal": [
+    0.5,
+    0.35
+   ],
+   "_from": "IMG-20260311-WA0011.jpg"
+  },
+  {
+   "id": "toy-5",
+   "src": "kri2/toy-5.jpg",
+   "crop": [
+    0.04,
+    0.06,
+    0.98,
+    0.94
+   ],
+   "focal": [
+    0.42,
+    0.5
+   ],
+   "_from": "IMG-20261118-WA0023.jpg"
+  },
+  {
+   "id": "desk-1",
+   "src": "kri2/desk-1.jpg",
+   "focal": [
+    0.6,
+    0.6
+   ],
+   "_from": "IMG-20260526-WA0025.jpg"
+  },
+  {
+   "id": "desk-2",
+   "src": "kri2/desk-2.jpg",
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "_from": "IMG-20260526-WA0026.jpg"
+  },
+  {
+   "id": "keychain-2",
+   "src": "kri2/keychain-2.jpg",
+   "crop": [
+    0,
+    0.085,
+    1,
+    0.885
+   ],
+   "focal": [
+    0.5,
+    0.5
+   ],
+   "_from": "Screenshot_2026-12-20-20-55-53-23_1c337646f29875672b5a61192b9010f9.jpg"
+  },
+  {
+   "id": "kids-1",
+   "clip": "kri2/kids-1.mp4",
+   "poster": 14.6,
+   "focal": [
+    0.5,
+    0.5
+   ],
+   "_from": "AQOapvRyILpP7Ca8dFs8fj6r….mp4"
+  },
+  {
+   "id": "rakhi-1",
+   "clip": "kri2/rakhi-1.mp4",
+   "poster": 2.0,
+   "crop": [
+    0.07,
+    0.105,
+    0.93,
+    0.95
+   ],
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "_from": "AQPMV-hfxu3s47qDJUSR3q9m….mp4"
+  },
+  {
+   "id": "desk-3",
+   "clip": "kri2/desk-3.mp4",
+   "poster": 17.6,
+   "focal": [
+    0.5,
+    0.5
+   ],
+   "_from": "snapgram.io_343935271634….mp4"
+  },
+  {
+   "id": "red-5",
+   "src": "IMG-20241227-WA0020.jpg",
+   "focal": [
+    0.5,
+    0.32
+   ]
+  },
+  {
+   "id": "diwali-3",
+   "src": "IMG-20241109-WA0038.jpg",
+   "focal": [
+    0.5,
+    0.45
+   ]
+  },
+  {
+   "id": "treats-7",
+   "src": "IMG_20240730_163653.jpg",
+   "focal": [
+    0.5,
+    0.28
+   ]
+  },
+  {
+   "id": "red-6",
+   "src": "IMG-20241226-WA0021.jpg",
+   "focal": [
+    0.5,
+    0.3
+   ]
+  },
+  {
+   "id": "red-7",
+   "src": "IMG-20241226-WA0054.jpg",
+   "focal": [
+    0.38,
+    0.45
+   ]
+  },
+  {
+   "id": "red-8",
+   "src": "IMG_20241226_152045.jpg",
+   "focal": [
+    0.58,
+    0.4
+   ]
+  },
+  {
+   "id": "office-4",
+   "src": "IMG-20241231-WA0037.jpg",
+   "focal": [
+    0.62,
+    0.32
+   ]
+  },
+  {
+   "id": "office-5",
+   "src": "IMG_20240909_170746.jpg",
+   "focal": [
+    0.56,
+    0.22
+   ]
+  },
+  {
+   "id": "office-6",
+   "src": "IMG-20241213-WA0034.jpg",
+   "focal": [
+    0.48,
+    0.36
+   ]
+  },
+  {
+   "id": "office-7",
+   "src": "IMG-20241216-WA0016.jpg",
+   "focal": [
+    0.2,
+    0.56
+   ]
+  },
+  {
+   "id": "office-8",
+   "src": "IMG-20241231-WA0062.jpg",
+   "focal": [
+    0.52,
+    0.34
+   ]
+  },
+  {
+   "id": "invites-7",
+   "src": "IMG_20260129_220018.jpg",
+   "focal": [
+    0.8,
+    0.4
+   ]
+  },
+  {
+   "id": "campus-6",
+   "src": "IMG_20240524_172230675_HDR.jpg",
+   "focal": [
+    0.5,
+    0.62
+   ]
+  },
+  {
+   "id": "office-9",
+   "clip": "kri2/office-stones.mp4",
+   "poster": 14.5,
+   "focal": [
+    0.5,
+    0.34
+   ],
+   "clipWidth": 540,
+   "clipCrf": 27,
+   "clipMaxrate": "2000k"
+  }
+ ]
 }

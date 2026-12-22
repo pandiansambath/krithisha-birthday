@@ -163,7 +163,7 @@ export function App() {
   }, [initial]);
 
   useEffect(() => {
-    if (flags.test) (window as unknown as { __bday: unknown }).__bday = { goto: (s: SceneId) => setScene(s) };
+    if (flags.test) (window as unknown as { __bday: unknown }).__bday = { goto: (s: SceneId) => setScene(s), music };
   }, []);
 
   const props: SceneProps = { next, goto };

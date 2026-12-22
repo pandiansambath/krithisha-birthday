@@ -36,7 +36,7 @@ Read and follow these. They are part of this file:
 7. **GitHub**: follow docs/GITHUB.md (new **private** repo, verify no media is staged, push).
 8. **Deploy**: `./scripts/deploy.sh` (or `.\scripts\deploy.ps1` on Windows). Open the printed URL on a phone.
 9. **Verify on the live URL** (checklist in docs/AWS_DEPLOY.md): countdown shows, `?preview` walks the story,
-   the mic blow works on the cake over https, the film plays at the end.
+   the mic works on the cake over https (say "Happy birthday!"), the film plays at the end.
 
 ## Where things live
 
@@ -64,24 +64,38 @@ Read and follow these. They are part of this file:
 
 The story runs as one day, midnight to midnight; every chapter's video is lit by its hour.
 
-`gate` (moon over the city: 3D gift box, split-flap countdown board, hint cards; With Love starts on her first tap;
-everything the first pages need downloads here before she goes in, the rest keeps downloading while she plays) →
-`intro` → `lock` (3D brass padlock, PIN 2312) → `date` (23 / DECEMBER / 2026 slam) → `kural` (a palm leaf by a real
-diya) → `balloons` (painted morning sky; every pop puts a foil letter of KRITHISHA in the sky) → `memories` (23
-chapters; Idhaya on the first two, With Love on Christmas in red, the love-in-every-language song on Nine poses where
-the takes flip on its beat, Maara, the Anisha theme, the husband song on And then, forever) → `book` (Zulfein: the
-voice over the wind clip, the book opens itself at 9.7 s and her pages riffle on the beat drop; then "Look through
-the pages" turns them one by one) → `littleone` (employee → wife → amma, waves at a pink sunset, Irugapattru) →
-`letter` (tap the seal: Yaara Ezhuthiyatho, the letter writes itself on its phrases) → `wish` (3D cake on a teak
-table, mic or hold to blow) → `finale` (Gira Gira part 1, glowing sky-writing, "the film comes next", Senjudare over
-the wishes and her photo page, crackers, credits, the film).
+`gate` (moon over the city, a moving time-lapse on phones too: their cut slides with the moon; 3D gift box,
+split-flap countdown board, hint cards; With Love starts on her first tap; everything the first pages need downloads
+here before she goes in, the rest keeps downloading while she plays) → `intro` ("Is it you?": clouds racing over the
+Milky Way and a lake) → `lock` (3D brass padlock, PIN 2312, the night sky streaming past an old tree) → `date`
+(23 / DECEMBER / 2026 slam) → `kural` (a palm leaf by a real diya) → `balloons` (branches against a blue sky; nine foil
+letters K-R-I-T-H-I-S-H-A rise, and each one she pops bursts into a photo that flies into its slot in the KRITHISHA
+tray) → `memories` (23 chapters; Idhaya on the first two, Pavizha Mazha on Diwali glow, Maanja on Rule no. 1
+carrying on into Rule no. 2, With
+Love on Little hands and Christmas in red, One year ago today on its reel, the love-in-every-language song on Nine poses where the takes flip on its beat, Maara on Pink, then
+yellow carrying on into Golden hour on campus, Pardesi on The bird whisperer, Anbil Avan (Kalla Nikkiriye) on
+Sunflower morning, Maanja on Operation Unmask, the Anisha theme on Salt air, a reel (ReelAudio-56688) on Invites by day, the
+husband song on And then, forever, Haiyo Haiyo on The little couple and The desk garden, where the "mission
+accomplished" story plays its own song in step with the clip) → `book` (Zulfein: the voice
+over the wind clip, the 3D book is built while the voice sings, opens itself at 9.7 s and her pages riffle on the beat
+drop; then "Look through the pages" turns them one by one) → `littleone` (employee → wife → amma, waves at a pink
+sunset, Irugapattru) → `letter` (tap the seal: the music before fades while the envelope opens, Yaara Ezhuthiyatho rises
+once the letter is open, the letter writes itself on its phrases, and the song plays on for as long as she stays) →
+`wish` (a candlelit room lined with bookcases, every photo an album on the shelves, string lights; the cake rises from
+the bottom of the screen; she says "Happy birthday!" out loud, or blows, or holds the button, and the candles go out)
+→ `finale` (Gira Gira, part 1 and part 2, under the whole firework show and the wishes; Senjudare rises 2.5 s before
+her yellow-dress photo; crackers, credits, the film).
+
+The songs Ravi sent as short reels are lengthened by repeating bars: every join is cut on the song's own beat
+(`assets.config.json` → `songs.list[].segments`, measured on the finished files), so none of them stumbles.
 
 Every page has Back / Again / Next at the top left, and a reload offers "Continue where you left off".
 
-**What changed on 21 Dec, late evening** is listed file by file in `ins.md` (inside the zip).
+**What changed on 22 Dec** is listed file by file in `ins.md` (inside the zip).
 
 Deep link any scene while testing: `/?preview&scene=wish`. Add `&test` to expose test hooks
-(`window.__cake`, `window.__mic`, `window.__song`, `window.__gift`, `window.__lock`, `window.__riffle`), and
+(`window.__cake`, `window.__mic`, `window.__song`, `window.__gift`, `window.__lock`, `window.__riffle`, `window.__world`,
+`window.__bday.music`), and
 `&ch=<chapter id>` to open the memories on one chapter (`/?preview&scene=memories&test&ch=flowers`).
 
 **Getting past the countdown before the 23rd (Ravi's bypass):** on the countdown page, tap the date at the top

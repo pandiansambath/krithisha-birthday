@@ -600,8 +600,10 @@ export class BalloonWorld {
 
   onPop: (p: PopInfo) => void = () => {};
 
-  // her name, in foil letters: each pop frees the next one, and it flies up into its place
-  private letters: { L: FoilLetter; slot: THREE.Vector3; from: THREE.Vector3; t0: number; on: boolean; ph: number; s: number; wave: number }[] = [];
+  // her name, in foil letter balloons floating across the sky: popping one bursts it and frees a photo
+  private letters: { L: FoilLetter; slot: THREE.Vector3; from: THREE.Vector3; t0: number; on: boolean; ph: number; s: number; wave: number; popped: boolean }[] = [];
+  /** A letter balloon burst: which letter, and where on screen. */
+  onLetterPop: (index: number, x: number, y: number) => void = () => {};
   private shown = 0;
   private sweep: THREE.PointLight | null = null;
   private sweepT = -1;
@@ -715,24 +717,26 @@ export class BalloonWorld {
     this.layoutLetters();
   }
 
-  /** The word the pops spell, letter by letter (the letters are made now so the first pop never stutters). */
+  /** Her name as foil letter balloons. They float up into the sky one after another and wait to be popped. */
   spellName(word: string) {
     const colors = ['#E8BE63', '#EDB09B']; // gold, rose gold
     this.letters = [...word.toUpperCase()].map((ch, i) => {
       const L = makeFoilLetter(ch, colors[i % 2], 1, null);
       L.group.visible = false;
       this.scene.add(L.group);
-      return { L, slot: new THREE.Vector3(), from: new THREE.Vector3(), t0: -1, on: false, ph: Math.random() * 6.28, s: 1, wave: -1 };
+      return { L, slot: new THREE.Vector3(), from: new THREE.Vector3(), t0: -1, on: false, ph: Math.random() * 6.28, s: 1, wave: -1, popped: false };
     });
     this.layoutLetters();
-    // compile the foil once, off screen, before the first pop
-    const l0 = this.letters[0];
-    if (l0) {
-      l0.L.group.visible = true;
-      l0.L.group.position.set(0, -100, 0);
-      this.renderer.compile(this.scene, this.camera);
-      l0.L.group.visible = false;
-    }
+    // rise in from below, a beat apart
+    this.letters.forEach((l, i) => {
+      l.from.copy(l.slot).add(new THREE.Vector3((Math.random() - 0.5) * 2, -this.halfH * 2.2 - 2, 0));
+      l.t0 = this.t + 0.5 + i * 0.16;
+      l.on = true;
+      l.L.group.visible = true;
+      l.L.group.position.copy(l.from);
+    });
+    // compile the foil once, before anything moves (every letter is already in the scene, below the frame)
+    this.renderer.compile(this.scene, this.camera);
   }
 
   /** Phones: two rows (KRITH / ISHA); wider screens: one row across the upper sky. */
@@ -766,6 +770,65 @@ export class BalloonWorld {
     return l ? this.screenOf(l.slot) : { x: this.W / 2, y: this.H / 3 };
   }
 
+  /** The letter balloon under a screen point (generous on small screens), or -1. */
+  private letterHit(x: number, y: number) {
+    let best = -1;
+    let bestD = Infinity;
+    this.letters.forEach((l, i) => {
+      if (l.popped || !l.on || this.t < l.t0 + 0.6) return;
+      const g = l.L.group;
+      const c = this.screenOf(g.position);
+      const e = this.screenOf(g.position.clone().add(new THREE.Vector3((l.L.w * l.s) / 2, (l.L.h * l.s) / 2, 0)));
+      const hx = Math.abs(e.x - c.x) * 1.15 + 6;
+      const hy = Math.abs(e.y - c.y) * 1.15 + 6;
+      if (Math.abs(x - c.x) < hx && Math.abs(y - c.y) < hy) {
+        const d = Math.hypot(x - c.x, y - c.y);
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
+      }
+    });
+    return best;
+  }
+
+  /** Burst letter balloon i: foil shreds, a puff of air, and the photo inside is free. */
+  popLetter(i: number) {
+    const l = this.letters[i];
+    if (!l || l.popped) return;
+    l.popped = true;
+    const at = l.L.group.position.clone();
+    const scr = this.screenOf(at);
+    l.L.group.visible = false;
+    this.shake = 0.16;
+    this.makeFoilShreds(at, i % 2 ? '#EDB09B' : '#E8BE63', Math.max(l.L.w, l.L.h) * l.s * 0.5);
+    this.makePuff(at, Math.max(l.L.w, l.L.h) * l.s * 0.45);
+    this.onLetterPop(i, scr.x, scr.y);
+  }
+
+  /** How many letter balloons are still up. */
+  get lettersLeft() {
+    return this.letters.filter((l) => !l.popped).length;
+  }
+
+  private makeFoilShreds(at: THREE.Vector3, color: string, r: number) {
+    const n = this.quality === 'low' ? 12 : 22;
+    const mat = new THREE.MeshPhysicalMaterial({ color, roughness: 0.22, metalness: 1, clearcoat: 0.5, side: THREE.DoubleSide, transparent: true, envMapIntensity: 2.2 });
+    mat.userData.maxOpacity = 1;
+    for (let k = 0; k < n; k++) {
+      const len = r * (k < 6 ? rand(0.4, 0.65) : rand(0.12, 0.3));
+      const mesh = new THREE.Mesh(scrapGeometry(len, this.seed++), mat);
+      const dir = new THREE.Vector3(rand(-1, 1), rand(-0.6, 1), rand(-0.6, 0.8)).normalize();
+      mesh.position.copy(at).addScaledVector(dir, r * rand(0.2, 0.6));
+      mesh.lookAt(mesh.position.clone().add(dir));
+      mesh.rotateZ(rand(0, 6.28));
+      mesh.scale.setScalar(0.35);
+      this.scene.add(mesh);
+      const spin = k < 6 ? 4 : 11;
+      this.scraps.push({ mesh, vel: dir.multiplyScalar(rand(2.2, 5.5)), spin: new THREE.Vector3(rand(-spin, spin), rand(-spin, spin), rand(-spin, spin)), age: 0, life: rand(1.1, 2.0), ph: rand(0, 6.28) });
+    }
+  }
+
   private revealLetter(at: THREE.Vector3) {
     const l = this.letters[this.shown++];
     if (!l) return;
@@ -796,15 +859,16 @@ export class BalloonWorld {
       const e = 1 - Math.pow(1 - u, 3);
       const g = l.L.group;
       g.position.lerpVectors(l.from, l.slot, e);
-      g.position.y += Math.sin(Math.PI * e) * 0.9 + (u >= 1 ? Math.sin((t + l.ph) * 1.3) * 0.05 : 0);
+      g.position.y += Math.sin(Math.PI * e) * 0.5 + (u >= 1 ? Math.sin((t + l.ph) * 1.3) * 0.11 * l.s : 0);
+      g.position.x += u >= 1 ? Math.sin((t + l.ph) * 0.7) * 0.06 * l.s : 0;
       if (l.wave > 0) {
         const w = clamp((t - l.wave) / 0.55, 0, 1);
         g.position.y += Math.sin(Math.PI * w) * 0.32 * l.s;
       }
       const grow = u < 1 ? 1 - 0.75 * Math.cos(u * Math.PI * 1.6) * Math.exp(-4 * u) : 1;
       g.scale.setScalar(l.s * grow);
-      g.rotation.y = (1 - e) * Math.PI * 2.2 + Math.sin((t + l.ph) * 0.6) * 0.2;
-      g.rotation.z = Math.sin((t + l.ph) * 0.8) * 0.045;
+      g.rotation.y = (1 - e) * Math.PI * 1.2 + Math.sin((t + l.ph) * 0.6) * 0.22;
+      g.rotation.z = Math.sin((t + l.ph) * 0.8) * 0.07;
     }
     if (this.sweep && this.sweepT >= 0) {
       const a = clamp((t - this.sweepT - 0.3) / 1.7, 0, 1);
@@ -1272,6 +1336,11 @@ void main() {
     const r = this.canvas.getBoundingClientRect();
     const x = clientX - r.left;
     const y = clientY - r.top;
+    const li = this.letterHit(x, y);
+    if (li >= 0) {
+      this.popLetter(li);
+      return true;
+    }
     const ndc = new THREE.Vector2((x / r.width) * 2 - 1, -(y / r.height) * 2 + 1);
     this.ray.setFromCamera(ndc, this.camera);
     const alive = this.balloons.filter((b) => b.alive);
@@ -1331,7 +1400,6 @@ void main() {
       this.found.add(memoryIndex);
     }
     this.onPop({ x: scr.x, y: scr.y, color: b.look.color, memoryIndex });
-    if (this.letters.length && this.shown < this.letters.length) this.revealLetter(center);
     if (this.respawn) {
       setTimeout(() => {
         if (!this.respawn) return;

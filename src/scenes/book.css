@@ -255,3 +255,11 @@
     animation: none;
   }
 }
+
+/* the open book is painted (invisibly) from the start, so the cut at the drop is only a fade */
+.bk-open {
+  will-change: opacity;
+}
+.bk-wind-media {
+  will-change: transform;
+}

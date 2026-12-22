@@ -29,7 +29,8 @@
   grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.15fr);
   align-items: center;
   gap: clamp(16px, 3vw, 56px);
-  padding: var(--gate-pad-top) clamp(24px, 5vw, 88px) calc(32px + var(--safe-bottom));
+  /* the bottom keeps clear room for the download thread, so it never sits on the button */
+  padding: var(--gate-pad-top) clamp(24px, 5vw, 88px) calc(72px + var(--safe-bottom));
 }
 
 .gate-gift {
@@ -291,7 +292,7 @@
 .gate-dl {
   position: fixed;
   left: 50%;
-  bottom: calc(18px + var(--safe-bottom, 0px));
+  bottom: calc(12px + var(--safe-bottom, 0px));
   translate: -50% 0;
   width: min(420px, 76vw);
   z-index: 6;

@@ -27,12 +27,12 @@ export interface BackdropLook {
 /** the photograph behind each scene (scenes with their own world set none) */
 export const LOOKS: Record<SceneId, BackdropLook> = {
   // one day, midnight to midnight: every chapter is lit by its hour
-  gate: { id: 'night-sea', video: ['night-moon'], stillOnPhone: true, dim: 0.16, drift: 'in', pos: '45% 96%' }, // 11:59 pm, the moon over the city
-  intro: { id: 'night-sea', video: ['night-tree'], dim: 0.36, drift: 'in' }, // 12:00 am
-  lock: { id: 'night-purple', dim: 0.22, drift: 'none' }, // the padlock's reflections are made from this sky
+  gate: { id: 'night-sea', video: ['night-moon'], dim: 0.16, drift: 'in', pos: '45% 96%' }, // 11:59 pm, the moon over the city (phones too: their cut follows the moon)
+  intro: { id: 'night-sea', video: ['night-lake'], dim: 0.3, drift: 'in' }, // 12:00 am: clouds racing over the Milky Way
+  lock: { id: 'night-purple', video: ['night-tree'], dim: 0.24, drift: 'none' }, // the sky streaming past the old tree; the padlock's reflections still come from the still sky
   date: { id: null }, // its own black, its own fireworks
   kural: { id: 'diya', video: ['diya-flame'], dim: 0.34, tint: '#0c0503', drift: 'in' }, // 5:30 am, the lamp
-  balloons: { id: null }, // morning: the balloon world draws its own sky
+  balloons: { id: null, video: ['sky-branches'], dim: 0, drift: 'none' }, // morning: looking up through branches in the wind
   memories: { id: null },
   book: { id: null }, // 5 pm: the book on the beach is part of the scene
   littleone: { id: 'pink-bokeh', video: ['love-sea'], dim: 0.3, tint: '#1c0a18', drift: 'in' }, // dusk: waves at a pink sunset, under the Irugapattru theme
