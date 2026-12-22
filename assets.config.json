@@ -899,6 +899,21 @@
     "credit": "Yaara Ezhuthiyatho (Thegidi)"
    },
    {
+    "id": "cake-song",
+    "src": "music/songs/cake-song.mp3",
+    "segments": [
+     [
+      0,
+      46.23
+     ]
+    ],
+    "fadeIn": 1.5,
+    "fadeOut": 3.0,
+    "lufs": -17,
+    "use": "the cake room ('Make a wish'): Senthuri Nee, played from memory on a loop from the moment the page opens until the candles are out; every pass fades in and fades out (the reel starts and ends at full volume)",
+    "credit": "Senthuri Nee"
+   },
+   {
     "id": "senjudare",
     "src": "music/songs/senjudare.mp3",
     "segments": [

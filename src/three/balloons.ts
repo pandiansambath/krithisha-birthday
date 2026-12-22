@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { makeRenderer, makeStudioEnv, noiseNormalMap, canvasTexture, disposeScene } from './common';
+import { makeRenderer, makeStudioEnv, noiseNormalMap, canvasTexture, disposeScene, onContextRestored } from './common';
 import { makeFoilLetter, type FoilLetter } from './foilLetter';
 import { clamp, rand, pick, tier } from '../lib/util';
 
@@ -589,6 +589,7 @@ export class BalloonWorld {
   private tune: number[] | null = null;
   /** a real sky (video) plays behind a transparent canvas; reflections are built from its poster */
   private videoSky = false;
+  private skyImg: HTMLImageElement | null = null;
   private backTex: THREE.Texture | null = null;
 
   // memories
@@ -681,9 +682,23 @@ export class BalloonWorld {
       this.scene.environment = this.envTex;
       const img = new Image();
       img.decoding = 'async';
-      img.onload = () => this.buildImageEnvironment(img);
+      img.onload = () => {
+        this.skyImg = img;
+        this.buildImageEnvironment(img);
+      };
       img.src = opts.skyImage;
     }
+    // if the phone ever takes the 3D surface away and gives it back, the foil must come back gold, not black
+    onContextRestored(this.renderer, () => {
+      if (this.skyImg) this.buildImageEnvironment(this.skyImg);
+      else if (this.videoSky) {
+        this.envTex = makeStudioEnv(this.renderer, { top: '#e6f3ff', mid: '#9cc8ec', bottom: '#4d6e4a', warm: 0.8 });
+        this.scene.environment = this.envTex;
+      } else {
+        this.envTex = null;
+        this.placeSun();
+      }
+    });
     if (this.quality !== 'low' && !this.videoSky) {
       const lf = new Lensflare();
       lf.addElement(new LensflareElement(this.flareTex.glow, 380, 0, new THREE.Color(1, 0.9, 0.78)));

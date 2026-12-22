@@ -14,6 +14,7 @@ import { KuralCard } from '../components/KuralCard';
 import { kuralWish } from '../data/kurals';
 import { webglAvailable } from '../three/common';
 import { flags, pixelRatio, rafLoop, vibrate } from '../lib/util';
+import { afterCurtain } from '../lib/curtain';
 import './wish.css';
 
 export default function WishScene({ next }: SceneProps) {
@@ -30,26 +31,42 @@ export default function WishScene({ next }: SceneProps) {
     resizeRef.current();
   }, [stage]);
 
-  // the finale's song is next: decode it now (if the letter didn't already), so the fireworks start on time
+  // the cake room's own song (Senthuri Nee), from the moment the page opens until the candles are out. It plays from
+  // memory, so the busy 3D room can never make it stutter, and loops; every pass fades in and out (baked into the
+  // file, assets.config.json → cake-song), and it fades in here as the letter's song fades away.
   useEffect(() => {
+    const song = music.song('cake-song', 0.9);
+    // the finale's song decodes now too, while this one is still silent at the start of its fade-in (decoding while a
+    // song is audible can make it blip on a phone); the fireworks need it ready, even if this page is skipped
     music.prepare('gira-gira');
+    if (!song) return;
+    song.el.loop = true;
+    song.start(2.5);
+    // leaving any other way (the arrows at the top): fade it out (the candles going out fade it in onAllOut)
+    return () => song.stop(1.2);
   }, []);
 
-  // everyone sings before she blows: Happy Birthday on piano, then a soft music box while she wishes
+  // The room (the cake and 95 albums) is heavy to build: a phone works on it for a second or two. It's built once the
+  // page-turn curtain has lifted (src/lib/curtain.ts); until then, and while it builds, a single candle flame glows in
+  // the dark (.wish-ember, pure CSS, so it keeps flickering however busy the phone is). Then the room fades in round it.
+  const [roomReady, setRoomReady] = useState(false);
   useEffect(() => {
-    if (stage !== 'ready') return;
-    music.stop(0.8);
-    const len = music.happyBirthday(0.6);
-    const t = window.setTimeout(() => music.play('night', 3), (len + 0.8) * 1000);
-    return () => clearTimeout(t);
-  }, [stage]);
-
-  useEffect(() => {
-    music.stop(1.5);
     if (!webglAvailable()) {
       next();
       return;
     }
+    let undo = () => {};
+    const cancel = afterCurtain(() => {
+      undo = buildRoom();
+    });
+    return () => {
+      cancel();
+      undo();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const buildRoom = () => {
     const w = new CakeWorld(canvasRef.current!, Math.min(pixelRatio(), 2), config.candles, photo(cakeFramePhoto).src, content.finale.name);
     world.current = w;
     const bokeh = new Bokeh(bokehRef.current!, { count: 26, band: [0, 0.62], intensity: 0.75, drift: 0.4, palette: ['#ffc27a', '#ffad66', '#ffd9a0', '#ff9a8a', '#fff0c8'] });
@@ -72,11 +89,15 @@ export default function WishScene({ next }: SceneProps) {
     w.onAllOut = () => {
       setStage('out');
       music.stop(1.2);
+      // the finale's song is next: decode it in this quiet, dark moment (nothing playing), so the fireworks start on
+      // time and no playing song can blip while it decodes (the finale decodes it itself if this page is skipped)
+      window.setTimeout(() => music.prepare('gira-gira'), 1400);
       // a moment in the dark with the wish kural, then the sky lights up
       setTimeout(() => next({ color: '#000000', out: 0.6, in: 0.4 }), 6200);
     };
     let acc = 0;
     let wall = performance.now();
+    let first = true;
     const stop = rafLoop((dt) => {
       const nowMs = performance.now();
       const realDt = (nowMs - wall) / 1000;
@@ -86,6 +107,11 @@ export default function WishScene({ next }: SceneProps) {
       w.setBlow(h.level);
       w.update(dt, realDt);
       w.render();
+      if (first) {
+        // the first frame is drawn (the slow one): fade the room in round the flame
+        first = false;
+        requestAnimationFrame(() => setRoomReady(true));
+      }
       acc += dt;
       if (acc > 0.12) {
         acc = 0;
@@ -103,12 +129,15 @@ export default function WishScene({ next }: SceneProps) {
       window.removeEventListener('resize', onBokehResize);
       bokeh.stop();
       w.dispose();
+      world.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  };
 
   // drag anywhere to swing the view round the room; a tap blows out the flame under it, or opens the photo under it
   const [viewing, setViewing] = useState<string | null>(null);
+  // a phone sends "click" just after the finger lifts, and by then the photo has opened under it: that click must not
+  // count as "tap outside to close". The photo closes only on a tap that began on the open photo.
+  const downOnPhoto = useRef(false);
   const drag = useRef<{ id: number; x0: number; y0: number; last: number; moved: boolean } | null>(null);
   const onDown = (e: React.PointerEvent) => {
     if (viewing || !world.current || drag.current) return;
@@ -146,6 +175,7 @@ export default function WishScene({ next }: SceneProps) {
     const id = w.pickPhoto(e.clientX, e.clientY);
     if (id) {
       audio.paper(0);
+      downOnPhoto.current = false;
       setViewing(id);
     }
   };
@@ -175,7 +205,13 @@ export default function WishScene({ next }: SceneProps) {
   };
 
   return (
-    <section ref={root} className={`scene wish stage-${stage}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}>
+    <section ref={root} className={`scene wish stage-${stage}${roomReady ? ' room-ready' : ''}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}>
+      <div className="wish-ember" aria-hidden="true">
+        <div className="wish-ember-in">
+          <span className="wish-ember-glow" />
+          <span className="wish-ember-flame" />
+        </div>
+      </div>
       <canvas ref={bokehRef} className="wish-bokeh" aria-hidden="true" />
       <canvas ref={canvasRef} className="wish-canvas" />
       <div className="wish-vignette" />
@@ -195,12 +231,30 @@ export default function WishScene({ next }: SceneProps) {
         <p className="wish-hint">{content.wish.explore}</p>
       </div>
       {viewing && (
-        <div className="wish-photo" role="dialog" aria-modal="true" aria-label={noteFor(viewing) || 'Photo'} onPointerDown={(e) => e.stopPropagation()} onClick={() => setViewing(null)}>
+        <div
+          className="wish-photo"
+          role="dialog"
+          aria-modal="true"
+          aria-label={noteFor(viewing) || 'Photo'}
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            downOnPhoto.current = true;
+          }}
+          onClick={() => downOnPhoto.current && setViewing(null)}
+        >
           <figure className="wish-photo-card">
             <img src={photo(viewing)[PHOTO_TIER]} alt={noteFor(viewing)} draggable={false} />
             {noteFor(viewing) && <figcaption>{noteFor(viewing)}</figcaption>}
           </figure>
-          <button className="icon-btn wish-photo-close" aria-label={content.wish.closePhoto} onClick={() => setViewing(null)}>
+          <button
+            className="icon-btn wish-photo-close"
+            aria-label={content.wish.closePhoto}
+            onClick={(e) => {
+              e.stopPropagation();
+              // (a keyboard press has no pointer before it: detail is 0)
+              if (downOnPhoto.current || e.detail === 0) setViewing(null);
+            }}
+          >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>

@@ -39,15 +39,27 @@ export default function IntroScene({ next }: SceneProps) {
     });
   };
 
+  // "Prove it." lands, dissolves, and a gold keyhole draws itself in the dark; then the camera flies through it.
+  // Its dark inside fills the screen and becomes the page-turn curtain (same colour), and the lock page opens on the
+  // same keyhole, glowing where the padlock appears.
   useEffect(() => {
     if (stage !== 'prove') return;
     const el = root.current!.querySelector('.intro-prove')!;
+    const key = root.current!.querySelector<HTMLElement>('.intro-key')!;
+    const path = key.querySelector('path')!;
+    const len = path.getTotalLength();
+    path.style.strokeDasharray = `${len}`;
+    path.style.strokeDashoffset = `${len}`;
     audio.whoosh(1.1);
     const tl = gsap.timeline();
-    tl.fromTo(el, { opacity: 0, scale: 1.25, filter: 'blur(14px)', letterSpacing: '0.2em' }, { opacity: 1, scale: 1, filter: 'blur(0px)', letterSpacing: '0em', duration: 1.2, ease: 'power3.out' }).add(
-      () => next({ color: '#0b1029', out: 0.6 }),
-      '+=1.1',
-    );
+    tl.fromTo(el, { opacity: 0, scale: 1.25, filter: 'blur(14px)', letterSpacing: '0.2em' }, { opacity: 1, scale: 1, filter: 'blur(0px)', letterSpacing: '0em', duration: 1.2, ease: 'power3.out' })
+      .to(el, { opacity: 0, scale: 1.12, filter: 'blur(10px)', duration: 0.7, ease: 'power2.in' }, '+=0.9')
+      .fromTo(key, { opacity: 0, scale: 0.55 }, { opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out' }, '-=0.3')
+      .to(path, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut' }, '<')
+      .add(() => audio.sparkle(), '<0.3')
+      .add(() => audio.whoosh(0.9), '+=0.35')
+      .to(key, { scale: 80, duration: 0.95, ease: 'power3.in' }, '<')
+      .add(() => next({ color: '#0b1029', out: 0.12, in: 1.0 }), '-=0.12');
     return () => {
       tl.kill();
     };
@@ -67,6 +79,11 @@ export default function IntroScene({ next }: SceneProps) {
         ) : (
           <p className="display intro-prove">{content.intro.prove}</p>
         )}
+      </div>
+      <div className="intro-key" aria-hidden="true">
+        <svg viewBox="0 0 60 90">
+          <path d="M30 6a18 18 0 0 1 9.6 33.2L46 84H14l6.4-44.8A18 18 0 0 1 30 6z" />
+        </svg>
       </div>
     </section>
   );

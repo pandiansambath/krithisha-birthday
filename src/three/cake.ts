@@ -4,7 +4,7 @@
 // each candle has its own "breath exposure" so they go out one by one and leave curling smoke.
 
 import * as THREE from 'three';
-import { canvasTexture, disposeScene, makeRenderer, makeStudioEnv, noiseNormalMap, radialTexture, smokeTexture } from './common';
+import { canvasTexture, disposeScene, makeRenderer, noiseNormalMap, radialTexture, setStudioEnv, smokeTexture } from './common';
 import { blueberries, buttercreamNormal, contactShadow, ganache, goldLeaf, macaron, marbleTexture, mergeByMaterial, nameTopper, rosetteGeometry, shellGeometry, spiralCandleGeometry, strawberry, tierGeometry } from './cakeParts';
 import { rand } from '../lib/util';
 import { addAlbumRoom, type AlbumRoom } from './albumRoom';
@@ -115,7 +115,7 @@ export class CakeWorld {
   constructor(private canvas: HTMLCanvasElement, dpr: number, count: number, framePhoto?: string, private name = '') {
     this.renderer = makeRenderer(canvas, dpr);
     this.renderer.toneMappingExposure = 1.3;
-    this.scene.environment = makeStudioEnv(this.renderer, { top: '#2a1a22', mid: '#3a2026', bottom: '#0a0507', warm: 0.55 });
+    setStudioEnv(this.renderer, this.scene, { top: '#2a1a22', mid: '#3a2026', bottom: '#0a0507', warm: 0.55 });
     this.scene.environmentIntensity = 0.45;
     this.build(count, framePhoto);
   }

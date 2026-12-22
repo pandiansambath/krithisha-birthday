@@ -17,3 +17,33 @@
   color: var(--zari-light);
   text-shadow: 0 0 40px rgba(216, 162, 74, 0.35);
 }
+
+/* after "Prove it.": a gold keyhole draws itself, then the camera flies through it (its night-blue inside becomes
+   the page-turn curtain, the same colour) */
+.intro-key {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: clamp(64px, 9vmin, 96px);
+  aspect-ratio: 60 / 90;
+  translate: -50% -50%;
+  /* zoom into the keyhole's wide lower part, so its inside covers even a wide screen */
+  transform-origin: 50% 70%;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.intro-key svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 0 10px rgba(255, 214, 140, 0.75)) drop-shadow(0 0 36px rgba(255, 190, 110, 0.4));
+}
+.intro-key path {
+  fill: #0b1029;
+  stroke: #f3d28a;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}

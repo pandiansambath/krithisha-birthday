@@ -71,6 +71,7 @@ export function preloadEverything() {
     addTrack('piano-letter', 1);
     look('wish', 1);
     addPhoto(cakeFramePhoto, 1, 'src');
+    addTrack('cake-song', 1); // the cake room's song (Senthuri Nee), on a loop until the candles are out
     look('finale', 1);
     addVideo('fireworks-show', 1);
     addTrack('gira-gira', 1);

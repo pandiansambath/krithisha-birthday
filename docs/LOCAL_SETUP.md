@@ -79,6 +79,7 @@ files are already in `public/audio/tracks/` (in the zip); the raw ones only matt
 | `pavizha-mazha.mp3` | pavizha-mazha-athiran-film-song….mp3 | Diwali glow | the reel, then its last chorus line once more |
 | `carrom-reel.mp3` | ReelAudio-56688.mp3 | Christmas in red, and Invites by day, carrom by night | its four bars once more |
 | `friendship.mp3` | FRIENDSHIP_tha_sothu_namaku.mp3 | Office hours | its four bars once more |
+| `cake-song.mp3` | cake-senthuri-nee-song.mp3 (Senthuri Nee) | the cake room, from the moment it opens until the candles are out | whole, loops; every pass fades in (1.5 s) and out (3 s) |
 | `haiyo-haiyo.mp3` | haiyo-haiyo-masstamilanio_fXPT68z5.mp3 | The little couple | its 4 bars, three times through |
 | `haiyo-desk.mp3` | haiyo-haiyo-masstamilanio_vmRlu2O2.mp3 | The desk garden | its 2-bar groove twice more |
 | `desk-story.m4a` | the sound of `photos-raw/kri2/desk-3.mp4` | the "mission accomplished" story (plays with the clip, in step, instead of the chapter's song) | whole, loops with the clip |
@@ -110,7 +111,7 @@ Open **http://localhost:5173/?preview** (`?preview` skips the countdown).
 | `/?preview&scene=wish` | jump to a scene: `intro`, `lock`, `date`, `kural`, `balloons`, `memories`, `book`, `littleone`, `letter`, `wish`, `finale` |
 | `/?test&now=2026-12-22T23:59:50%2B05:30` | pretend it's that time (watch the last 10 seconds of the countdown) |
 | `&test` | test hooks: `window.__cake`, `window.__mic`, `window.__song` |
-| tap the date at the top of the countdown twice | asks for a key: `kri-bday` or `2312` opens the site on that browser |
+| tap the date at the top of the countdown twice | asks for a key (`earlyKeys` in `src/config.ts`: `kri-bday` or `2312`); opens the site on that browser |
 
 **On a phone (same Wi-Fi):** open the *Network* URL that `npm run dev` prints. Browsers block the microphone on
 plain `http`, so use *Hold to blow* there; the mic works on the deployed `https` site.

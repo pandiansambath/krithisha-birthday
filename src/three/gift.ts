@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { canvasTexture, disposeScene, makeRenderer, makeStudioEnv, noiseNormalMap, radialTexture } from './common';
+import { canvasTexture, disposeScene, makeRenderer, noiseNormalMap, radialTexture, setStudioEnv } from './common';
 import { FONTS } from '../lib/fonts';
 
 // A wrapped present: wine-red paper with gold foil stars (real metalness where the foil is), a satin
@@ -148,7 +148,7 @@ export class GiftWorld {
   ) {
     this.renderer = makeRenderer(canvas, dpr);
     this.renderer.toneMappingExposure = 1.12;
-    this.scene.environment = makeStudioEnv(this.renderer, { top: '#fff0e0', mid: '#4a3466', bottom: '#120b1c', warm: 0.85 });
+    setStudioEnv(this.renderer, this.scene, { top: '#fff0e0', mid: '#4a3466', bottom: '#120b1c', warm: 0.85 });
     this.scene.environmentIntensity = 0.9;
     this.camera.position.copy(this.camFrom);
     this.camera.lookAt(this.look);

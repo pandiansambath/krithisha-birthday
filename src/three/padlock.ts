@@ -5,7 +5,7 @@
 // a polished steel shackle whose long leg is the hinge. The scene drives the wheels (setWheel) and the opening.
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { disposeScene, makeRenderer, radialTexture } from './common';
+import { disposeScene, makeRenderer, onContextRestored, radialTexture } from './common';
 import { FONTS, fontReady } from '../lib/fonts';
 
 const W = 1.9;
@@ -181,6 +181,7 @@ export class PadlockWorld {
   private still = false;
   private sway = 1;
   private envTex: THREE.Texture | null = null;
+  private envImg: HTMLImageElement | null = null;
   private disposed = false;
 
   constructor(canvas: HTMLCanvasElement, dpr: number, opts: { name: string; envImage?: string; still?: boolean }) {
@@ -189,6 +190,8 @@ export class PadlockWorld {
     this.renderer.toneMappingExposure = 1.05;
     this.scene.add(this.lock);
     this.setEnv(null);
+    // if the phone ever takes the 3D surface away and gives it back, bake the reflections again
+    onContextRestored(this.renderer, () => !this.disposed && this.setEnv(this.envImg));
     if (opts.envImage) {
       const img = new Image();
       img.decoding = 'async';
@@ -334,6 +337,7 @@ export class PadlockWorld {
 
   /** Env: the background photo wrapped round the lock, plus soft boxes for highlights. */
   private setEnv(img: HTMLImageElement | null) {
+    this.envImg = img;
     const env = new THREE.Scene();
     let skyTex: THREE.Texture | null = null;
     if (img) {

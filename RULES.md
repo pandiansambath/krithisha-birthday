@@ -19,7 +19,8 @@
 - Show Ravi `terraform plan` before every `apply`, and ask before `destroy`.
 - Always run `npm run build:check` before deploying (the deploy scripts do it).
 - Deploy before **22 Dec 2026, 23:00 IST**. The gate opens by itself at **23 Dec 2026, 00:00 IST**
-  (`unlockAt` in `src/config.ts`). Don't change that date.
+  (`unlockAt` in `src/config.ts`). Don't change that date for this birthday (for another birthday, see
+  "Reusing the site for another birthday" in CLAUDE.md).
 
 ## Content and tone
 - **Never mention the sender.** No "brother", "your brother", "from your brother", "anna", "thambi", or any

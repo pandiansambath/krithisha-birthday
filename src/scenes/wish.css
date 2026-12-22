@@ -17,6 +17,98 @@
   height: 100%;
   display: block;
 }
+
+/* ── the way in: one candle flame in the dark while the room builds (no loading screen), then the room fades in
+   round it. Pure CSS (transform and opacity only), so it keeps flickering even while the phone is busy. ── */
+.wish-canvas,
+.wish-bokeh {
+  transition: opacity 1.4s ease;
+}
+.wish:not(.room-ready) .wish-canvas,
+.wish:not(.room-ready) .wish-bokeh {
+  opacity: 0;
+}
+/* the title rises in with the room (GSAP), not before it */
+.wish:not(.room-ready) .wish-top {
+  visibility: hidden;
+}
+.wish-ember {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  /* (the fade-out belongs to this box, the fade-in to the one inside, so the two never fight) */
+  transition: opacity 1.8s ease;
+}
+.wish-ember-in {
+  position: absolute;
+  inset: 0;
+  animation: ember-in 1.1s ease-out both;
+}
+.wish.room-ready .wish-ember {
+  opacity: 0;
+}
+.wish-ember-glow {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: min(72vmin, 540px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 196, 120, 0.34) 0%, rgba(255, 150, 80, 0.13) 32%, rgba(255, 120, 60, 0) 68%);
+  animation: ember-breathe 2.6s ease-in-out infinite;
+}
+.wish-ember-flame {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: clamp(16px, 1.9vmin, 22px);
+  height: clamp(34px, 4vmin, 46px);
+  margin: calc(clamp(34px, 4vmin, 46px) * -0.88) 0 0 calc(clamp(16px, 1.9vmin, 22px) * -0.5);
+  border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
+  background: radial-gradient(ellipse at 50% 72%, #fffbe9 0%, #ffe39a 30%, #ffad4d 62%, rgba(255, 130, 50, 0) 100%);
+  box-shadow: 0 0 22px 8px rgba(255, 186, 100, 0.5), 0 0 70px 26px rgba(255, 140, 60, 0.22);
+  transform-origin: 50% 85%;
+  animation: ember-flicker 0.16s ease-in-out infinite alternate;
+}
+.wish-ember-flame::after {
+  /* the wick */
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  width: 2px;
+  height: 12px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: linear-gradient(#3a2418, #1a0f0a);
+}
+@keyframes ember-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ember-flicker {
+  from {
+    transform: scale(1, 1) rotate(-2deg);
+  }
+  to {
+    transform: scale(0.93, 1.07) rotate(2deg);
+  }
+}
+@keyframes ember-breathe {
+  50% {
+    transform: scale(1.07);
+    opacity: 0.82;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wish-ember-flame,
+  .wish-ember-glow {
+    animation: none;
+  }
+}
 .wish-vignette {
   position: absolute;
   inset: 0;

@@ -172,6 +172,12 @@ export default function MemoryScene({ next }: SceneProps) {
   const coverAspect = clamp(photo(ch.photos[0].id).w / photo(ch.photos[0].id).h, 0.68, 1.3);
   const maxW = wide ? 430 : Math.min(vp.w * 0.74, 380);
   const W = Math.round(Math.min(maxW, stackH / (0.89 / coverAspect + 0.255)));
+  // each photo's frame from its own shape, so a portrait photo in a chapter that opens on a landscape one (the bird
+  // whisperer) fits the stack's height like every other frame, instead of a landscape-sized frame running off screen
+  const frameW = (id: string) => {
+    const p = photo(id);
+    return Math.round(Math.min(maxW, stackH / (0.89 / clamp(p.w / p.h, 0.68, 1.3) + 0.255)));
+  };
 
   // ── chapter change ─────────────────────────────────────────
   const dealIn = useCallback(() => {
@@ -528,7 +534,7 @@ export default function MemoryScene({ next }: SceneProps) {
                 }}
               >
                 <div className="mem-card-inner">
-                  <Polaroid photoId={p.id} note={p.note} width={W} live={pos === 0} playing={pos === 0 && (playing || !!photo(p.id).clip)} showLiveBadge={pos === 0} liveLabel={photo(p.id).clip ? content.memories.storyBadge : undefined} onLiveTap={photo(p.id).live && !photo(p.id).clip ? () => setPlaying((x) => !x) : undefined} eager={ci < 2} />
+                  <Polaroid photoId={p.id} note={p.note} width={frameW(p.id)} live={pos === 0} playing={pos === 0 && (playing || !!photo(p.id).clip)} showLiveBadge={pos === 0} liveLabel={photo(p.id).clip ? content.memories.storyBadge : undefined} onLiveTap={photo(p.id).live && !photo(p.id).clip ? () => setPlaying((x) => !x) : undefined} eager={ci < 2} />
                   {pos === 0 && <span className="mem-glare" aria-hidden="true" />}
                 </div>
               </div>

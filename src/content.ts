@@ -3,6 +3,14 @@ import { config } from './config';
 // All visible words in one place. Edit freely.
 const name = config.name;
 
+// Her birthday date comes from config.unlockAt (its 'YYYY-MM-DD' part), so every date the site shows follows that
+// one setting: change the date there, never here.
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const [bYear, bMonth, bDay] = config.unlockAt.slice(0, 10).split('-');
+const birthday = { day: String(Number(bDay)), month: MONTHS[Number(bMonth) - 1], year: bYear };
+/** A hint card's opening moment: config.hintHoursBefore[i] hours before the surprise opens. */
+const hintAt = (i: number) => new Date(Date.parse(config.unlockAt) - config.hintHoursBefore[i] * 3600000).toISOString();
+
 export const content = {
   gate: {
     loading: (pct: number) => `Getting your surprise ready · ${pct}%`,
@@ -11,7 +19,10 @@ export const content = {
     fromStart: 'Start from the beginning',
     resume: 'Continue where you left off',
     lockedTitle: 'Something is waiting for you.',
-    dateMark: '23 · 12 · 2026',
+    /** the date at the top of the front page, e.g. 23 · 12 · 2026 (from config.unlockAt) */
+    dateMark: `${bDay} · ${bMonth} · ${bYear}`,
+    /** the same date read out by screen readers, e.g. 23 December 2026 */
+    dateLabel: `${birthday.day} ${birthday.month} ${birthday.year}`,
     open: 'Open your gift',
     openHint: 'or tap the gift',
     soundHint: 'Sound on, if you can.',
@@ -28,14 +39,14 @@ export const content = {
       [0.17, 'Less than an hour. Stay close.'],
       [0, 'Almost there. Don’t go anywhere.'],
     ] as [number, string][],
-    /** each one opens at its time (India time) */
+    /** the hint cards, in order; each opens config.hintHoursBefore[i] hours before midnight (set in config.ts) */
     hints: [
-      { at: '2026-12-21T06:00:00+05:30', icon: 'lock', text: 'There’s a lock only you can open.' },
-      { at: '2026-12-21T18:00:00+05:30', icon: 'balloon', text: 'Some balloons are hiding memories.' },
-      { at: '2026-12-22T08:00:00+05:30', icon: 'book', text: 'A book that reads itself, very fast.' },
-      { at: '2026-12-22T14:00:00+05:30', icon: 'cake', text: 'A cake that listens. Bring your breath.' },
-      { at: '2026-12-22T19:00:00+05:30', icon: 'note', text: 'Sound on. A song you know.' },
-      { at: '2026-12-22T23:00:00+05:30', icon: 'film', text: 'And a film. Starring you.' },
+      { at: hintAt(0), icon: 'lock', text: 'There’s a lock only you can open.' },
+      { at: hintAt(1), icon: 'balloon', text: 'Some balloons are hiding memories.' },
+      { at: hintAt(2), icon: 'book', text: 'A book that reads itself, very fast.' },
+      { at: hintAt(3), icon: 'cake', text: 'A cake that listens. Bring your breath.' },
+      { at: hintAt(4), icon: 'note', text: 'Sound on. A song you know.' },
+      { at: hintAt(5), icon: 'film', text: 'And a film. Starring you.' },
     ],
     bypass: { title: 'Key', placeholder: 'Enter the key', wrong: 'Not quite.', go: 'Open' },
   },
@@ -54,10 +65,11 @@ export const content = {
     help: 'Open it for me',
   },
 
+  /** the date that slams in after the lock: day, month and year come from config.unlockAt */
   date: {
-    day: '23',
-    month: 'December',
-    year: '2026',
+    day: birthday.day,
+    month: birthday.month,
+    year: birthday.year,
     line: 'The day you arrived.',
     tamil: 'நீ பிறந்த நாள்',
   },
@@ -128,10 +140,12 @@ export const content = {
   letter: {
     tapSeal: 'Tap the seal',
     greeting: `Dear ${name},`,
+    // each paragraph is written on one sung phrase of Yaara Ezhuthiyatho (LetterScene BLOCK_AT / BLOCK_END):
+    // keep them about this long (32, 23, 27 words), or the pen has to hurry
     paragraphs: [
-      'Somewhere between the bench-side laughing fits, the drinks that always got the front seat, and that carrom night that went on far too long, you became the person everyone collects memories with.',
-      'You laugh with your whole face. You turn ordinary days into occasions. You make people feel at home, wherever you are.',
-      'This year, life handed you a whole new chapter. May it be gentle with you. May it surprise you. May it bring everything you’ve been quietly wishing for.',
+      'Whenever life feels heavy, look around. Bees gather sweetness flower by flower, birds rebuild their nests after every storm, ants carry many times their weight, and trees keep reaching for the light.',
+      'Everyone is quietly fighting something. Ups and downs come to all of us. So breathe, step out of the stress, and look up.',
+      'And in the end, love wins. Without it, people would only fight and the world would fall apart. Love is why it still turns. Keep giving yours.',
       'எப்போதும் இப்படியே சிரித்துக்கொண்டே இருங்கள்.',
     ],
     closing: 'Happy birthday.',

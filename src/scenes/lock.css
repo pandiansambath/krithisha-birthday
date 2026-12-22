@@ -136,6 +136,56 @@
   top: -18%;
   height: 136%;
   pointer-events: none;
+  transition: opacity 1.1s ease;
+}
+/* the lock builds after the curtain lifts: until it's drawn, a gold keyhole glows where it will be (pure CSS, so it
+   keeps breathing even while the phone is busy building), then the lock fades in over it */
+.lock3d-stage:not(.is-ready) .lock3d-canvas {
+  opacity: 0;
+}
+.lock3d-ember {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 22%;
+  aspect-ratio: 60 / 90;
+  translate: -50% -50%;
+  pointer-events: none;
+  /* (the fade belongs to this box, the breathing to the keyhole inside, so the two never fight) */
+  transition: opacity 1.2s ease, scale 1.2s ease;
+}
+.lock3d-ember svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0 10px rgba(255, 214, 140, 0.7)) drop-shadow(0 0 34px rgba(255, 190, 110, 0.35));
+  animation: keyhole-in 1s ease-out both, keyhole-breathe 2.2s ease-in-out 1s infinite;
+}
+.lock3d-ember path {
+  fill: rgba(11, 16, 41, 0.55);
+  stroke: #f3d28a;
+  stroke-width: 2;
+}
+.lock3d-stage.is-ready .lock3d-ember {
+  opacity: 0;
+  scale: 0.7;
+}
+@keyframes keyhole-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes keyhole-breathe {
+  50% {
+    opacity: 0.72;
+    transform: scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lock3d-ember svg {
+    animation: none;
+  }
 }
 .lock3d-hits {
   position: absolute;

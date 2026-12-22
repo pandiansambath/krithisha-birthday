@@ -43,7 +43,11 @@ Read and follow these. They are part of this file:
 | Want to change | File |
 |---|---|
 | Every word she reads (titles, lines, buttons, Tamil) | `src/content.ts` |
-| Date/time the gate opens, lock code, candle count, toy photo id | `src/config.ts` |
+| Date/time the gate opens (`unlockAt`: every date on the site follows it), hint card times, lock code, candle count, toy photo id | `src/config.ts` |
+| Page turns into a 3D page: the 3D is built only once the curtain has lifted, with a small CSS animation meanwhile (the keyhole after "Prove it." and on the lock, the candle flame on the cake), then it fades in | `src/lib/curtain.ts` (`afterCurtain`), `src/scenes/IntroScene.tsx`, `LockScene.tsx`, `WishScene.tsx` |
+| Front page always fits the screen: the present is sized to the room the words leave (`--gift`, measured), the download line has its own row | `src/scenes/GateScene.tsx` (the `useLayoutEffect` fit), `src/scenes/gate.css`, `src/components/hint-cards.css` |
+| When songs are decoded (only in quiet moments, never under a playing song) | `music.prepare` calls: `BookScene` (Zulfein's breath), `LetterScene`, `WishScene` |
+| Why a 3D page can never vanish or come back black: the 3D check runs once (`webglAvailable`), and lighting is re-baked if the phone ever takes the 3D surface away and gives it back (`onContextRestored`, `setStudioEnv`) | `src/three/common.ts` |
 | Memory chapters, photo notes, which photo goes where | `src/data/story.ts` |
 | Thirukkural verses and their English meanings | `src/data/kurals.ts` |
 | Photo crops / focal points / redactions | `photos.config.json` → `npm run photos` |
@@ -88,7 +92,8 @@ memory so the busy 3D opening can't stall it) → `littleone` (employee → wife
 sunset, Irugapattru) → `letter` (tap the seal: the music before fades while the envelope opens; Yaara Ezhuthiyatho starts as the
 letter opens and "Dear Krithisha" is written on its first sung line, the rest on its phrases, and the song plays on
 for as long as she stays) →
-`wish` (a round candlelit library all the way round the cake: bookcases of albums, one per photo in story order,
+`wish` (it opens on one candle flame in the dark while the room builds, then the room fades in round it, with
+Senthuri Nee on a loop; a round candlelit library all the way round the cake: bookcases of albums, one per photo in story order,
 with books, plants, roses, globes and candles between them, four arched night windows with curtains, string and
 fairy lights, a HAPPY BIRTHDAY KRITHISHA garland and balloons; the cake rises from the bottom of the screen;
 dragging turns the whole room round the cake (it glides after a flick and drifts slowly when left alone), a tap on
@@ -109,8 +114,28 @@ Deep link any scene while testing: `/?preview&scene=wish`. Add `&test` to expose
 `&ch=<chapter id>` to open the memories on one chapter (`/?preview&scene=memories&test&ch=flowers`).
 
 **Getting past the countdown before the 23rd (Ravi's bypass):** on the countdown page, tap the date at the top
-(23 · 12 · 2026) twice quickly. A small box asks for a key: `kri-bday` or `2312`. That browser then stays unlocked
-(localStorage `kb-pass`); clear site data to lock it again. Note that `2312` is her birthday, so it is guessable.
+(23 · 12 · 2026) twice quickly. A small box asks for a key (`config.earlyKeys`: `kri-bday` or `2312`). That browser
+then stays unlocked (localStorage `kb-pass`); clear site data to lock it again. Note that `2312` is her birthday, so
+it is guessable.
+
+**After the unlock moment** the front page never shows the countdown again, for anyone, in any year: it is one fixed
+moment (`config.unlockAt`), not a yearly one. Test any moment with `/?test&now=2026-12-23T00:00:05%2B05:30`.
+
+## Reusing the site for another birthday
+
+1. `src/config.ts` → **`unlockAt`**: the one date setting, e.g. `'2027-12-23T00:00:00+05:30'` (midnight India time
+   at the start of the birthday). The countdown, the six hint cards (`hintHoursBefore`), the date on the front page
+   and the date that slams in after the lock all follow it. Also there: `name`, `lockCode` (her birthday as DDMM),
+   `candles`, `earlyKeys`, `littleOne`.
+2. Words that mention this year, edited by hand in `src/content.ts`: the book's `volume` ('VOLUME I · 2024 – 2026'),
+   the little-one line ('Next December, …'), the book's handwritten lines (`book.write`), and anything else that
+   tells this year's story. Hint words: `gate.hints[].text`.
+3. New photos and chapters: `photos-raw/` + `photos.config.json` → `npm run photos`, then `src/data/story.ts`
+   (each chapter's `when`, photos and notes).
+4. The birthday film (`public/film/`) is this year's; make a new one (`scripts/film/`) or set the film aside.
+5. Test: `npm run dev`, then `/?test&now=<a moment just before the new unlockAt>` to watch the countdown open,
+   and `/?preview` to walk the story. Then `npm run build:check` and deploy (`scripts/deploy.ps1`).
+6. Keep `RULES.md`: the site never names who made it.
 
 ## Commands
 

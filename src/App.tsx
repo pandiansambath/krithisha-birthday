@@ -11,6 +11,7 @@ import { SoundToggle } from './components/SoundToggle';
 import { PageNav } from './components/PageNav';
 import { AskNext } from './components/AskNext';
 import { pending, type Pending } from './lib/progress';
+import { curtainClosing, curtainOpened } from './lib/curtain';
 import { StarfieldLayer } from './components/StarfieldLayer';
 import { BackdropLayer } from './components/BackdropLayer';
 import { GateScene } from './scenes/GateScene';
@@ -118,8 +119,14 @@ export function App() {
     if (busy.current) return;
     busy.current = true;
     const c = curtain.current!;
+    curtainClosing();
     gsap
-      .timeline({ onComplete: () => (busy.current = false) })
+      .timeline({
+        onComplete: () => {
+          busy.current = false;
+          curtainOpened(); // 3D pages build now (src/lib/curtain.ts)
+        },
+      })
       .set(c, { background: t.color ?? '#04050d' })
       .to(c, { opacity: 1, duration: t.out ?? 0.7, ease: 'power2.inOut' })
       .add(() => {

@@ -1,11 +1,18 @@
 /* ── the front page: a present, an airport board, and hints on the way to midnight ── */
+/*
+ * Layout: one column top to bottom: the present and its words (.gate-grid) fill the screen, and the download thread
+ * (.gate-dl) has its own row underneath. The present's size, --gift, is measured in GateScene to the room the words
+ * leave, so the page fits any screen without scrolling. Text sizes also step down on short screens (dvh).
+ */
 .gate {
   --gate-pad-top: calc(64px + var(--safe-top));
+  display: flex;
+  flex-direction: column;
 }
 
 .gate-date {
   position: absolute;
-  top: calc(20px + var(--safe-top));
+  top: calc(14px + var(--safe-top));
   left: 50%;
   z-index: 5;
   transform: translateX(-50%);
@@ -15,29 +22,31 @@
   cursor: default;
   font-size: 0.8125rem;
   letter-spacing: 0.34em;
+  white-space: nowrap;
   color: rgba(251, 246, 234, 0.74);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
 .gate-grid {
-  min-height: 100%;
+  /* fills the screen above the download row; grows (and the page scrolls) only if the words alone don't fit */
+  flex: 1 0 auto;
   width: 100%;
   max-width: 1480px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.15fr);
   align-items: center;
+  align-content: center;
   gap: clamp(16px, 3vw, 56px);
-  /* the bottom keeps clear room for the download thread, so it never sits on the button */
-  padding: var(--gate-pad-top) clamp(24px, 5vw, 88px) calc(72px + var(--safe-bottom));
+  padding: var(--gate-pad-top) clamp(24px, 5vw, 88px) 6px;
 }
 
 .gate-gift {
   position: relative;
-  width: 100%;
+  /* --gift: the room left for it (GateScene measures it); never wider than its column */
+  width: min(100%, var(--gift, 480px), 640px);
   aspect-ratio: 1;
-  max-height: min(74vh, 640px);
   justify-self: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -81,18 +90,19 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: clamp(14px, 2.6vh, 28px);
+  gap: clamp(10px, 2.4dvh, 28px);
   text-align: left;
 }
 .gate .board {
   justify-content: flex-start;
+  --board-size: clamp(34px, min(6.6vw, 9.5dvh), 84px);
 }
 
 .gate-title {
   margin: 0;
   font-family: var(--serif);
   font-weight: 500;
-  font-size: clamp(2.2rem, 4.1vw, 4.4rem);
+  font-size: clamp(1.9rem, min(4.1vw, 7dvh), 4.4rem);
   line-height: 1.04;
   letter-spacing: -0.015em;
   color: #fbf3df;
@@ -112,7 +122,7 @@
   margin: 0;
   font-family: var(--serif);
   font-style: italic;
-  font-size: clamp(1.05rem, 1.45vw, 1.35rem);
+  font-size: clamp(1rem, min(1.45vw, 2.6dvh), 1.35rem);
   color: rgba(251, 246, 234, 0.86);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
@@ -128,27 +138,27 @@
   margin: 0;
   font-family: var(--serif);
   font-style: italic;
-  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  font-size: clamp(1.1rem, min(2vw, 3.4dvh), 1.6rem);
   color: #f3d28a;
 }
 
-/* once it's time: the present takes the stage */
+/* once it's time: the present takes the stage, its words underneath */
 .gate.is-open .gate-grid {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: center;
-  gap: clamp(8px, 1.6vh, 18px);
+  gap: clamp(6px, 1.6dvh, 18px);
 }
 .gate.is-open .gate-gift {
-  width: min(64vh, 560px, 92vw);
-  max-height: none;
+  width: min(100%, var(--gift, 420px), 560px);
 }
 .gate.is-open .gate-side {
   align-items: center;
   text-align: center;
+  gap: clamp(8px, 1.8dvh, 18px);
 }
 .gate.is-open .gate-title {
-  font-size: clamp(2rem, 3.4vw, 3.4rem);
+  font-size: clamp(1.8rem, min(3.4vw, 6.2dvh), 3.4rem);
 }
 .gate-open {
   min-width: 15em;
@@ -160,36 +170,64 @@
 
 /* phones and tall screens: one column, present on top */
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .gate {
+    --gate-pad-top: calc(56px + var(--safe-top));
+  }
   .gate-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
-    align-content: start;
-    gap: 6px;
-    padding: calc(52px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));
+    align-content: center;
+    gap: clamp(4px, 1.2dvh, 12px);
+    padding: var(--gate-pad-top) 16px 4px;
   }
   .gate-gift {
-    width: min(78vw, 34vh, 330px);
+    width: min(100%, var(--gift, 280px), 330px);
   }
   .gate-side {
+    width: 100%;
     align-items: center;
     text-align: center;
-    gap: 14px;
+    gap: clamp(8px, 1.6dvh, 14px);
   }
   .gate .board {
     justify-content: center;
-    --board-size: clamp(34px, 10.4vw, 56px);
+    --board-size: clamp(28px, min(10.4vw, 5.2dvh), 56px);
   }
   .gate-title {
-    font-size: clamp(1.9rem, 8.4vw, 2.6rem);
+    font-size: clamp(1.45rem, min(8.4vw, 4.3dvh), 2.6rem);
+  }
+  .gate-line {
+    font-size: clamp(0.95rem, min(4.2vw, 2.3dvh), 1.2rem);
   }
   .gate-wait {
     margin-left: 0;
   }
-  .gate.is-open .gate-grid {
-    align-content: center;
+  /* the hint cards take the full width they're allowed (three across), not the width of their contents */
+  .gate-hints {
+    width: 100%;
   }
   .gate.is-open .gate-gift {
-    width: min(86vw, 46vh, 420px);
+    width: min(100%, var(--gift, 380px), 440px);
+  }
+  .gate.is-open .gate-title {
+    font-size: clamp(1.6rem, min(8.4vw, 4.6dvh), 2.6rem);
+  }
+}
+
+/* short phones (small screens, or big text): everything a little tighter so the countdown page still fits */
+@media (max-width: 900px) and (max-height: 680px) {
+  .gate-grid {
+    gap: 4px;
+  }
+  .gate-side {
+    gap: 6px;
+  }
+  .gate .board {
+    --board-size: clamp(24px, min(10.4vw, 5dvh), 40px);
+  }
+  .gate-dl {
+    min-height: calc(30px + var(--safe-bottom, 0px));
+    padding: 3px 0 calc(6px + var(--safe-bottom, 0px));
   }
 }
 
@@ -288,17 +326,22 @@
   background: radial-gradient(circle at var(--x, 50%) var(--y, 40%), #fffaf0 0%, #ffe9bf 18%, rgba(255, 214, 150, 0.85) 38%, rgba(255, 200, 130, 0.35) 70%, rgba(255, 190, 120, 0.1) 100%);
 }
 
-/* everything downloading: a thin thread of gold at the bottom of the front page */
+/* everything downloading: a thin thread of gold in its own row at the bottom of the front page */
 .gate-dl {
-  position: fixed;
-  left: 50%;
-  bottom: calc(12px + var(--safe-bottom, 0px));
-  translate: -50% 0;
-  width: min(420px, 76vw);
+  position: relative;
+  flex: none;
   z-index: 6;
+  width: min(420px, 84vw);
+  min-height: calc(40px + var(--safe-bottom, 0px));
+  margin: 0 auto;
+  padding: 6px 0 calc(10px + var(--safe-bottom, 0px));
   text-align: center;
   pointer-events: none;
-  transition: opacity 0.6s ease;
+  transition: opacity 0.8s ease;
+}
+/* done: it fades out but keeps its row, so nothing above it moves */
+.gate-dl.is-done {
+  opacity: 0;
 }
 .gate-dl-bar {
   height: 2px;

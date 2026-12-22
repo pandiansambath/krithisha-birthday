@@ -145,14 +145,54 @@ export function makeRenderer(canvas: HTMLCanvasElement, dpr: number) {
   r.toneMapping = THREE.ACESFilmicToneMapping;
   r.toneMappingExposure = 1.0;
   r.setClearColor(0x000000, 0);
+  // three.js listens first and sets itself up again; then each page bakes its lighting again
+  canvas.addEventListener('webglcontextrestored', () => {
+    for (const fn of restoreHooks.get(r) ?? []) {
+      try {
+        fn();
+      } catch (e) {
+        console.warn('3D restore:', e);
+      }
+    }
+  });
   return r;
 }
 
+/**
+ * A phone can take a page's 3D surface away (too many open, low memory, a switch to another app) and hand it
+ * back later. three.js uploads everything again by itself, except lighting that was baked on the graphics chip
+ * (PMREM environments): that comes back black, so metal and foil turn black. Pages bake it again here.
+ */
+const restoreHooks = new WeakMap<THREE.WebGLRenderer, (() => void)[]>();
+export function onContextRestored(renderer: THREE.WebGLRenderer, fn: () => void) {
+  const list = restoreHooks.get(renderer);
+  if (list) list.push(fn);
+  else restoreHooks.set(renderer, [fn]);
+}
+
+/** makeStudioEnv as the scene's lighting, baked again if the 3D surface is ever lost and given back. */
+export function setStudioEnv(renderer: THREE.WebGLRenderer, scene: THREE.Scene, opts: Parameters<typeof makeStudioEnv>[1] = {}) {
+  scene.environment = makeStudioEnv(renderer, opts);
+  onContextRestored(renderer, () => {
+    scene.environment = makeStudioEnv(renderer, opts);
+  });
+}
+
+/**
+ * Whether this device can draw 3D. The answer is kept: each check opens a real 3D surface, phones allow only a
+ * handful at once, and when there are too many the browser takes away the oldest one (the page's own).
+ * The test surface is closed straight away so it never counts.
+ */
+let webglOk = false;
 export function webglAvailable() {
+  if (webglOk) return true;
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
+    webglOk = !!gl;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
   } catch {
-    return false;
+    webglOk = false;
   }
+  return webglOk;
 }

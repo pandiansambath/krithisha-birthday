@@ -277,12 +277,15 @@ export default function BookScene({ next }: SceneProps) {
   // the song starts with the page; the pages are built while the voice sings
   useEffect(() => {
     mountAt.current = performance.now();
-    music.prepare('yaara'); // the letter's song (two pages on), decoded ahead
     const sg = music.song('zulfein');
     song.current = sg;
     // the song plays on repeat for the whole book: a breath, then it rises again from the top (Ravi, 22 Dec)
     const onEnd = () => {
       looping.current = true;
+      // the letter's song (two pages on) is decoded in this breath, while nothing plays: decoding is heavy work, and
+      // at the book's opening (Zulfein starting, the pages being drawn) it could make the song blip on a phone.
+      // If she leaves the book before this, the letter decodes it itself before its song is needed.
+      music.prepare('yaara');
       clearTimeout(loopTimer.current);
       loopTimer.current = window.setTimeout(() => {
         passStart.current = clock();

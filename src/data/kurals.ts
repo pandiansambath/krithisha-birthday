@@ -74,10 +74,11 @@ export const kuralReceipt: Kural = {
   en: 'Real giving asks nothing back. What does the world ever return to the rain?',
 };
 
+// the letter's own: the world goes on because kindness lives in people (Ravi, 22 Dec: "without love the world will fall")
 export const kuralLetter: Kural = {
-  n: 80,
-  ta: ['அன்பின் வழியது உயிர்நிலை அஃதிலார்க்கு', 'என்புதோல் போர்த்த உடம்பு.'],
-  en: 'Where love is, life is. Without it, a body is only bone wrapped in skin.',
+  n: 571,
+  ta: ['கண்ணோட்டம் என்னும் கழிபெருங் காரிகை', 'உண்மையான் உண்டிவ் வுலகு.'],
+  en: 'This world still stands because kindness, the greatest grace of all, lives on in people. Without it, the world would fall.',
 };
 
 export const kuralFuture: Kural = {

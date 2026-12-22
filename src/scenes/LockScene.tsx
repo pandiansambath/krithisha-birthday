@@ -6,6 +6,7 @@ import { config } from '../config';
 import { content } from '../content';
 import { fx } from '../fx/confetti';
 import { flags, pixelRatio, rafLoop, reducedMotion, vibrate } from '../lib/util';
+import { afterCurtain } from '../lib/curtain';
 import { webglAvailable } from '../three/common';
 import { PadlockWorld } from '../three/padlock';
 import { backgrounds } from '../data/backgrounds';
@@ -140,10 +141,26 @@ export default function LockScene({ next }: SceneProps) {
     values.current.forEach((_, i) => render(i));
   }, [render]);
 
-  // the 3D lock: build, keep the invisible wheel handles over the real wheels, render
+  // the 3D lock: build, keep the invisible wheel handles over the real wheels, render.
+  // It's built once the page-turn curtain has lifted (src/lib/curtain.ts): building keeps a phone busy for a moment,
+  // and the curtain would freeze on a plain screen. Meanwhile a gold keyhole glows where the lock will be (pure CSS,
+  // it keeps moving while the phone works); then the lock fades in over it.
+  const [lockReady, setLockReady] = useState(false);
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!use3d || !canvas) return;
+    if (!use3d || !canvasRef.current) return;
+    let undo = () => {};
+    const cancel = afterCurtain(() => {
+      undo = buildLock();
+    });
+    return () => {
+      cancel();
+      undo();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [use3d]);
+
+  const buildLock = () => {
+    const canvas = canvasRef.current!;
     const bg = backgrounds['night-purple' as keyof typeof backgrounds];
     const w = new PadlockWorld(canvas, Math.min(pixelRatio(), 2), { name: config.name, envImage: bg?.src, still: reducedMotion });
     world.current = w;
@@ -166,10 +183,15 @@ export default function LockScene({ next }: SceneProps) {
         el.style.height = `${r.h}px`;
       });
     };
+    let first = true;
     const stop = rafLoop((dt) => {
       w.update(dt);
       w.render();
       place();
+      if (first) {
+        first = false;
+        requestAnimationFrame(() => setLockReady(true));
+      }
     });
     if (flags.test) (window as unknown as { __lock: PadlockWorld }).__lock = w;
     return () => {
@@ -178,7 +200,7 @@ export default function LockScene({ next }: SceneProps) {
       w.dispose();
       world.current = null;
     };
-  }, [use3d]);
+  };
 
   const autoSolve = () => {
     code.forEach((d, i) => {
@@ -242,8 +264,13 @@ export default function LockScene({ next }: SceneProps) {
       <div className="center-stack">
         <h1 className="display lock-text">{content.lock.title}</h1>
         {use3d ? (
-          <div ref={stageRef} className="lock3d-stage" style={{ width: Math.round(S * 0.72), height: S }}>
+          <div ref={stageRef} className={`lock3d-stage${lockReady ? ' is-ready' : ''}`} style={{ width: Math.round(S * 0.72), height: S }}>
             <div className="lock3d-halo" aria-hidden="true" />
+            <div className="lock3d-ember" aria-hidden="true">
+              <svg viewBox="0 0 60 90">
+                <path d="M30 6a18 18 0 0 1 9.6 33.2L46 84H14l6.4-44.8A18 18 0 0 1 30 6z" />
+              </svg>
+            </div>
             <div className="lock-burst" />
             {toy && <Polaroid ref={toyRef} className="lock-toy lock3d-toy" photoId={toy} width={Math.round(S * 0.36)} tilt={-3} aspect={1.25} eager />}
             <canvas ref={canvasRef} className="lock3d-canvas" aria-hidden="true" />

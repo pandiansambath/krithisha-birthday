@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import type { SceneId, SceneProps } from '../App';
 import { onProgress, progress, whenFirstReady } from '../lib/assets';
@@ -23,7 +23,7 @@ const clockOffset = (() => {
 })();
 const nowMs = () => Date.now() + clockOffset;
 
-/** Ravi's way in before midnight: double-tap the date, then the key. Remembered on that browser only. */
+/** The way in before midnight: double-tap the date, then a key from config.earlyKeys. Remembered on that browser only. */
 const PASS_KEY = 'kb-pass';
 const hasPass = () => {
   try {
@@ -95,6 +95,33 @@ export function GateScene({ next, goto, onOpen, resume }: SceneProps & { onOpen:
 
   useEffect(() => {
     world.current?.setReady(!locked);
+  }, [locked]);
+
+  // The present is sized to the room the words leave, measured on the real screen, so the front page always fits
+  // whatever it's opened on (any phone, laptop, browser bars or text size). Only a really tiny screen scrolls, and
+  // the download line has its own row at the bottom, so nothing ever sits on anything else.
+  useLayoutEffect(() => {
+    const r = root.current;
+    const grid = r?.querySelector<HTMLElement>('.gate-grid');
+    const side = r?.querySelector<HTMLElement>('.gate-side');
+    const dl = r?.querySelector<HTMLElement>('.gate-dl');
+    if (!r || !grid || !side) return;
+    const fit = () => {
+      const g = getComputedStyle(grid);
+      const stacked = g.gridTemplateColumns.trim().split(/\s+/).length < 2;
+      const padTop = parseFloat(g.paddingTop);
+      const room = r.clientHeight - padTop - parseFloat(g.paddingBottom) - (dl?.offsetHeight ?? 0);
+      // one column: the words sit under the present. Two columns: beside it, centred; its glow (the canvas reaches
+      // 20% past the box) must also end inside the screen, or the page would scroll for nothing.
+      const h = stacked ? room - side.offsetHeight - (parseFloat(g.rowGap) || 0) : Math.min(room, (r.clientHeight - padTop - room / 2) / 0.7);
+      r.style.setProperty('--gift', `${Math.floor(Math.max(h, stacked ? 96 : 220))}px`);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(r);
+    ro.observe(side);
+    if (dl) ro.observe(dl);
+    return () => ro.disconnect();
   }, [locked]);
 
   // the clock
@@ -206,7 +233,7 @@ export function GateScene({ next, goto, onOpen, resume }: SceneProps & { onOpen:
 
   return (
     <section ref={root} className={`scene gate scrolls ${locked ? 'is-locked' : 'is-open'} ${inFinal ? 'is-final' : ''}`}>
-      <button className="gate-date label gate-in" onClick={tapDate} aria-label="23 December 2026">
+      <button className="gate-date label gate-in" onClick={tapDate} aria-label={content.gate.dateLabel}>
         {content.gate.dateMark}
       </button>
 
@@ -226,7 +253,7 @@ export function GateScene({ next, goto, onOpen, resume }: SceneProps & { onOpen:
                 <SplitFlap ms={remaining} />
               </div>
               <p className="gate-line gate-in">{daily}</p>
-              <div className="gate-in">
+              <div className="gate-in gate-hints">
                 <HintCards now={now} />
               </div>
               <button className={`btn btn-plain gate-wait gate-in ${soundOn ? 'is-on' : ''}`} onClick={waitWithSound} disabled={soundOn}>
@@ -283,16 +310,19 @@ export function GateScene({ next, goto, onOpen, resume }: SceneProps & { onOpen:
   );
 }
 
-/** A thin gold thread along the bottom: everything arriving. Says a word only while she'd have to wait. */
+/**
+ * A thin gold thread along the bottom: everything arriving. It has its own row under everything else (never on top
+ * of the button or the hints), and keeps that row after it's done and fades away, so nothing jumps.
+ */
 function Download({ p, waiting }: { p: ReturnType<typeof progress>; waiting: boolean }) {
-  if (p.allReady && !waiting) return null;
+  const done = p.allReady && !waiting;
   const pct = Math.round((waiting ? p.first : p.all) * 100);
   return (
-    <div className={`gate-dl${waiting ? ' is-waiting' : ''}${p.firstReady ? ' is-first' : ''}`} aria-live="polite">
+    <div className={`gate-dl${done ? ' is-done' : ''}${waiting ? ' is-waiting' : ''}${p.firstReady ? ' is-first' : ''}`} aria-live="polite" aria-hidden={done || undefined}>
       <div className="gate-dl-bar">
-        <span style={{ transform: `scaleX(${Math.max(0.02, waiting ? p.first : p.all)})` }} />
+        <span style={{ transform: `scaleX(${done ? 1 : Math.max(0.02, waiting ? p.first : p.all)})` }} />
       </div>
-      <p className="gate-dl-text">{waiting ? content.gate.arriving(pct) : p.firstReady ? content.gate.readyRest(pct) : content.gate.loading(pct)}</p>
+      <p className="gate-dl-text">{done ? '\u00a0' : waiting ? content.gate.arriving(pct) : p.firstReady ? content.gate.readyRest(pct) : content.gate.loading(pct)}</p>
     </div>
   );
 }
@@ -307,7 +337,7 @@ function Bypass({ onClose, onPass }: { onClose: () => void; onPass: () => void }
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const k = v.trim().toLowerCase();
-    if (k === 'kri-bday' || k === '2312') return onPass();
+    if (config.earlyKeys.some((key) => key.toLowerCase() === k)) return onPass();
     setBad(true);
     vibrate([30, 40, 30]);
     setTimeout(() => setBad(false), 600);

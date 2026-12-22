@@ -104,7 +104,6 @@ export const chapters: Chapter[] = [
       { id: 'treats-4', note: 'the vending machine knew you' },
       { id: 'treats-5', note: 'four bites, five stars' },
       { id: 'treats-6', note: 'snack run, take two' },
-      { id: 'treats-7', note: 'cake first, work later' },
     ],
   },
   {
@@ -161,6 +160,8 @@ export const chapters: Chapter[] = [
       { id: 'office-1', note: 'deadline mode' },
       { id: 'office-2', note: 'lift selfie' },
       { id: 'office-3', note: 'the gang' },
+      // a colleague's birthday at the office (Ravi, 22 Dec: not a treat, so it lives here)
+      { id: 'treats-7', note: 'cake first, work later' },
       { id: 'office-5', note: 'balcony photoshoot' },
       { id: 'office-6', note: 'the steps gang' },
       { id: 'office-7', note: 'photobomb, perfected' },

@@ -62,7 +62,8 @@ export default function LetterScene({ next }: SceneProps) {
     // the page before keeps playing softly under the envelope; the song waits for the seal
     music.warmSamples();
     music.prepare('yaara'); // (if the book didn't already)
-    music.prepare('gira-gira'); // the finale's song, two pages on, decoded ahead
+    // (the cake's song decodes as its page opens, under its own 2.5 s fade-in; the finale's song decodes in the dark
+    // pause after the candles go out. Neither is decoded here, while a song is playing: that work can make it blip.)
     gsap.fromTo(envRef.current, { y: 60, opacity: 0, rotation: -4 }, { y: 0, opacity: 1, rotation: -2, duration: 1.3, ease: 'power3.out', delay: 0.3 });
     gsap.fromTo(root.current!.querySelector('.letter-tap'), { opacity: 0 }, { opacity: 1, duration: 1, delay: 1.6 });
     return () => {
