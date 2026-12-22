@@ -229,6 +229,11 @@ export default function BookScene({ next }: SceneProps) {
   const art = useRef<{ pages: { recto: HTMLCanvasElement; verso: HTMLCanvasElement }[]; prologue: HTMLCanvasElement; finalRight: HTMLCanvasElement } | null>(null);
   const song = useRef<SongHandle | null>(null);
   const mountAt = useRef(performance.now());
+  // Zulfein carries the whole page and comes round again when it ends; the page's clock keeps counting through
+  const passStart = useRef(0); // page time at which the song's current pass began
+  const looping = useRef(false); // the song has ended once (the breath before it rises again)
+  const lastClock = useRef({ t: 0, at: 0 });
+  const loopTimer = useRef(0);
   const opened = useRef(false);
   const riffleAt = useRef(0);
   const landAt = useRef(0);
@@ -246,11 +251,16 @@ export default function BookScene({ next }: SceneProps) {
   const DROP = marks.drop ?? 10.3;
   const BAR = marks.bar ?? 2.425;
   const BEAT = BAR / 4;
-  /** The page's clock: the song's own time, or the wall clock if the song can't play. */
+  /** The page's clock: the song's own time (counting on through its repeats), or the wall clock if it can't play. */
   const clock = () => {
     const sg = song.current;
-    if (sg && !sg.el.paused && !sg.el.error) return sg.el.currentTime;
-    return (performance.now() - mountAt.current) / 1000;
+    const now = performance.now();
+    let t: number;
+    if (sg && !sg.el.paused && !sg.el.error) t = passStart.current + sg.el.currentTime;
+    else if (looping.current) t = lastClock.current.t + (now - lastClock.current.at) / 1000; // the breath between passes
+    else t = (now - mountAt.current) / 1000;
+    lastClock.current = { t, at: now };
+    return t;
   };
 
   // phones: full-bleed close-ups; wider screens: the whole book with a soft dark surround
@@ -270,7 +280,15 @@ export default function BookScene({ next }: SceneProps) {
     music.prepare('yaara'); // the letter's song (two pages on), decoded ahead
     const sg = music.song('zulfein');
     song.current = sg;
-    const onEnd = () => music.play('tender', 3);
+    // the song plays on repeat for the whole book: a breath, then it rises again from the top (Ravi, 22 Dec)
+    const onEnd = () => {
+      looping.current = true;
+      clearTimeout(loopTimer.current);
+      loopTimer.current = window.setTimeout(() => {
+        passStart.current = clock();
+        song.current?.start(1.2, 0, true);
+      }, 900);
+    };
     if (sg) {
       sg.start(0.25);
       sg.el.addEventListener('ended', onEnd);
@@ -302,6 +320,7 @@ export default function BookScene({ next }: SceneProps) {
     if (lede) gsap.fromTo(lede, { opacity: 0, y: 10, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.6, delay: 1.2, ease: 'power2.out' });
     return () => {
       alive = false;
+      clearTimeout(loopTimer.current);
       sg?.el.removeEventListener('ended', onEnd);
       riffle.current?.dispose(); // a book warmed up but never opened (she pressed Next)
       riffle.current = null;

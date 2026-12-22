@@ -438,21 +438,39 @@
     "denoise": true,
     "crf": 25,
     "speed": 2.8,
-    "loop": "pingpong"
+    "loop": "pingpong",
+    "portraitH": 1920,
+    "denoiseP": "hqdn3d=0:0:4:4",
+    "sharpenP": "unsharp=5:5:0.6:5:5:0",
+    "crfP": 24,
+    "maxrateP": 4.5
    },
    {
     "id": "night-lake",
     "use": "intro (Is it you?)",
     "src": "your-keyword-videos-part1/sky-night/227007_medium.mp4",
-    "start": 0.2,
-    "dur": 6.2,
-    "loop": "pingpong",
+    "start": 1.5,
+    "dur": 5.3,
+    "speed": 0.5,
+    "interp": "blend",
+    "loop": "xfade",
+    "x": 2.5,
     "focal": [
      0.45,
      0.45
     ],
-    "denoise": true,
-    "crf": 23
+    "skySmooth": {
+     "y0": 0.5,
+     "y1": 0.585,
+     "r": 3
+    },
+    "crf": 23,
+    "portraitH": 1920,
+    "denoiseP": "hqdn3d=0:0:4:4",
+    "sharpenP": "unsharp=5:5:0.8:5:5:0",
+    "crfP": 23,
+    "maxrateP": 4.5,
+    "_about": "Ravi, 22 Dec: no forward-then-backward (it now only moves forward, half speed, its end dissolving into its start) and no blocky 'pixel' stars (they're melted out of the sky; the page draws crisp twinkling ones there). The trees, the glow and the lake stay sharp."
    },
    {
     "id": "date-burst",
@@ -530,6 +548,51 @@
      0.5,
      0.5
     ]
+   },
+   {
+    "id": "colours-mountain",
+    "use": "Pink, then yellow: mountains, on the voice-over's first line (Ravi's clip, 22 Dec)",
+    "src": "mountain-forest-water/mountian.mp4",
+    "start": 0.4,
+    "dur": 5.6,
+    "loop": "xfade",
+    "x": 0.8,
+    "focal": [
+     0.62,
+     0.45
+    ],
+    "crf": 24
+   },
+   {
+    "id": "colours-forest",
+    "use": "Pink, then yellow: morning mist in the forest, the voice-over goes on",
+    "src": "mountain-forest-water/forest.mp4",
+    "start": 14.0,
+    "dur": 5.6,
+    "loop": "xfade",
+    "x": 0.8,
+    "focal": [
+     0.45,
+     0.5
+    ],
+    "crf": 23,
+    "portraitH": 1280,
+    "sharpenP": "unsharp=5:5:0.55:5:5:0",
+    "maxrateP": 2.4
+   },
+   {
+    "id": "colours-water",
+    "use": "Pink, then yellow: the stream in the forest, the voice-over's last line; then the blossoms with the song",
+    "src": "mountain-forest-water/waterinsideforest.mp4",
+    "start": 2.0,
+    "dur": 5.6,
+    "loop": "xfade",
+    "x": 0.8,
+    "focal": [
+     0.5,
+     0.55
+    ],
+    "crf": 24
    },
    {
     "id": "mem-blossom",

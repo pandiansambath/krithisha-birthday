@@ -19,7 +19,12 @@ export { ORDER };
 export type { SceneId };
 const NIGHT: SceneId[] = ['gate', 'intro', 'lock', 'date', 'finale'];
 /** twinkling stars over the real night photographs */
-const STARS: Partial<Record<SceneId, number>> = { gate: 0.55, intro: 0.6, lock: 0.5, date: 0.3, finale: 0.35 };
+const STARS: Partial<Record<SceneId, number>> = { gate: 0.55, intro: 0.95, lock: 0.5, date: 0.3, finale: 0.35 };
+// 'Is it you?': the clip's own stars are melted out of its sky (they looked blocky), so the crisp drawn ones fill
+// it, a little denser, and stop above the treeline and the lake
+const STAR_DENSITY: Partial<Record<SceneId, number>> = { intro: 3 };
+const STAR_CRISP: SceneId[] = ['intro'];
+const STAR_MASK: Partial<Record<SceneId, string>> = { intro: 'linear-gradient(to bottom, #000 0%, #000 47%, transparent 57%)' };
 
 /** Where she is, so a reload can carry on from the same page. */
 const SAVE_KEY = 'kb-at';
@@ -180,7 +185,7 @@ export function App() {
   return (
     <div className="app">
       <BackdropLayer look={LOOKS[scene]} />
-      <StarfieldLayer visible={NIGHT.includes(scene)} intensity={STARS[scene] ?? 1} />
+      <StarfieldLayer visible={NIGHT.includes(scene)} intensity={STARS[scene] ?? 1} density={STAR_DENSITY[scene] ?? 1} mask={STAR_MASK[scene]} crisp={STAR_CRISP.includes(scene)} />
       <Suspense fallback={null}>
         {scene === 'gate' && <GateScene key={k} {...props} onOpen={startPreload} resume={savedScene()} />}
         {scene === 'intro' && <IntroScene key={k} {...props} />}

@@ -63,7 +63,7 @@ export function BackdropLayer({ look }: { look: BackdropLook }) {
     <div className="backdrop" aria-hidden="true">
       {layers.map((l) => (
         <div key={l.key} className={`bd-layer${l.on ? ' on' : ''}`}>
-          {l.video ? <BackdropVideo id={l.video} pos={l.look.pos} /> : l.id ? <BackdropImage id={l.id} drift={l.look.drift ?? 'in'} /> : null}
+          {l.video ? <BackdropVideo id={l.video} pos={l.look.pos} maskP={l.look.maskP} /> : l.id ? <BackdropImage id={l.id} drift={l.look.drift ?? 'in'} /> : null}
           <div className="bd-shade" style={{ background: l.look.tint ?? '#05060f', opacity: l.look.dim ?? 0.3 }} />
         </div>
       ))}
@@ -95,10 +95,11 @@ function BackdropImage({ id, drift }: { id: BgId; drift: 'in' | 'out' | 'none' }
   );
 }
 
-function BackdropVideo({ id, pos }: { id: string; pos?: string }) {
+function BackdropVideo({ id, pos, maskP }: { id: string; pos?: string; maskP?: string }) {
   const [tall, setTall] = useState(() => window.innerWidth / window.innerHeight < 0.8);
   const src = videoSource(id, tall);
   const v = { ...src, position: !src.portrait && pos ? pos : src.position };
+  const mask = tall && maskP ? { WebkitMaskImage: maskP, maskImage: maskP } : {};
   const ref = useRef<HTMLVideoElement>(null);
   const [live, setLive] = useState(false);
   // switch between the portrait and landscape cut when the screen turns
@@ -134,7 +135,7 @@ function BackdropVideo({ id, pos }: { id: string; pos?: string }) {
   }, [v.src]);
   return (
     <>
-      <img className="bd-img no-drift" src={v.poster} alt="" style={{ objectPosition: v.position }} />
+      <img className="bd-img no-drift" src={v.poster} alt="" style={{ objectPosition: v.position, ...mask }} />
       <video
         ref={ref}
         key={v.src}
@@ -147,7 +148,7 @@ function BackdropVideo({ id, pos }: { id: string; pos?: string }) {
         preload="auto"
         disablePictureInPicture
         onPlaying={() => setLive(true)}
-        style={{ objectPosition: v.position }}
+        style={{ objectPosition: v.position, ...mask }}
       />
     </>
   );

@@ -6,7 +6,8 @@ import { audio } from '../audio/engine';
 import { music } from '../audio/music';
 import { config } from '../config';
 import { content } from '../content';
-import { cakeFramePhoto, photo } from '../data/story';
+import { cakeFramePhoto, chapters, photo } from '../data/story';
+import { PHOTO_TIER } from '../lib/assets';
 import { CakeWorld } from '../three/cake';
 import { Bokeh } from '../fx/bokeh';
 import { KuralCard } from '../components/KuralCard';
@@ -106,6 +107,62 @@ export default function WishScene({ next }: SceneProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // drag anywhere to swing the view round the room; a tap blows out the flame under it, or opens the photo under it
+  const [viewing, setViewing] = useState<string | null>(null);
+  const drag = useRef<{ id: number; x0: number; y0: number; last: number; moved: boolean } | null>(null);
+  const onDown = (e: React.PointerEvent) => {
+    if (viewing || !world.current || drag.current) return;
+    drag.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, last: e.clientX, moved: false };
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {
+      /* the moves still arrive while the finger stays on the page */
+    }
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    const w = world.current;
+    if (!d || d.id !== e.pointerId || !w) return;
+    if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) {
+      d.moved = true;
+      w.dragStart();
+    }
+    if (d.moved) {
+      w.dragBy(e.clientX - d.last);
+      d.last = e.clientX;
+    }
+  };
+  const onUp = (e: React.PointerEvent) => {
+    const d = drag.current;
+    const w = world.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    if (!w) return;
+    if (d.moved) {
+      w.dragEnd();
+      return;
+    }
+    if (stage === 'ready' && w.tap(e.clientX, e.clientY)) return;
+    const id = w.pickPhoto(e.clientX, e.clientY);
+    if (id) {
+      audio.paper(0);
+      setViewing(id);
+    }
+  };
+  const onCancel = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    if (d.moved) world.current?.dragEnd();
+  };
+  useEffect(() => {
+    if (!viewing) return;
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setViewing(null);
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [viewing]);
+  const noteFor = (id: string) => chapters.flatMap((c) => c.photos).find((p) => p.id === id)?.note ?? '';
+
   const holdOn = (e: React.PointerEvent) => {
     e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -118,7 +175,7 @@ export default function WishScene({ next }: SceneProps) {
   };
 
   return (
-    <section ref={root} className={`scene wish stage-${stage}`} onPointerDown={(e) => stage === 'ready' && world.current?.tap(e.clientX, e.clientY)}>
+    <section ref={root} className={`scene wish stage-${stage}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}>
       <canvas ref={bokehRef} className="wish-bokeh" aria-hidden="true" />
       <canvas ref={canvasRef} className="wish-canvas" />
       <div className="wish-vignette" />
@@ -135,7 +192,21 @@ export default function WishScene({ next }: SceneProps) {
         <button className="btn btn-solid wish-hold" onPointerDown={holdOn} onPointerUp={holdOff} onPointerCancel={holdOff} onPointerLeave={holdOff} onContextMenu={(e) => e.preventDefault()}>
           {content.wish.hold}
         </button>
+        <p className="wish-hint">{content.wish.explore}</p>
       </div>
+      {viewing && (
+        <div className="wish-photo" role="dialog" aria-modal="true" aria-label={noteFor(viewing) || 'Photo'} onPointerDown={(e) => e.stopPropagation()} onClick={() => setViewing(null)}>
+          <figure className="wish-photo-card">
+            <img src={photo(viewing)[PHOTO_TIER]} alt={noteFor(viewing)} draggable={false} />
+            {noteFor(viewing) && <figcaption>{noteFor(viewing)}</figcaption>}
+          </figure>
+          <button className="icon-btn wish-photo-close" aria-label={content.wish.closePhoto} onClick={() => setViewing(null)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+      )}
     </section>
   );
 }

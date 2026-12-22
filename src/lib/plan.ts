@@ -37,6 +37,7 @@ export function preloadEverything() {
     addTrack('idhaya', 1); // the first two chapters
     chapters.forEach((c, i) => {
       const b = chapterBackdrop(i);
+      b.seq?.forEach((q) => addVideo(q.video, 1)); // a chapter's opening film first
       if (b.video) addVideo(b.video, 1);
       if (b.img) addBg(b.img, 1);
       c.photos.forEach((p) => addPhoto(p.id, 1));

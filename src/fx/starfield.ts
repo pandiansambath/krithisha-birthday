@@ -17,6 +17,10 @@ export class Starfield {
   private nextShoot = rand(4, 9);
   private glow: HTMLCanvasElement;
   intensity = 1;
+  /** how many stars, relative to the usual (a page whose sky has no stars of its own wants more) */
+  density = 1;
+  /** a real night sky: many small sharp points that keep their light, only the brightest few with a soft halo */
+  crisp = false;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d')!;
@@ -37,7 +41,7 @@ export class Starfield {
     this.dpr = dpr;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
-    const n = Math.round(Math.min(420, (w * h) / 2600));
+    const n = Math.round(Math.min(420 * this.density, ((w * h) / 2600) * this.density));
     this.stars = Array.from({ length: n }, () => {
       const z = Math.pow(Math.random(), 2.2);
       const r = Math.random();
@@ -46,6 +50,13 @@ export class Starfield {
         size: 0.5 + z * 1.6, color: r < 0.12 ? '#FFE6BF' : r < 0.22 ? '#D4E2FF' : '#FFFFFF',
       };
     });
+  }
+
+  /** Change the density (re-seeds the stars). */
+  setDensity(d: number) {
+    if (d === this.density) return;
+    this.density = d;
+    this.resize(this.W, this.H, this.dpr);
   }
 
   parallax(nx: number, ny: number) {
@@ -59,14 +70,15 @@ export class Starfield {
     this.py += (this.ty - this.py) * Math.min(1, dt * 2);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    const crisp = this.crisp;
     for (const s of this.stars) {
       const tw = 0.55 + 0.45 * Math.sin(t * s.sp + s.ph);
-      const a = (0.25 + 0.75 * s.z) * tw * tw * this.intensity;
+      const a = crisp ? (0.42 + 0.58 * s.z) * (0.62 + 0.38 * tw) * this.intensity : (0.25 + 0.75 * s.z) * tw * tw * this.intensity;
       const x = s.x + this.px * s.z * 26;
       const y = s.y + this.py * s.z * 18;
-      if (s.size > 1.5) {
+      if (s.size > (crisp ? 1.85 : 1.5)) {
         ctx.globalAlpha = a * 0.9;
-        const r = s.size * 3.2;
+        const r = s.size * (crisp ? 2.1 : 3.2);
         ctx.drawImage(this.glow, x - r, y - r, r * 2, r * 2);
       } else {
         ctx.globalAlpha = a;

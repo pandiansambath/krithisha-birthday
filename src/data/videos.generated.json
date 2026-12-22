@@ -28,15 +28,15 @@
   "credit": "Pixabay",
   "srcP": "video/night-tree-p.mp4",
   "posterP": "video/night-tree-p.webp",
-  "wP": 606,
-  "hP": 1080
+  "wP": 1078,
+  "hP": 1920
  },
  "night-lake": {
   "src": "video/night-lake.mp4",
   "poster": "video/night-lake.webp",
   "w": 1280,
   "h": 720,
-  "duration": 12.35,
+  "duration": 8.13,
   "focal": [
    0.45,
    0.45
@@ -44,8 +44,8 @@
   "credit": "Pixabay",
   "srcP": "video/night-lake-p.mp4",
   "posterP": "video/night-lake-p.webp",
-  "wP": 404,
-  "hP": 720
+  "wP": 1078,
+  "hP": 1920
  },
  "date-burst": {
   "src": "video/date-burst.mp4",
@@ -140,6 +140,54 @@
   "credit": "Pixabay",
   "srcP": "video/mem-leaves-sky-p.mp4",
   "posterP": "video/mem-leaves-sky-p.webp",
+  "wP": 720,
+  "hP": 1280
+ },
+ "colours-mountain": {
+  "src": "video/colours-mountain.mp4",
+  "poster": "video/colours-mountain.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 4.8,
+  "focal": [
+   0.62,
+   0.45
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/colours-mountain-p.mp4",
+  "posterP": "video/colours-mountain-p.webp",
+  "wP": 720,
+  "hP": 1280
+ },
+ "colours-forest": {
+  "src": "video/colours-forest.mp4",
+  "poster": "video/colours-forest.webp",
+  "w": 1280,
+  "h": 720,
+  "duration": 4.84,
+  "focal": [
+   0.45,
+   0.5
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/colours-forest-p.mp4",
+  "posterP": "video/colours-forest-p.webp",
+  "wP": 718,
+  "hP": 1280
+ },
+ "colours-water": {
+  "src": "video/colours-water.mp4",
+  "poster": "video/colours-water.webp",
+  "w": 1920,
+  "h": 1080,
+  "duration": 4.8,
+  "focal": [
+   0.5,
+   0.55
+  ],
+  "credit": "Pixabay",
+  "srcP": "video/colours-water-p.mp4",
+  "posterP": "video/colours-water-p.webp",
   "wP": 720,
   "hP": 1280
  },

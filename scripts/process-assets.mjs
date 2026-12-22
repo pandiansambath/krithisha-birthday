@@ -390,20 +390,44 @@ function probe(file) {
  * x (crossfade seconds), focal [x,y], portrait (false = landscape only), portraitPan { top, cx: [from, to] }
  * (phone window that starts `top` down and slides with a moving subject), maxW, crf, crfP, grade (ffmpeg
  * filters), denoise, sharpen, fadeOut, audio (keep the clip's own sound as a track).
+ * Phone cut only: portraitH (its height, default ≤1280; 1920 = full-HD phones see real detail, not the browser's
+ * stretch), denoiseP / sharpenP (ffmpeg filters, or false), maxrateP (its bitrate ceiling, Mbit/s).
+ * skySmooth { y0, y1, r } (see clipFilter) and interp: 'blend' (slow motion by cross-blending frames).
  */
 function clipFilter(c, info, portrait) {
   const f = [];
+  // skySmooth {y0, y1, r}: melt a low-resolution clip's blocky stars out of its sky (fully above y0, fading out by
+  // y1, as fractions of the height), keeping the Milky Way's glow and the clouds; the page draws crisp stars there
+  if (c.skySmooth) {
+    const k = c.skySmooth;
+    const y0 = k.y0 ?? 0.5;
+    const y1 = k.y1 ?? 0.585;
+    // x1: leave a strip at the right alone (a tall tree reaching into the sky there)
+    const e = `255*clip((${y1}-Y/H)/${(y1 - y0).toFixed(3)}\\,0\\,1)` + (k.x1 ? `*clip((${k.x1}-X/W)/0.035\\,0\\,1)` : '');
+    // the melt keeps whichever is darker (smoothed or original) in brightness: a star (bright) melts away, while the
+    // edge of a tree or a cloud (dark) stays exactly as it was
+    f.push(
+      `format=yuv444p,split=4[sa][sb][sc][sd];[sb]median=radius=${k.r ?? 3},gblur=sigma=1.6[s0];` +
+        `[s0][sd]blend=c0_mode=darken:c1_mode=normal:c2_mode=normal[ss];` +
+        `[sc]scale=128:72,geq=lum='${e}':cb='${e}':cr='${e}',scale=${info.w}:${info.h}:flags=bilinear[sm];[sa][ss][sm]maskedmerge`,
+    );
+  }
   const sp = c.speed || 1;
   if (sp !== 1) {
     f.push(`setpts=PTS/${sp}`);
-    if (sp < 0.95) f.push(`minterpolate=fps=${c.fps || 30}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1`);
+    // interp 'blend': a soft cross-blend between frames (right for slow skies; motion interpolation smears stars)
+    if (sp < 0.95)
+      f.push(c.interp === 'blend' ? `framerate=fps=${c.fps || 30}:interp_start=0:interp_end=255:scene=100` : `minterpolate=fps=${c.fps || 30}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1`);
   }
-  if (c.denoise) f.push('hqdn3d=1.5:1.5:5:5');
+  const dn = portrait && c.denoiseP !== undefined ? c.denoiseP : c.denoise ? 'hqdn3d=1.5:1.5:5:5' : false;
+  if (dn) f.push(dn === true ? 'hqdn3d=1.5:1.5:5:5' : dn);
+  const PH = c.portraitH || 1280; // the phone cut's height
+  const PW = Math.round((PH * 9) / 16 / 2) * 2;
   // 50/60 fps originals: 30 is plenty for a backdrop and halves the bits per second
   if ((info.fps || 30) > 31) f.push('fps=30');
   if (portrait && info.h > info.w) {
     // already a tall clip (made for phones): just size it
-    f.push(`scale=-2:${Math.min(1280, info.h)}:flags=lanczos`);
+    f.push(`scale=-2:${Math.min(PH, info.h)}:flags=lanczos`);
   } else if (portrait && c.portraitPan) {
     // a subject that travels (the moon in a time-lapse) wider than a phone shows: the 9:16 window starts `top` down
     // the frame and its centre slides from cx[0] to cx[1] across the cut, so the subject stays in view. Cropped in
@@ -417,17 +441,19 @@ function clipFilter(c, info, portrait) {
     const xb = clampX(pp.cx[1]);
     const len = (c.dur || 10) / (c.speed || 1);
     f.push('format=yuv444p', `crop=${cw}:${ch}:'${xa.toFixed(1)}+${(xb - xa).toFixed(1)}*clip(t/${len},0,1)':${y0}:exact=1`);
-    f.push(`scale=720:1280:flags=lanczos`);
+    f.push(`scale=${PW}:${PH}:flags=lanczos`);
   } else if (portrait) {
     const cw = Math.floor((info.h * 9) / 16 / 2) * 2;
     const fx = c.focal?.[0] ?? 0.5;
     const x = Math.max(0, Math.min(info.w - cw, Math.round(fx * info.w - cw / 2)));
-    f.push(`crop=${cw}:${info.h}:${x}:0`, `scale=-2:${Math.min(1280, info.h)}:flags=lanczos`);
+    f.push(`crop=${cw}:${info.h}:${x}:0`, `scale=-2:${c.portraitH ? PH : Math.min(1280, info.h)}:flags=lanczos`);
   } else {
     f.push(`scale='min(${c.maxW || 1920},iw)':-2:flags=lanczos`);
   }
   if (c.grade) f.push(c.grade);
-  if (c.sharpen ?? info.w < 1500) f.push('unsharp=5:5:0.45:5:5:0');
+  if (portrait && c.sharpenP !== undefined) {
+    if (c.sharpenP) f.push(c.sharpenP);
+  } else if (c.sharpen ?? info.w < 1500) f.push('unsharp=5:5:0.45:5:5:0');
   f.push('setsar=1', 'format=yuv420p');
   return f.join(',');
 }
@@ -466,7 +492,7 @@ function renderClip(c0, src0, info0, portrait, dst) {
   // 2) the loop, encoded for the web
   const crf = String(portrait ? c.crfP || (c.crf || 24) + 1 : c.crf || 24);
   // a ceiling on the bitrate, so busy footage (palm fronds, sparkling sea) can't balloon the download
-  const cap = c.maxrate || (portrait ? 1.6 : (c.maxW || 1920) <= 1280 ? 2.2 : 3);
+  const cap = (portrait && c.maxrateP) || c.maxrate || (portrait ? 1.6 : (c.maxW || 1920) <= 1280 ? 2.2 : 3);
   run(['-y', '-loglevel', 'error', '-i', tmp, '-filter_complex', fc, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', crf, '-maxrate', `${cap}M`, '-bufsize', `${cap * 2}M`, '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-g', '48', '-movflags', '+faststart', out]);
   fs.rmSync(tmp);
   fs.renameSync(out, dst);

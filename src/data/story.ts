@@ -228,7 +228,7 @@ export const chapters: Chapter[] = [
       { id: 'varun-3', note: 'exhibit B: the request' },
       { id: 'varun-1', note: 'exhibit C: first attempt' },
       { id: 'varun-4', note: 'exhibit D: “here’s the updated image”' },
-      { id: 'varun-5', note: 'exhibit E: case closed? 🤐' },
+      { id: 'varun-5', note: 'exhibit E: face revealed… by AI 🤖 in real life, still a surprise. case not closed 🕵️' },
     ],
   },
   {

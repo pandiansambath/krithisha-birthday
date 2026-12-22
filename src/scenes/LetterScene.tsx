@@ -29,13 +29,14 @@ function Words({ text, className }: { text: string; className?: string }) {
 }
 
 /**
- * Yaara Ezhuthiyatho rises softly once the letter is open (the music before fades away as the seal breaks), and
- * the writing waits for it. When each block of the letter begins (seconds of the song): the greeting on the second
- * sung line, the paragraphs on new phrases, the Tamil line on the long last note. Then the song plays on, from the
- * top after a breath, for as long as she stays on the page.
+ * Yaara Ezhuthiyatho starts as the pen does: the letter opens, the song begins, and "Dear Krithisha" is written on
+ * its very first sung line (Ravi, 22 Dec: no wait between the song and the writing). The music before fades away as
+ * the seal breaks. When each block of the letter begins (seconds of the song): the greeting on the first sung line,
+ * the first paragraph on the second, the rest on new phrases, the Tamil line on the long last note. Then the song
+ * plays on, from the top after a breath, for as long as she stays on the page.
  */
-const BLOCK_AT = [3.7, 5.0, 13.3, 19.3, 27.0, 29.8];
-const BLOCK_END = [4.8, 13.0, 18.9, 26.6, 29.5, 30.7];
+const BLOCK_AT = [0.4, 3.7, 13.3, 19.3, 27.0, 29.8];
+const BLOCK_END = [3.4, 13.0, 18.9, 26.6, 29.5, 30.7];
 
 export default function LetterScene({ next }: SceneProps) {
   const root = useRef<HTMLElement>(null);
@@ -77,13 +78,13 @@ export default function LetterScene({ next }: SceneProps) {
     loopTimer.current = window.setTimeout(() => song.current?.start(2.0, 0, true), 900);
   };
 
-  /** The letter is open: the song rises from silence, and the writing will wait for its second line. */
+  /** The letter is open: the song starts now (a quick rise, so its first line is heard) and the pen with it. */
   const startSong = () => {
     songAt.current = performance.now();
     const sg = music.song('yaara');
     song.current = sg;
     if (sg) {
-      sg.start(1.6, 0, true);
+      sg.start(0.35, 0, true);
       sg.el.addEventListener('ended', onSongEnd);
     } else music.play('letter', 2);
   };

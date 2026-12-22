@@ -56,6 +56,9 @@ Read and follow these. They are part of this file:
 | Music moods, the songs (which page plays which) and the Gira Gira finale | `src/audio/music.ts` (`TRACK_FOR`) |
 | Songs a page keeps time with (book, letter, desk story, finale): played from memory, never stalled by a busy page | `src/audio/music.ts` (`MemoryPlayer`, `music.song`, `music.prepare`) |
 | "There's still more here": the question when the top › arrow would skip an unfinished page | `src/lib/progress.ts` (`usePending`), `src/components/AskNext.tsx`, words in `src/content.ts` (`ask`) |
+| Cake room (round, 360°): drag to turn it, tap an album to open its photo | `src/three/albumRoom.ts` (the room, `ROOM_R`, `WINDOWS`, `pickables`), `src/three/cake.ts` (`dragBy`, `pickPhoto`, the slow drift), `src/scenes/WishScene.tsx` |
+| A chapter that opens on a little film before its own clip ('Pink, then yellow': mountains, forest, stream under Maara's spoken lines, then the blossoms) | `src/data/looks.ts` (`CHAPTER_SEQ`), `src/scenes/MemoryScene.tsx` (`SeqBg`) |
+| 'Is it you?' sky: the clip's blocky stars melted out (`skySmooth` in `assets.config.json`), crisp drawn stars instead | `src/App.tsx` (`STAR_DENSITY`, `STAR_MASK`, `STAR_CRISP`), `src/fx/starfield.ts` |
 | Song cuts, fades and sync marks | `assets.config.json` → `songs.list` → `npm run assets music` |
 | What the front page downloads before she goes in | `src/lib/plan.ts` (order) and `src/lib/assets.ts` (the downloader) |
 | The birthday film (optional re-render) | `scripts/film/` (docs/LOCAL_SETUP.md, "The film") |
@@ -80,11 +83,16 @@ Sunflower morning, Maanja on Operation Unmask, the Anisha theme on Salt air, a r
 husband song on And then, forever, Haiyo Haiyo on The little couple and The desk garden, where the "mission
 accomplished" story plays its own song in step with the clip) → `book` (Zulfein: the voice
 over the wind clip, the 3D book is built while the voice sings, opens itself at 9.7 s and her pages riffle on the beat
-drop; then "Look through the pages" turns them one by one) → `littleone` (employee → wife → amma, waves at a pink
-sunset, Irugapattru) → `letter` (tap the seal: the music before fades while the envelope opens, Yaara Ezhuthiyatho rises
-once the letter is open, the letter writes itself on its phrases, and the song plays on for as long as she stays) →
-`wish` (a candlelit room lined with bookcases, every photo an album on the shelves, string lights; the cake rises from
-the bottom of the screen; she holds the button (or taps a flame) and the candles go out)
+drop; then "Look through the pages" turns them one by one; Zulfein repeats for as long as she stays, played from
+memory so the busy 3D opening can't stall it) → `littleone` (employee → wife → amma, waves at a pink
+sunset, Irugapattru) → `letter` (tap the seal: the music before fades while the envelope opens; Yaara Ezhuthiyatho starts as the
+letter opens and "Dear Krithisha" is written on its first sung line, the rest on its phrases, and the song plays on
+for as long as she stays) →
+`wish` (a round candlelit library all the way round the cake: bookcases of albums, one per photo in story order,
+with books, plants, roses, globes and candles between them, four arched night windows with curtains, string and
+fairy lights, a HAPPY BIRTHDAY KRITHISHA garland and balloons; the cake rises from the bottom of the screen;
+dragging turns the whole room round the cake (it glides after a flick and drifts slowly when left alone), a tap on
+an album opens its photo; she holds the button (or taps a flame) and the candles go out)
 → `finale` (Gira Gira, part 1 and part 2, under the whole firework show and the wishes; Senjudare rises 2.5 s before
 her yellow-dress photo; crackers, credits, the film).
 

@@ -142,6 +142,8 @@ export const content = {
     title: 'Make a wish.',
     sub: 'Close your eyes and make a wish. Then hold the button and blow out the candles.',
     hold: 'Hold to blow',
+    explore: 'Drag to look around the room, and tap a photo to open it.',
+    closePhoto: 'Close the photo',
   },
 
   finale: {

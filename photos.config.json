@@ -683,15 +683,8 @@
     0.5,
     0.55
    ],
-   "redact": [
-    [
-     0.32,
-     0.535,
-     0.44,
-     0.625
-    ]
-   ],
-   "_from": "IMG-20251114-WA0020.jpg"
+   "_from": "IMG-20251114-WA0020.jpg",
+   "_note": "shown as is (Ravi, 22 Dec): the face here is an AI's guess, not hers, and the page says so"
   },
   {
    "id": "varun-5",
@@ -700,15 +693,8 @@
     0.5,
     0.5
    ],
-   "redact": [
-    [
-     0.3,
-     0.515,
-     0.45,
-     0.64
-    ]
-   ],
-   "_from": "IMG-20251114-WA0021.jpg"
+   "_from": "IMG-20251114-WA0021.jpg",
+   "_note": "shown as is (Ravi, 22 Dec): the face here is an AI's guess, not hers, and the page says so"
   },
   {
    "id": "yes-1",

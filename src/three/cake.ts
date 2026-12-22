@@ -101,6 +101,14 @@ export class CakeWorld {
   private target = new THREE.Vector3(0, 2.1, 0);
   private elev = 0.34;
   private frameD = 9;
+  // drag to look around the room: the camera swings round the cake (so the cake turns and the side shelves come
+  // into view), with a little glide after a flick and a soft stop at the ends
+  private yaw = 0;
+  private yawVel = 0;
+  private dragging = false;
+  private lastDrag = 0;
+  private idle = 0; // seconds since she last turned the room (then it turns slowly by itself)
+  private ray = new THREE.Raycaster();
   onCandleOut: (left: number, x: number) => void = () => {};
   onAllOut: () => void = () => {};
 
@@ -136,7 +144,7 @@ export class CakeWorld {
 
     // the room: bookcases of photo albums behind the table, a little fog for depth
     this.room = addAlbumRoom(s, { maxAnisotropy: this.renderer.capabilities.getMaxAnisotropy() });
-    s.fog = new THREE.Fog('#100604', 13, 40);
+    s.fog = new THREE.Fog('#100604', 18, 52);
 
     // a velvet table that melts into the dark at its edges (no hard rim against the background)
     const fade = canvasTexture(512, 512, (ctx) => {
@@ -430,6 +438,7 @@ export class CakeWorld {
     this.camera.aspect = w / h;
     this.portrait = w / h < 0.8;
     this.camera.fov = this.portrait ? 40 : 30;
+
     this.band = band ?? { top: h * 0.2, bottom: h * 0.86 };
     this.frameCake();
   }
@@ -508,6 +517,49 @@ export class CakeWorld {
     this.blow = level;
   }
 
+  /** A finger (or the mouse) is dragging across the room. */
+  dragStart() {
+    this.dragging = true;
+    this.yawVel = 0;
+    this.lastDrag = performance.now();
+  }
+
+  /** Dragged dx CSS pixels: a full screen-width drag turns the room about a third of the way round. */
+  dragBy(dx: number) {
+    const now = performance.now();
+    const dt = Math.max(0.008, (now - this.lastDrag) / 1000);
+    this.lastDrag = now;
+    const d = -dx * (2.1 / Math.max(320, Math.min(this.W, 900)));
+    this.yaw += d;
+    this.idle = 0;
+    // the speed of the last moments, for the glide after she lets go
+    this.yawVel = this.yawVel * 0.6 + (d / dt) * 0.4;
+  }
+
+  dragEnd() {
+    this.dragging = false;
+    this.idle = 0;
+    if (performance.now() - this.lastDrag > 90) this.yawVel = 0; // held still before letting go: no glide
+    this.yawVel = Math.max(-4, Math.min(4, this.yawVel));
+  }
+
+  /** The photo under a tap (its id), if the tap lands on an album and not on the cake in front of it. */
+  pickPhoto(clientX: number, clientY: number): string | null {
+    const room = this.room;
+    if (!room) return null;
+    const r = this.canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    this.camera.updateMatrixWorld();
+    this.ray.setFromCamera(ndc, this.camera);
+    const photo = this.ray.intersectObjects(room.pickables, false)[0];
+    if (!photo) return null;
+    // the cake, its table and the frame stand in front of the shelves: a tap on them isn't a tap on a photo
+    const front = this.scene.children.filter((o) => o !== room.group);
+    const block = this.ray.intersectObjects(front, true).find((h) => (h.object as THREE.Mesh).isMesh && h.object.visible);
+    if (block && block.distance < photo.distance) return null;
+    return (photo.object.userData.id as string) ?? null;
+  }
+
   /** Tap directly on a candle to blow just that one out. */
   tap(clientX: number, clientY: number) {
     const r = this.canvas.getBoundingClientRect();
@@ -556,9 +608,21 @@ export class CakeWorld {
   update(dt: number, realDt = dt) {
     this.t += dt;
     const t = this.t;
-    // slow cinematic drift
+    // where she has turned the room (a glide after a flick); left alone a while, it turns slowly by itself
+    if (!this.dragging) {
+      this.idle += dt;
+      const drift = this.idle > 7 ? 0.045 * Math.min(1, (this.idle - 7) / 3) : 0;
+      this.yawVel += (drift - this.yawVel) * (1 - Math.exp(-2.2 * dt));
+      this.yaw += this.yawVel * dt;
+      if (this.yaw > Math.PI) this.yaw -= Math.PI * 2;
+      else if (this.yaw < -Math.PI) this.yaw += Math.PI * 2;
+    }
     const d = this.frameD;
-    this.camera.position.set(this.target.x + Math.sin(t * 0.11) * 0.05 * d, this.target.y + Math.sin(this.elev) * d, this.target.z + Math.cos(this.elev) * d);
+    const ce = Math.cos(this.elev);
+    const sway = Math.sin(t * 0.11) * 0.05 * d;
+    const sy = Math.sin(this.yaw);
+    const cy = Math.cos(this.yaw);
+    this.camera.position.set(this.target.x + sy * ce * d + cy * sway, this.target.y + Math.sin(this.elev) * d, this.target.z + cy * ce * d - sy * sway);
     this.camera.lookAt(this.target);
 
     const b = this.blow;

@@ -28,12 +28,63 @@ const STACK = [
 type BgLayer = ChapterBackdrop;
 const bgFor = chapterBackdrop;
 
+/** One clip of a chapter's opening film: it fades in over the one before once it is really playing. */
+function SeqClip({ id, poster }: { id: string; poster: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [live, setLive] = useState(false);
+  const v = videoSource(id);
+  useEffect(() => {
+    ref.current?.play().catch(() => {});
+  }, []);
+  return (
+    <>
+      {poster && <img className="mem-bg-media" src={v.poster} alt="" style={{ objectPosition: v.position }} />}
+      <video
+        ref={ref}
+        className={`mem-bg-media mem-bg-video${live ? ' is-live' : ''}`}
+        src={v.src}
+        muted
+        loop
+        playsInline
+        autoPlay
+        preload="auto"
+        disablePictureInPicture
+        onPlaying={() => setLive(true)}
+        style={{ objectPosition: v.position }}
+      />
+    </>
+  );
+}
+
+/** A chapter's opening film: each clip until its second of the chapter's song, then the chapter's own clip. */
+function SeqBg({ layer }: { layer: BgLayer }) {
+  const seq = layer.seq!;
+  const clips = [...seq.map((q) => q.video), layer.video!];
+  const t0 = useRef(performance.now());
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    const at = () => {
+      const el = music.currentEl();
+      const t = el ? el.currentTime : (performance.now() - t0.current) / 1000;
+      const k = seq.findIndex((q) => t < q.until);
+      setIdx(k < 0 ? seq.length : k);
+    };
+    at();
+    const iv = window.setInterval(at, 100);
+    return () => clearInterval(iv);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layer.key]);
+  // the clip before stays underneath while the new one fades in over it; older ones are let go
+  return <>{clips.map((v, i) => (i === idx || i === idx - 1 ? <SeqClip key={v} id={v} poster={i === 0} /> : null))}</>;
+}
+
 function MemBg({ layer }: { layer: BgLayer }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [live, setLive] = useState(false);
   useEffect(() => {
     ref.current?.play().catch(() => {});
   }, [layer.key]);
+  if (layer.seq?.length && layer.video) return <SeqBg layer={layer} />;
   if (layer.video) {
     const v = videoSource(layer.video);
     return (
@@ -103,7 +154,7 @@ export default function MemoryScene({ next }: SceneProps) {
   const [top, setTop] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [flipping, setFlipping] = useState(false);
-  const [bgs, setBgs] = useState<[BgLayer, BgLayer | null]>([bgFor(0), null]);
+  const [bgs, setBgs] = useState<[BgLayer, BgLayer | null]>(() => [bgFor(ci), null]);
   const burnRef = useRef<HTMLDivElement>(null);
   const [bgFront, setBgFront] = useState(0);
   const stackRef = useRef<HTMLDivElement>(null);
