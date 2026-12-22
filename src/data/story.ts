@@ -27,7 +27,7 @@ export type MoodName =
   | 'night' | 'playful' | 'party' | 'festive' | 'tender' | 'nostalgic' | 'warm' | 'dreamy' | 'fun' | 'sneaky'
   | 'sweet' | 'romantic' | 'emotional' | 'letter' | 'book' | 'ending'
   | 'breeze' | 'welcome' | 'idhaya' | 'husband' | 'lovewords' | 'saltair' | 'maara' | 'oneyear' | 'anbil' | 'pardesi'
-  | 'rules' | 'unmask' | 'pavizha' | 'haiyo' | 'garden' | 'carrom';
+  | 'rules' | 'unmask' | 'pavizha' | 'haiyo' | 'garden' | 'carrom' | 'friendship' | 'front';
 
 export interface Chapter {
   id: string;
@@ -125,7 +125,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'red',
-    mood: 'welcome',
+    mood: 'carrom', // the carrom reel, as on 'Invites by day, carrom by night' (Ravi, 22 Dec)
     when: 'December 2024',
     title: 'Christmas in red',
     caption: 'Some colours just belong to some people.',
@@ -151,7 +151,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'office',
-    mood: 'fun',
+    mood: 'friendship', // FRIENDSHIP tha sothu namaku (Ravi, 22 Dec)
     when: '2024 to 2025',
     title: 'Office hours',
     caption: 'Deadlines, lift selfies, a balcony photoshoot, evenings on the steps and a whole gang.',

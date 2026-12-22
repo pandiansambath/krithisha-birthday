@@ -64,7 +64,7 @@ export function GateScene({ next, goto, onOpen, resume }: SceneProps & { onOpen:
 
   // the music waits for her first tap; ask for it now so that tap starts it
   useEffect(() => {
-    music.play('welcome', 3);
+    music.play('front', 3);
   }, []);
 
   // the present
@@ -145,13 +145,13 @@ export function GateScene({ next, goto, onOpen, resume }: SceneProps & { onOpen:
     if (!progress().firstReady) {
       setWaiting(true);
       audio.init();
-      music.play('welcome', 3);
+      music.play('front', 3);
       await whenFirstReady();
       setWaiting(false);
     }
     audio.init();
     music.preload();
-    music.play('welcome', 3);
+    music.play('front', 3);
     audio.chime();
     audio.whoosh(1.2);
     vibrate([20, 30, 60]);
@@ -194,7 +194,7 @@ export function GateScene({ next, goto, onOpen, resume }: SceneProps & { onOpen:
   const waitWithSound = () => {
     audio.init();
     music.preload();
-    music.play('welcome', 3);
+    music.play('front', 3);
     setSoundOn(true);
     vibrate(15);
   };

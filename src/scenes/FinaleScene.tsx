@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { usePending } from '../lib/progress';
 import gsap from 'gsap';
 import type { SceneProps } from '../App';
 import { audio, NOTE } from '../audio/engine';
@@ -56,6 +57,8 @@ export default function FinaleScene({ goto }: SceneProps) {
   const toolRef = useRef<Tool>('rocket');
   const root = useRef<HTMLElement>(null);
   phaseRef.current = phase;
+  // the top arrow would jump to the end photo: ask first while the fireworks and the song are still going
+  usePending(phase === 'show' || phase === 'future' ? content.ask.finale : null);
   toolRef.current = tool;
 
   const cue = (t: number, fn: () => void) => timers.current.push(window.setTimeout(fn, t * 1000));

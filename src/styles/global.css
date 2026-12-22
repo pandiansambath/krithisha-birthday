@@ -550,3 +550,64 @@ button {
 
 /* the film plays full screen: the page buttons step aside */
 .kb-film-open .page-nav { display: none; }
+
+/* "There's still more here": asked when the top arrow would skip a part she hasn't finished */
+.ask-next {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(6, 3, 5, 0.56);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: ask-in 0.25s ease-out;
+}
+.ask-next-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 26px 22px 20px;
+  border-radius: 18px;
+  background: rgba(30, 16, 22, 0.94);
+  border: 1px solid rgba(243, 217, 155, 0.24);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  color: var(--malli);
+}
+.ask-next-title {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.35rem, 5vw, 1.7rem);
+  line-height: 1.2;
+  color: var(--zari-light);
+}
+.ask-next-detail {
+  margin: 0 0 20px;
+  font-family: var(--sans);
+  font-size: var(--fs-m);
+  line-height: 1.45;
+  color: rgba(251, 246, 234, 0.86);
+}
+.ask-next-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ask-next-go {
+  opacity: 0.85;
+}
+@keyframes ask-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-next {
+    animation: none;
+  }
+}

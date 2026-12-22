@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePending } from '../lib/progress';
 import gsap from 'gsap';
 import type { SceneProps } from '../App';
 import { audio } from '../audio/engine';
 import { music } from '../audio/music';
-import { BlowDetector } from '../audio/mic';
 import { config } from '../config';
 import { content } from '../content';
 import { cakeFramePhoto, photo } from '../data/story';
@@ -18,18 +18,21 @@ import './wish.css';
 export default function WishScene({ next }: SceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const world = useRef<CakeWorld | null>(null);
-  const mic = useRef<BlowDetector | null>(null);
   const hold = useRef({ on: false, level: 0 });
   const [stage, setStage] = useState<'intro' | 'ready' | 'out'>('intro');
-  const [micState, setMicState] = useState<'idle' | 'asking' | 'on' | 'denied'>('idle');
-  const [level, setLevel] = useState(0);
+  usePending(stage === 'out' ? null : content.ask.wish);
   const root = useRef<HTMLElement>(null);
   const bokehRef = useRef<HTMLCanvasElement>(null);
   const resizeRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     resizeRef.current();
-  }, [stage, micState]);
+  }, [stage]);
+
+  // the finale's song is next: decode it now (if the letter didn't already), so the fireworks start on time
+  useEffect(() => {
+    music.prepare('gira-gira');
+  }, []);
 
   // everyone sings before she blows: Happy Birthday on piano, then a soft music box while she wishes
   useEffect(() => {
@@ -67,14 +70,11 @@ export default function WishScene({ next }: SceneProps) {
     };
     w.onAllOut = () => {
       setStage('out');
-      mic.current?.stop();
-      music.duck(false);
       music.stop(1.2);
       // a moment in the dark with the wish kural, then the sky lights up
       setTimeout(() => next({ color: '#000000', out: 0.6, in: 0.4 }), 6200);
     };
     let acc = 0;
-    let uiAcc = 0;
     let wall = performance.now();
     const stop = rafLoop((dt) => {
       const nowMs = performance.now();
@@ -82,21 +82,14 @@ export default function WishScene({ next }: SceneProps) {
       wall = nowMs;
       const h = hold.current;
       h.level += ((h.on ? 0.95 : 0) - h.level) * Math.min(1, dt * (h.on ? 7 : 4));
-      const m = mic.current ? mic.current.read() : 0;
-      const lv = Math.max(h.level, m);
-      w.setBlow(lv);
+      w.setBlow(h.level);
       w.update(dt, realDt);
       w.render();
       acc += dt;
       if (acc > 0.12) {
         acc = 0;
-        // the whoosh is for the hold button only: from the speaker it would feed back into the mic
+        // the breath you hear while the button is held
         audio.breath(h.level);
-      }
-      uiAcc += dt;
-      if (uiAcc > 0.08) {
-        uiAcc = 0;
-        setLevel(lv);
       }
     });
     if (flags.test) (window as unknown as { __cake: CakeWorld }).__cake = w;
@@ -108,27 +101,10 @@ export default function WishScene({ next }: SceneProps) {
       window.removeEventListener('resize', resize);
       window.removeEventListener('resize', onBokehResize);
       bokeh.stop();
-      mic.current?.stop();
-      music.duck(false);
       w.dispose();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const startMic = async () => {
-    audio.init();
-    setMicState('asking');
-    const d = new BlowDetector();
-    const ok = await d.start();
-    if (ok) {
-      mic.current = d;
-      // the room goes quiet for the wish: the music drops almost to silence while we listen, so the speaker
-      // can't put the candles out by itself (it comes back when they're out)
-      music.duck(true, 0.035);
-      if (flags.test) (window as unknown as { __mic: BlowDetector }).__mic = d;
-      setMicState('on');
-    } else setMicState('denied');
-  };
 
   const holdOn = (e: React.PointerEvent) => {
     e.preventDefault();
@@ -156,25 +132,7 @@ export default function WishScene({ next }: SceneProps) {
         </div>
       )}
       <div className="wish-controls" onPointerDown={(e) => e.stopPropagation()}>
-        {micState === 'on' ? (
-          <p className="wish-listening">
-            <span className="wish-meter" style={{ '--lv': level } as React.CSSProperties} />
-            {content.wish.listening}
-          </p>
-        ) : micState === 'denied' ? (
-          <p className="quiet wish-nomic">{content.wish.noMic}</p>
-        ) : (
-          BlowDetector.supported() && (
-            <button className="btn btn-solid" onClick={startMic} disabled={micState === 'asking'}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-                <rect x="9" y="3" width="6" height="11" rx="3" />
-                <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
-              </svg>
-              {content.wish.mic}
-            </button>
-          )
-        )}
-        <button className="btn wish-hold" onPointerDown={holdOn} onPointerUp={holdOff} onPointerCancel={holdOff} onPointerLeave={holdOff} onContextMenu={(e) => e.preventDefault()}>
+        <button className="btn btn-solid wish-hold" onPointerDown={holdOn} onPointerUp={holdOff} onPointerCancel={holdOff} onPointerLeave={holdOff} onContextMenu={(e) => e.preventDefault()}>
           {content.wish.hold}
         </button>
       </div>

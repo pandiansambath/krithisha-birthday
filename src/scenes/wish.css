@@ -86,37 +86,6 @@
 .wish-hold:active {
   background: rgba(255, 190, 110, 0.28);
 }
-.wish-listening {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  color: rgba(255, 236, 214, 0.9);
-}
-.wish-meter {
-  --lv: 0;
-  position: relative;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 214, 150, 0.7);
-}
-.wish-meter::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border-radius: 50%;
-  background: #ffcf7a;
-  transform: scale(calc(0.15 + var(--lv) * 0.85));
-  transition: transform 0.08s linear;
-  box-shadow: 0 0 calc(var(--lv) * 18px) rgba(255, 190, 100, 0.9);
-}
-.wish-nomic {
-  margin: 0;
-  max-width: 30ch;
-  text-align: center;
-}
-
 .wish-kural {
   position: absolute;
   left: 0;

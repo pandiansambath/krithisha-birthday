@@ -4,10 +4,11 @@
 import fs from 'node:fs/promises';
 import fss from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url'; // (a plain URL pathname breaks on Windows: /C:/…)
 import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rawDir = path.join(root, 'photos-raw');
 const outDir = path.join(root, 'public', 'photos');
 const manifestPath = path.join(root, 'src', 'data', 'photos.generated.json');

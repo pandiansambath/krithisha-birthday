@@ -140,11 +140,8 @@ export const content = {
 
   wish: {
     title: 'Make a wish.',
-    sub: 'Close your eyes for a second. Then say “Happy birthday!” out loud, and watch the candles.',
-    mic: 'Turn on the mic',
+    sub: 'Close your eyes and make a wish. Then hold the button and blow out the candles.',
     hold: 'Hold to blow',
-    listening: 'Say “Happy birthday!” out loud (or blow)',
-    noMic: 'The mic isn’t available here. Hold the button, or tap each flame.',
   },
 
   finale: {
@@ -161,6 +158,26 @@ export const content = {
     back: 'Back a page',
     again: 'This page again',
     next: 'Next page',
+  },
+  // asked when the top arrow would skip a part she hasn't finished
+  ask: {
+    stay: 'Stay and keep exploring',
+    go: (next: string) => `Skip to ${next}`,
+    names: { memories: 'your memories', book: 'the memory book', littleone: 'the next part', letter: 'the letter', wish: 'the cake', finale: 'the finale' } as Record<string, string | undefined>,
+    balloons: (left: number) => ({
+      title: 'There’s still more here',
+      detail: `${left} ${left === 1 ? 'letter is' : 'letters are'} still waiting to be popped, and there’s a photo inside each one.`,
+    }),
+    memories: (seen: number, total: number) => ({
+      title: 'There’s still more to see',
+      detail: `You’ve seen ${seen} of ${total} memories. ${total - seen} more ${total - seen === 1 ? 'is' : 'are'} waiting for you.`,
+    }),
+    book: { title: 'The book is still opening', detail: 'Give it a moment: it opens by itself, and its pages turn with the music.' },
+    littleone: { title: 'This page isn’t finished yet', detail: 'Stay a few more seconds, there’s more coming.' },
+    letterSealed: { title: 'There’s a letter here for you', detail: 'Tap the seal and let it write itself to the song.' },
+    letterWriting: { title: 'The letter is still writing itself', detail: 'Stay till the last line.' },
+    wish: { title: 'The candles are still lit', detail: 'Make a wish, then hold the button to blow them out.' },
+    finale: { title: 'The fireworks are still going', detail: 'Stay till the song ends. Something is waiting for you at the end.', go: 'Skip to the end' },
   },
 
   future: {

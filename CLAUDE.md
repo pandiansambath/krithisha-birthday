@@ -36,7 +36,7 @@ Read and follow these. They are part of this file:
 7. **GitHub**: follow docs/GITHUB.md (new **private** repo, verify no media is staged, push).
 8. **Deploy**: `./scripts/deploy.sh` (or `.\scripts\deploy.ps1` on Windows). Open the printed URL on a phone.
 9. **Verify on the live URL** (checklist in docs/AWS_DEPLOY.md): countdown shows, `?preview` walks the story,
-   the mic works on the cake over https (say "Happy birthday!"), the film plays at the end.
+   the cake's candles go out while the button is held, the film plays at the end.
 
 ## Where things live
 
@@ -52,8 +52,10 @@ Read and follow these. They are part of this file:
 | Scene order and per-scene backgrounds | `src/data/looks.ts` (`ORDER`, `LOOKS`, `CHAPTER_VIDEO`) |
 | Each scene | `src/scenes/*Scene.tsx` (+ `.css`) |
 | 3D: gift box, padlock, balloons, cake, memory book | `src/three/*.ts` |
-| Mic blow detection | `src/audio/mic.ts` |
+| Mic blow detection (not used now: the cake is hold-to-blow) | `src/audio/mic.ts` |
 | Music moods, the songs (which page plays which) and the Gira Gira finale | `src/audio/music.ts` (`TRACK_FOR`) |
+| Songs a page keeps time with (book, letter, desk story, finale): played from memory, never stalled by a busy page | `src/audio/music.ts` (`MemoryPlayer`, `music.song`, `music.prepare`) |
+| "There's still more here": the question when the top › arrow would skip an unfinished page | `src/lib/progress.ts` (`usePending`), `src/components/AskNext.tsx`, words in `src/content.ts` (`ask`) |
 | Song cuts, fades and sync marks | `assets.config.json` → `songs.list` → `npm run assets music` |
 | What the front page downloads before she goes in | `src/lib/plan.ts` (order) and `src/lib/assets.ts` (the downloader) |
 | The birthday film (optional re-render) | `scripts/film/` (docs/LOCAL_SETUP.md, "The film") |
@@ -65,14 +67,14 @@ Read and follow these. They are part of this file:
 The story runs as one day, midnight to midnight; every chapter's video is lit by its hour.
 
 `gate` (moon over the city, a moving time-lapse on phones too: their cut slides with the moon; 3D gift box,
-split-flap countdown board, hint cards; With Love starts on her first tap; everything the first pages need downloads
+split-flap countdown board, hint cards; the front page's own reel (ReelAudio-73225) starts on her first tap, and With Love takes over on 'Is it you?' and the lock; everything the first pages need downloads
 here before she goes in, the rest keeps downloading while she plays) → `intro` ("Is it you?": clouds racing over the
 Milky Way and a lake) → `lock` (3D brass padlock, PIN 2312, the night sky streaming past an old tree) → `date`
 (23 / DECEMBER / 2026 slam) → `kural` (a palm leaf by a real diya) → `balloons` (branches against a blue sky; nine foil
 letters K-R-I-T-H-I-S-H-A rise, and each one she pops bursts into a photo that flies into its slot in the KRITHISHA
 tray) → `memories` (23 chapters; Idhaya on the first two, Pavizha Mazha on Diwali glow, Maanja on Rule no. 1
 carrying on into Rule no. 2, With
-Love on Little hands and Christmas in red, One year ago today on its reel, the love-in-every-language song on Nine poses where the takes flip on its beat, Maara on Pink, then
+Love on Little hands, the carrom reel on Christmas in red (and again on Invites by day), FRIENDSHIP tha sothu namaku on Office hours, One year ago today on its reel, the love-in-every-language song on Nine poses where the takes flip on its beat, Maara on Pink, then
 yellow carrying on into Golden hour on campus, Pardesi on The bird whisperer, Anbil Avan (Kalla Nikkiriye) on
 Sunflower morning, Maanja on Operation Unmask, the Anisha theme on Salt air, a reel (ReelAudio-56688) on Invites by day, the
 husband song on And then, forever, Haiyo Haiyo on The little couple and The desk garden, where the "mission
@@ -82,7 +84,7 @@ drop; then "Look through the pages" turns them one by one) → `littleone` (empl
 sunset, Irugapattru) → `letter` (tap the seal: the music before fades while the envelope opens, Yaara Ezhuthiyatho rises
 once the letter is open, the letter writes itself on its phrases, and the song plays on for as long as she stays) →
 `wish` (a candlelit room lined with bookcases, every photo an album on the shelves, string lights; the cake rises from
-the bottom of the screen; she says "Happy birthday!" out loud, or blows, or holds the button, and the candles go out)
+the bottom of the screen; she holds the button (or taps a flame) and the candles go out)
 → `finale` (Gira Gira, part 1 and part 2, under the whole firework show and the wishes; Senjudare rises 2.5 s before
 her yellow-dress photo; crackers, credits, the film).
 
@@ -94,7 +96,7 @@ Every page has Back / Again / Next at the top left, and a reload offers "Continu
 **What changed on 22 Dec** is listed file by file in `ins.md` (inside the zip).
 
 Deep link any scene while testing: `/?preview&scene=wish`. Add `&test` to expose test hooks
-(`window.__cake`, `window.__mic`, `window.__song`, `window.__gift`, `window.__lock`, `window.__riffle`, `window.__world`,
+(`window.__cake`, `window.__song`, `window.__gift`, `window.__lock`, `window.__riffle`, `window.__world`,
 `window.__bday.music`), and
 `&ch=<chapter id>` to open the memories on one chapter (`/?preview&scene=memories&test&ch=flowers`).
 

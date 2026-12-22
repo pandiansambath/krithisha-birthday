@@ -378,7 +378,7 @@
  ],
  "finaleSong": {
   "id": "gira-gira",
-  "_about": "The fireworks page's song: '1-specially-for-firework-page-Gira Gira' (part 1) for the fireworks, then part 2 carries on under the wishes, as Ravi asked (Gira Gira for the whole firework part). Fades in over 1.4 s and out over its last 2.5 s; Senjudare rises in those 2.5 s and her photo appears as Gira Gira ends.",
+  "_about": "The fireworks page's song: '1-specially-for-firework-page-Gira Gira' (part 1) for the fireworks, then part 2 carries on under the wishes, as Ravi asked (Gira Gira for the whole firework part). Part 1 is cut at 23.298 s (its tail after the last strong beat at 22.676), so part 2's first beat (0.068 s into it) lands one beat later, at 23.346 s: the wishes start on it. Fades in over 1.4 s and out over its last 2.5 s; Senjudare rises in those 2.5 s and her photo appears as Gira Gira ends.",
   "parts": [
    "music/gira-gira-part1.mp3",
    "music/gira-gira-part2.mp3"
@@ -388,7 +388,18 @@
   "fadeOut": 2.5,
   "hit": 0.78,
   "climax": 15.964,
-  "future": 23.5
+  "future": 23.346,
+  "cuts": [
+   [
+    0,
+    23.298
+   ],
+   [
+    0,
+    null
+   ]
+  ],
+  "x": 0.04
  },
  "videos": {
   "_about": "Every clip the site plays. Raw files live in assets-raw/videos/ (unzip trees-swaying.zip, your-keyword-videos-part1.zip and your-keyword-videos-part2.zip there, each into a folder of the same name). `npm run assets videos` makes public/video/<id>.mp4 (landscape) and <id>-p.mp4 (portrait crop for phones) plus posters. start/dur are seconds of the original; loop: xfade | pingpong | none; focal: where the phone crop centres.",
@@ -715,6 +726,29 @@
  "songs": {
   "_about": "Ravi's Tamil songs (musics.zip, 21 Dec). Raw files in assets-raw/music/songs/. Each is cut into `segments` (seconds of the original, joined with a 40 ms crossfade, bar-aligned where there are two), faded, and levelled to `lufs`. `marks` are moments in the finished file that a page syncs to. `npm run assets -- music` writes public/audio/tracks/<id>.mp3 and the beat map in src/data/music.generated.json.",
   "list": [
+   {
+    "id": "front-reel",
+    "src": "music/songs/front-reel.mp3",
+    "segments": [
+     [
+      0,
+      12.569
+     ],
+     [
+      3.984,
+      12.569
+     ],
+     [
+      3.984,
+      14.471
+     ]
+    ],
+    "fadeIn": 0.8,
+    "fadeOut": 1.8,
+    "lufs": -17,
+    "use": "the front page (countdown and gift): ReelAudio-73225. Its four bars once more, joins on the beat (112 bpm, loop 3.984 to 12.569). 'Is it you?' and the lock keep With Love",
+    "credit": "Front page (reel)"
+   },
    {
     "id": "with-love",
     "src": "music/songs/with-love-theme.mp3",
@@ -1071,7 +1105,7 @@
     "segments": [
      [
       0,
-      18.62
+      18.633
      ]
     ],
     "fadeIn": 0.05,
@@ -1151,6 +1185,29 @@
     "lufs": -17,
     "use": "memories: 'Invites by day, carrom by night' (ReelAudio-56688). Its four bars once more, joins on the beat",
     "credit": "Invites by day (reel)"
+   },
+   {
+    "id": "friendship",
+    "src": "music/songs/friendship.mp3",
+    "segments": [
+     [
+      0,
+      9.392
+     ],
+     [
+      1.712,
+      9.392
+     ],
+     [
+      1.712,
+      17.789
+     ]
+    ],
+    "fadeIn": 0.8,
+    "fadeOut": 1.8,
+    "lufs": -17,
+    "use": "memories: 'Office hours' (FRIENDSHIP tha sothu namaku, a reel). Its four bars once more, joins on the beat (125 bpm, loop 1.712 to 9.392)",
+    "credit": "Office hours (reel)"
    }
   ]
  }

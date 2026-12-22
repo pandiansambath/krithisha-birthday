@@ -43,7 +43,9 @@ const TRACK_FOR: Partial<Record<MoodName, string>> = {
   rules: 'maanja-rules', // 'Rule no. 1' carrying on into 'Rule no. 2'
   unmask: 'maanja-unmask', // 'Operation Unmask'
   pavizha: 'pavizha-mazha', // 'Diwali glow'
-  carrom: 'carrom-reel', // 'Invites by day, carrom by night'
+  carrom: 'carrom-reel', // 'Christmas in red' and 'Invites by day, carrom by night'
+  friendship: 'friendship', // 'Office hours'
+  front: 'front-reel', // the front page (countdown and gift); 'Is it you?' and the lock keep With Love
   haiyo: 'haiyo-haiyo', // 'The little couple'
   garden: 'haiyo-desk', // 'The desk garden'
   night: 'music-box',
@@ -181,7 +183,7 @@ interface Mood {
   gain: number;
 }
 
-const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending' | 'breeze' | 'welcome' | 'idhaya' | 'husband' | 'lovewords' | 'saltair' | 'maara' | 'oneyear' | 'anbil' | 'pardesi' | 'rules' | 'unmask' | 'pavizha' | 'haiyo' | 'garden' | 'carrom'>, Mood> = {
+const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending' | 'breeze' | 'welcome' | 'idhaya' | 'husband' | 'lovewords' | 'saltair' | 'maara' | 'oneyear' | 'anbil' | 'pardesi' | 'rules' | 'unmask' | 'pavizha' | 'haiyo' | 'garden' | 'carrom' | 'friendship' | 'front'>, Mood> = {
   night: {
     bpm: 54, meter: 4, key: 62, scale: 'major', prog: [0, 3, 5, 3], reverb: 0.75, gain: 0.85,
     layers: [
@@ -291,7 +293,7 @@ const MOODS_BASE: Record<Exclude<MoodName, 'party' | 'book' | 'ending' | 'breeze
   },
 };
 
-const MOODS: Record<MoodName, Mood> = { ...MOODS_BASE, party: MOODS_BASE.playful, book: MOODS_BASE.nostalgic, ending: MOODS_BASE.romantic, breeze: MOODS_BASE.nostalgic, welcome: MOODS_BASE.night, idhaya: MOODS_BASE.playful, husband: MOODS_BASE.romantic, lovewords: MOODS_BASE.playful, saltair: MOODS_BASE.warm, maara: MOODS_BASE.dreamy, oneyear: MOODS_BASE.nostalgic, anbil: MOODS_BASE.romantic, pardesi: MOODS_BASE.playful, rules: MOODS_BASE.playful, unmask: MOODS_BASE.sneaky, pavizha: MOODS_BASE.festive, haiyo: MOODS_BASE.sweet, garden: MOODS_BASE.tender, carrom: MOODS_BASE.festive };
+const MOODS: Record<MoodName, Mood> = { ...MOODS_BASE, party: MOODS_BASE.playful, book: MOODS_BASE.nostalgic, ending: MOODS_BASE.romantic, breeze: MOODS_BASE.nostalgic, welcome: MOODS_BASE.night, idhaya: MOODS_BASE.playful, husband: MOODS_BASE.romantic, lovewords: MOODS_BASE.playful, saltair: MOODS_BASE.warm, maara: MOODS_BASE.dreamy, oneyear: MOODS_BASE.nostalgic, anbil: MOODS_BASE.romantic, pardesi: MOODS_BASE.playful, rules: MOODS_BASE.playful, unmask: MOODS_BASE.sneaky, pavizha: MOODS_BASE.festive, haiyo: MOODS_BASE.sweet, garden: MOODS_BASE.tender, carrom: MOODS_BASE.festive, friendship: MOODS_BASE.playful, front: MOODS_BASE.festive };
 
 // ── melody writer ───────────────────────────────────────────
 const RHYTHMS: Record<3 | 4, Record<'sparse' | 'medium' | 'busy', number[][]>> = {
@@ -549,35 +551,311 @@ class Track {
   }
 }
 
+/** What a page reads from a song it keeps time with: an <audio> element, or the in-memory player below. */
+export interface SongClock {
+  currentTime: number;
+  readonly duration: number;
+  readonly paused: boolean;
+  readonly ended: boolean;
+  readonly error: unknown;
+  loop: boolean;
+  addEventListener(type: 'ended', fn: () => void): void;
+  removeEventListener(type: 'ended', fn: () => void): void;
+}
+
+/**
+ * A song played from memory: decoded once into a buffer and played by the sound card's own thread.
+ * An <audio> element decodes as it goes, and a page busy with 3D pages or fireworks can starve it for a moment:
+ * the song stops dead for a second or two, then picks up again (Ravi heard it as the book opened, on a laptop).
+ * Nothing on the page can stall a buffer. The pages that keep time with a song (the book, the letter, the desk
+ * story, the finale) play theirs this way; the chapter music stays on elements (long songs, little to sync).
+ */
+class MemoryPlayer implements SongClock {
+  /** called when the sound actually starts (after decoding, if play() came first) */
+  onBegin: (() => void) | null = null;
+  private buf: AudioBuffer | null = null;
+  private loading = false;
+  private ctx: AudioContext | null = null;
+  private out: AudioNode | null = null;
+  private src: AudioBufferSourceNode | null = null;
+  private env: GainNode | null = null;
+  private at = 0; // context time at which position 0 was (would have been) rendered
+  private pos = 0; // the position while stopped
+  private want = false; // play() asked while still decoding
+  private looping = false;
+  private done = false;
+  private err: unknown = null;
+  private fns = new Set<() => void>();
+  private dropTimer = 0;
+  private lastT = 0;
+  /** the position was set to line up with a picture (the desk story's clip): be *heard* there, not just sent there */
+  private align = false;
+  /** if this browser can't decode the file, the song streams from an element after all */
+  private fb: HTMLAudioElement | null = null;
+
+  constructor(private url: string, private dur: number) {}
+
+  get duration() {
+    if (this.fb) return this.fb.duration || this.dur;
+    return this.buf?.duration ?? this.dur;
+  }
+  get paused() {
+    return this.fb ? this.fb.paused : !this.src;
+  }
+  get ended() {
+    return this.fb ? this.fb.ended : this.done;
+  }
+  get error() {
+    return this.fb ? this.fb.error : this.err;
+  }
+  get loop() {
+    return this.looping;
+  }
+  set loop(v: boolean) {
+    this.looping = v;
+    if (this.src) this.src.loop = v;
+    if (this.fb) this.fb.loop = v;
+  }
+  /** The position being heard, on a smooth clock (the sound card's own clock moves in steps of up to ~40 ms). */
+  get currentTime() {
+    if (this.fb) return this.fb.currentTime;
+    if (!this.src || !this.ctx) return this.pos;
+    // (just after a start, what's heard is still a few milliseconds behind: hold at the start until it arrives)
+    let t = Math.max(0, this.heard() - this.at);
+    t = this.looping ? t % this.duration : Math.min(t, this.duration);
+    // never step backwards between two looks (except round a loop)
+    if (!this.looping && t < this.lastT && this.lastT - t < 0.08) t = this.lastT;
+    this.lastT = t;
+    return t;
+  }
+  set currentTime(t: number) {
+    if (this.fb) {
+      try {
+        this.fb.currentTime = t;
+      } catch {
+        /* not seekable yet */
+      }
+      return;
+    }
+    const was = !!this.src;
+    if (was) this.halt(true);
+    this.pos = Math.min(Math.max(0, t), Math.max(0, this.duration - 0.01));
+    this.align = this.pos > 0;
+    this.done = false;
+    this.lastT = 0;
+    if (was) this.begin();
+  }
+  addEventListener(_type: 'ended', fn: () => void) {
+    this.fns.add(fn);
+  }
+  removeEventListener(_type: 'ended', fn: () => void) {
+    this.fns.delete(fn);
+  }
+
+  connect(ctx: AudioContext, out: AudioNode) {
+    this.ctx = ctx;
+    this.out = out;
+  }
+
+  /** Fetch and decode now: the copy the front page downloaded, or (with `force`) the network. */
+  prepare(force = false) {
+    clearTimeout(this.dropTimer);
+    if (this.buf || this.loading || this.fb) return;
+    const ctx = audio.context;
+    if (!ctx || (!force && !assetReady(this.url))) return;
+    this.loading = true;
+    this.err = null;
+    fetch(assetUrl(this.url))
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.arrayBuffer();
+      })
+      .then((a) => new Promise<AudioBuffer>((res, rej) => ctx.decodeAudioData(a, res, rej)))
+      .then((b) => {
+        this.buf = b;
+      })
+      .catch((e) => {
+        this.err = e ?? new Error('could not decode');
+        this.fallback();
+      })
+      .finally(() => {
+        this.loading = false;
+        if (this.want && !this.src) this.play();
+      });
+  }
+
+  play() {
+    this.want = true;
+    clearTimeout(this.dropTimer);
+    if (this.fb) {
+      this.fb.play().catch(() => {});
+      this.onBegin?.();
+      return;
+    }
+    if (this.src) return;
+    if (!this.buf) this.prepare(true);
+    else this.begin();
+  }
+
+  pause() {
+    this.want = false;
+    if (this.fb) {
+      this.fb.pause();
+      return;
+    }
+    if (this.src) {
+      this.pos = this.rendered();
+      this.halt(false);
+    }
+    this.align = false; // a resume carries on from what was already sent to the speakers
+    // let the decoded song go a while after it stops (it decodes again if its page comes back)
+    clearTimeout(this.dropTimer);
+    this.dropTimer = window.setTimeout(() => {
+      if (!this.src && !this.want) this.buf = null;
+    }, 45000);
+  }
+
+  private fallback() {
+    if (this.fb || !this.ctx || !this.out) return;
+    const a = new Audio();
+    a.preload = 'auto';
+    a.crossOrigin = 'anonymous';
+    a.loop = this.looping;
+    a.src = assetUrl(this.url);
+    try {
+      a.currentTime = this.pos;
+    } catch {
+      /* it starts from the top */
+    }
+    this.ctx.createMediaElementSource(a).connect(this.out);
+    a.addEventListener('ended', () => this.fns.forEach((f) => f()));
+    this.fb = a;
+  }
+
+  private begin() {
+    const ctx = this.ctx;
+    if (!this.buf || !ctx || !this.out || this.src) return;
+    if (this.pos >= this.buf.duration - 0.01) this.pos = 0;
+    const env = ctx.createGain();
+    const s = ctx.createBufferSource();
+    s.buffer = this.buf;
+    s.loop = this.looping;
+    s.connect(env).connect(this.out);
+    const now = ctx.currentTime;
+    // lining up with a picture: start ahead by what the speakers lag behind, so it's heard in step with it
+    const lat = this.align ? Math.min(0.25, Math.max(0, now - this.heard())) : 0;
+    let off = this.pos + lat;
+    off = this.looping ? off % this.buf.duration : Math.min(off, this.buf.duration - 0.01);
+    // a few milliseconds' rise, so a jump to a new place (a resync) never clicks
+    env.gain.setValueAtTime(0, now);
+    env.gain.linearRampToValueAtTime(1, now + 0.012);
+    s.onended = () => {
+      if (this.src !== s) return; // stopped on purpose (a pause, a jump)
+      this.src = null;
+      this.env = null;
+      this.pos = this.buf?.duration ?? this.dur;
+      this.done = true;
+      this.want = false;
+      env.disconnect();
+      this.fns.forEach((f) => f());
+    };
+    s.start(now, off);
+    this.at = now - off; // what plays at context time c is position c - at; what's heard now is heard() - at
+    this.src = s;
+    this.env = env;
+    this.done = false;
+    this.lastT = 0;
+    this.onBegin?.();
+  }
+
+  private halt(soft: boolean) {
+    const s = this.src;
+    const env = this.env;
+    if (!s || !this.ctx) return;
+    this.src = null;
+    this.env = null;
+    s.onended = null;
+    const now = this.ctx.currentTime;
+    try {
+      if (soft && env) {
+        env.gain.cancelScheduledValues(now);
+        env.gain.setValueAtTime(env.gain.value, now);
+        env.gain.linearRampToValueAtTime(0, now + 0.012);
+        s.stop(now + 0.02);
+        window.setTimeout(() => env.disconnect(), 120);
+      } else {
+        s.stop();
+        env?.disconnect();
+      }
+    } catch {
+      /* already stopped */
+    }
+  }
+
+  /** The position being rendered now (where a pause leaves off). */
+  private rendered() {
+    const ctx = this.ctx!;
+    const t = ctx.currentTime - this.at;
+    return this.looping ? t % this.duration : Math.min(Math.max(t, 0), this.duration);
+  }
+
+  /** The context time being heard right now, interpolated between the sound card's updates. */
+  private heard() {
+    const ctx = this.ctx!;
+    const now = performance.now();
+    const ts = typeof ctx.getOutputTimestamp === 'function' ? ctx.getOutputTimestamp() : null;
+    if (ts && ts.performanceTime && ts.contextTime) {
+      const t = ts.contextTime + (now - ts.performanceTime) / 1000;
+      // trust it only while it agrees with the context clock (some browsers report stale stamps)
+      if (t <= ctx.currentTime + 0.06 && t >= ctx.currentTime - 0.5) return t;
+    }
+    return ctx.currentTime;
+  }
+}
+
 /** A recorded track routed through Web Audio (so fades work on iPhone too). It remembers where it paused. */
 class RealTrack {
-  readonly el: HTMLAudioElement;
+  readonly el: SongClock;
+  private media: HTMLAudioElement | null = null;
+  readonly mem: MemoryPlayer | null = null;
   private out: GainNode | null = null;
   private stopTimer = 0;
-  constructor(readonly id: string, private url: string, loop = true, private level = 0.9) {
-    // the file is attached when it's first needed: by then it is usually the copy the front page downloaded
-    this.el = new Audio();
-    this.el.preload = 'auto';
-    this.el.loop = loop;
-    this.el.crossOrigin = 'anonymous';
+  /** a fade asked for while the in-memory song was still decoding: it runs when the sound really starts */
+  private held: { fade: number; soft: boolean } | null = null;
+  constructor(readonly id: string, private url: string, loop = true, public level = 0.9, memory: { duration: number } | null = null) {
+    if (memory) {
+      const m = new MemoryPlayer(url, memory.duration);
+      m.loop = loop;
+      m.onBegin = () => this.onBegin();
+      this.mem = m;
+      this.el = m;
+    } else {
+      // the file is attached when it's first needed: by then it is usually the copy the front page downloaded
+      const a = new Audio();
+      a.preload = 'auto';
+      a.loop = loop;
+      a.crossOrigin = 'anonymous';
+      this.media = a;
+      this.el = a;
+    }
     if (assetReady(url)) this.attach();
   }
-  /** Give the element its file (once): the downloaded copy, or the network if it hasn't arrived. */
+  /** Give the element its file (once), or start decoding the in-memory song. */
   attach() {
-    if (!this.el.getAttribute('src')) this.el.src = assetUrl(this.url);
+    if (this.media) {
+      if (!this.media.getAttribute('src')) this.media.src = assetUrl(this.url);
+    } else this.mem?.prepare();
   }
   private wire(ctx: AudioContext) {
     if (this.out) return this.out;
     this.out = ctx.createGain();
     this.out.gain.value = 0.0001;
-    ctx.createMediaElementSource(this.el).connect(this.out);
+    if (this.media) ctx.createMediaElementSource(this.media).connect(this.out);
+    else this.mem?.connect(ctx, this.out);
     this.out.connect(audio.musicBus());
     return this.out;
   }
-  /** `soft`: rise from silence on a straight line (an audible fade-in), instead of easing on from where it is. */
-  fadeIn(ctx: AudioContext, fade: number, from?: number, soft = false) {
-    const g = this.wire(ctx);
-    clearTimeout(this.stopTimer);
+  private ramp(ctx: AudioContext, g: GainNode, fade: number, soft: boolean) {
     const t = ctx.currentTime;
     g.gain.cancelScheduledValues(t);
     if (soft) {
@@ -587,6 +865,18 @@ class RealTrack {
       g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t);
       g.gain.exponentialRampToValueAtTime(this.level, t + Math.max(0.02, fade));
     }
+  }
+  private onBegin() {
+    const ctx = audio.context;
+    if (!ctx || !this.out || !this.held) return;
+    const { fade, soft } = this.held;
+    this.held = null;
+    this.ramp(ctx, this.out, fade, soft);
+  }
+  /** `soft`: rise from silence on a straight line (an audible fade-in), instead of easing on from where it is. */
+  fadeIn(ctx: AudioContext, fade: number, from?: number, soft = false) {
+    const g = this.wire(ctx);
+    clearTimeout(this.stopTimer);
     this.attach();
     if (this.el.ended) this.el.currentTime = 0;
     if (from !== undefined) {
@@ -596,9 +886,20 @@ class RealTrack {
         /* not seekable yet: it plays from wherever it is */
       }
     }
-    this.el.play().catch(() => {});
+    if (this.mem && this.mem.paused) {
+      // the in-memory song starts once it's decoded: the fade waits for it, so it's heard whole
+      const t = ctx.currentTime;
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(0.0001, t);
+      this.held = { fade, soft };
+      this.mem.play();
+    } else {
+      this.ramp(ctx, g, fade, soft);
+      if (this.media) this.media.play().catch(() => {});
+    }
   }
   fadeOut(ctx: AudioContext, fade: number) {
+    this.held = null;
     const g = this.out;
     if (!g) return;
     const t = ctx.currentTime;
@@ -606,16 +907,16 @@ class RealTrack {
     g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.02, fade));
     clearTimeout(this.stopTimer);
-    this.stopTimer = window.setTimeout(() => this.el.pause(), (fade + 0.15) * 1000);
+    this.stopTimer = window.setTimeout(() => (this.media ? this.media.pause() : this.mem?.pause()), (fade + 0.15) * 1000);
   }
 }
 
 const MUSIC_LEVEL = 0.88;
 /** Tracks that begin again from the top when a page brings them back (their intros matter). */
-const FROM_TOP = new Set(['with-love', 'husband-song', 'idhaya', 'love-languages', 'anisha-theme', 'maara', 'one-year-ago', 'anbil-avan', 'pardesi', 'maanja-rules', 'maanja-unmask', 'pavizha-mazha', 'haiyo-haiyo', 'haiyo-desk', 'carrom-reel']);
+const FROM_TOP = new Set(['with-love', 'husband-song', 'idhaya', 'love-languages', 'anisha-theme', 'maara', 'one-year-ago', 'anbil-avan', 'pardesi', 'maanja-rules', 'maanja-unmask', 'pavizha-mazha', 'haiyo-haiyo', 'haiyo-desk', 'carrom-reel', 'friendship', 'front-reel']);
 
 export interface SongHandle {
-  el: HTMLAudioElement;
+  el: SongClock;
   info: TrackInfo;
   start: (fade?: number, from?: number, soft?: boolean) => void;
   stop: (fade: number) => void;
@@ -625,6 +926,8 @@ class Music {
   private samplers: Record<InstName, Sampler> | null = null;
   private current: Track | null = null;
   private real = new Map<string, RealTrack>();
+  /** the songs pages keep time with, played from memory (see MemoryPlayer) */
+  private mem = new Map<string, RealTrack>();
   private currentReal: RealTrack | null = null;
   private currentMood: MoodName | null = null;
   private pending: { mood: MoodName; fade: number } | null = null;
@@ -655,6 +958,23 @@ class Music {
     return id && TRACKS[id] ? { id, src: TRACKS[id].src } : null;
   }
 
+  private memTrack(id: string, info: TrackInfo, level: number) {
+    let t = this.mem.get(id);
+    if (!t) {
+      t = new RealTrack(id, info.src, false, level, { duration: info.duration });
+      this.mem.set(id, t);
+    }
+    t.level = level;
+    return t;
+  }
+
+  /** Decode a song a page will keep time with, a page or two ahead, so it starts the moment its page does. */
+  prepare(id: string) {
+    const info = TRACKS[id];
+    if (!info || !audio.context) return;
+    this.memTrack(id, info, id === 'gira-gira' ? 0.82 : 0.9).mem?.prepare();
+  }
+
   private realTrack(id: string, src: string, loop = true, level = 0.9) {
     let t = this.real.get(id);
     if (!t) {
@@ -672,7 +992,7 @@ class Music {
     const info = TRACKS[id];
     const ctx = audio.context;
     if (!info || !ctx) return null;
-    const t = this.realTrack(id, info.src, false, level);
+    const t = this.memTrack(id, info, level);
     return {
       el: t.el,
       info,
@@ -748,12 +1068,11 @@ class Music {
    * The finale song, joined from the three Gira Gira parts. Returns a handle whose `el.currentTime`
    * drives the beat-synced fireworks.
    */
-  finaleSong(): { el: HTMLAudioElement; info: TrackInfo; start: () => void; stop: (fade: number) => void } | null {
+  finaleSong(): { el: SongClock; info: TrackInfo; start: () => void; stop: (fade: number) => void } | null {
     const info = TRACKS['gira-gira'];
     const ctx = audio.context;
     if (!info || !ctx) return null;
-    const t = this.real.get('gira-gira') ?? new RealTrack('gira-gira', info.src, false, 0.82);
-    this.real.set('gira-gira', t);
+    const t = this.memTrack('gira-gira', info, 0.82);
     return {
       el: t.el,
       info,
@@ -768,7 +1087,7 @@ class Music {
   }
 
   /** The recorded track playing now (a page can sync to its clock), or null. */
-  currentEl(): HTMLAudioElement | null {
+  currentEl(): SongClock | null {
     const t = this.currentReal;
     return t && !t.el.paused ? t.el : null;
   }

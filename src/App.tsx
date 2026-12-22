@@ -3,11 +3,14 @@ import gsap from 'gsap';
 import { audio } from './audio/engine';
 import { music } from './audio/music';
 import { config } from './config';
+import { content } from './content';
 import { flags } from './lib/util';
 import { preloadEverything } from './lib/plan';
 import { LOOKS, ORDER, type SceneId } from './data/looks';
 import { SoundToggle } from './components/SoundToggle';
 import { PageNav } from './components/PageNav';
+import { AskNext } from './components/AskNext';
+import { pending, type Pending } from './lib/progress';
 import { StarfieldLayer } from './components/StarfieldLayer';
 import { BackdropLayer } from './components/BackdropLayer';
 import { GateScene } from './scenes/GateScene';
@@ -169,6 +172,10 @@ export function App() {
   const props: SceneProps = { next, goto };
   const idx = ORDER.indexOf(scene);
   const k = `${scene}-${nonce}`;
+  const goNext = () => (idx < ORDER.length - 1 ? goto(ORDER[idx + 1]) : window.dispatchEvent(new Event('kb-skip')));
+  // the "still more here" question, when the top arrow would skip an unfinished page
+  const [ask, setAsk] = useState<Pending | null>(null);
+  useEffect(() => setAsk(null), [scene, nonce]);
 
   return (
     <div className="app">
@@ -194,7 +201,23 @@ export function App() {
           canNext={scene !== 'lock'}
           onBack={() => goto(ORDER[idx - 1])}
           onAgain={() => goto(scene)}
-          onNext={() => (idx < ORDER.length - 1 ? goto(ORDER[idx + 1]) : window.dispatchEvent(new Event('kb-skip')))}
+          onNext={() => {
+            // a page she hasn't finished asks first, so a stray tap never skips a whole part of the story
+            const p = pending.get();
+            if (p) setAsk(p);
+            else goNext();
+          }}
+        />
+      )}
+      {ask && (
+        <AskNext
+          ask={ask}
+          nextName={content.ask.names[ORDER[idx + 1]] ?? 'the next part'}
+          onStay={() => setAsk(null)}
+          onGo={() => {
+            setAsk(null);
+            goNext();
+          }}
         />
       )}
       <SoundToggle />

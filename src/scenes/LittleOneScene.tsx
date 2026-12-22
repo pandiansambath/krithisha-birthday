@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePending } from '../lib/progress';
 import gsap from 'gsap';
 import type { SceneProps } from '../App';
 import { audio } from '../audio/engine';
@@ -70,6 +71,7 @@ export default function LittleOneScene({ next }: SceneProps) {
   const root = useRef<HTMLElement>(null);
   const bokehRef = useRef<HTMLCanvasElement>(null);
   const [showBtn, setShowBtn] = useState(false);
+  usePending(showBtn ? null : content.ask.littleone);
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const portrait = vw / vh < 0.9;

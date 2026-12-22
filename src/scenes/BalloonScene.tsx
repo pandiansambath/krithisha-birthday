@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePending } from '../lib/progress';
 import gsap from 'gsap';
 import type { SceneProps } from '../App';
 import { audio } from '../audio/engine';
@@ -108,6 +109,7 @@ export default function BalloonScene({ next }: SceneProps) {
   const [spelled, setSpelled] = useState(false);
   const [drops, setDrops] = useState<Drop[]>([]);
   const [filled, setFilled] = useState<boolean[]>(() => [...NAME].map(() => false));
+  usePending(spelled ? null : content.ask.balloons(NAME.length - filled.filter(Boolean).length));
   const landedN = filled.filter(Boolean).length;
 
   useEffect(() => {

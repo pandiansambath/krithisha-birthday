@@ -4,6 +4,7 @@ import type { SceneProps } from '../App';
 import { audio } from '../audio/engine';
 import { music, TRACKS } from '../audio/music';
 import { content } from '../content';
+import { usePending } from '../lib/progress';
 import { chapters, photo, photoSound } from '../data/story';
 import { backgrounds } from '../data/backgrounds';
 import { hasVideo, videoSource } from '../data/videos';
@@ -87,6 +88,18 @@ export default function MemoryScene({ next }: SceneProps) {
     const i = want ? chapters.findIndex((c) => c.id === want) : -1;
     return i >= 0 ? i : 0;
   });
+  // the furthest memory she has reached: until the last one, the top arrow asks before skipping to the book
+  const [seenTo, setSeenTo] = useState(0);
+  useEffect(() => setSeenTo((s) => Math.max(s, ci)), [ci]);
+  usePending(seenTo >= chapters.length - 1 ? null : content.ask.memories(seenTo + 1, chapters.length));
+  // songs that keep time with a page play from memory: decode them ahead (a story's own song now, the book's
+  // song as the last memories come up) so they start the moment they're needed
+  useEffect(() => {
+    new Set(Object.values(photoSound)).forEach((id) => music.prepare(id));
+  }, []);
+  useEffect(() => {
+    if (ci >= chapters.length - 3) music.prepare('zulfein');
+  }, [ci]);
   const [top, setTop] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [flipping, setFlipping] = useState(false);

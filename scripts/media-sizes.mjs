@@ -3,7 +3,7 @@
 // downloads everything her phone will need. Runs before every build (npm run build / build:check).
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath } from 'node:url'; // (a plain URL pathname breaks on Windows: /C:/…)
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = path.join(ROOT, 'public');

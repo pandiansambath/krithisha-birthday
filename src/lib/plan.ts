@@ -19,7 +19,8 @@ export function preloadEverything() {
     queued = true;
     // ── the first scenes: the front page waits for these ──
     look('gate', 0);
-    addTrack('with-love', 0); // Ravi's With Love theme: the front page, 'Is it you?' and the lock
+    addTrack('front-reel', 0); // the front page's own song (countdown and gift), on her first tap
+    addTrack('with-love', 0); // Ravi's With Love theme: 'Is it you?' and the lock
     look('intro', 0);
     look('lock', 0);
     addBgFile(backgrounds['night-purple'].src, 0); // the padlock's reflections
@@ -49,7 +50,8 @@ export function preloadEverything() {
       if (c.mood === 'rules') addTrack('maanja-rules', 1); // 'Rule no. 1' and 'Rule no. 2'
       if (c.mood === 'unmask') addTrack('maanja-unmask', 1); // 'Operation Unmask'
       if (c.mood === 'pavizha') addTrack('pavizha-mazha', 1); // 'Diwali glow'
-      if (c.mood === 'carrom') addTrack('carrom-reel', 1); // 'Invites by day, carrom by night'
+      if (c.mood === 'carrom') addTrack('carrom-reel', 1); // 'Christmas in red', 'Invites by day, carrom by night'
+      if (c.mood === 'friendship') addTrack('friendship', 1); // 'Office hours'
       if (c.mood === 'haiyo') addTrack('haiyo-haiyo', 1); // 'The little couple'
       if (c.mood === 'garden') addTrack('haiyo-desk', 1); // 'The desk garden'
       c.photos.forEach((p) => photoSound[p.id] && addTrack(photoSound[p.id], 1)); // a story's own song

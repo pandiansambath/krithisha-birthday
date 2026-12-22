@@ -60,7 +60,8 @@ files are already in `public/audio/tracks/` (in the zip); the raw ones only matt
 
 | Raw file (rename to) | From | Plays on | Cut |
 |---|---|---|---|
-| `with-love-theme.mp3` | withlove-theme-music.mp3 | front page, "Is it you?", the lock, Little hands, Christmas in red | whole, loops |
+| `front-reel.mp3` | ReelAudio-73225.mp3 | the front page (countdown and gift) | its four bars once more |
+| `with-love-theme.mp3` | withlove-theme-music.mp3 | "Is it you?", the lock, Little hands | whole, loops |
 | `idhaya.mp3` | idhaya-song.mp3 | That laugh + Caught mid-giggle (one song across both) | whole, loops |
 | `zulfein.mp3` | zulfein.mp3 | the book: voice over the wind clip, opens at 9.70 s, pages riffle from the drop at 10.30 s | 0 to 29.7 s, then its 8 bars once more |
 | `yaara-ezhuthiyatho.mp3` | yaara-ezhuthiyatho-song-thegidi-movie.mp3 | the letter: rises once the letter is open, paragraphs on its phrases, then plays on | whole, loops on the page |
@@ -76,7 +77,8 @@ files are already in `public/audio/tracks/` (in the zip); the raw ones only matt
 | `maanja-rules.mp3` | maanja_hfKMx4X4.mp3 | Rule no. 1, carrying on into Rule no. 2 | its 4-bar groove twice more |
 | `maanja-unmask.mp3` | maanja_QIhs2dys.mp3 | Operation Unmask | its 4-bar groove once more |
 | `pavizha-mazha.mp3` | pavizha-mazha-athiran-film-song….mp3 | Diwali glow | the reel, then its last chorus line once more |
-| `carrom-reel.mp3` | ReelAudio-56688.mp3 | Invites by day, carrom by night | its four bars once more |
+| `carrom-reel.mp3` | ReelAudio-56688.mp3 | Christmas in red, and Invites by day, carrom by night | its four bars once more |
+| `friendship.mp3` | FRIENDSHIP_tha_sothu_namaku.mp3 | Office hours | its four bars once more |
 | `haiyo-haiyo.mp3` | haiyo-haiyo-masstamilanio_fXPT68z5.mp3 | The little couple | its 4 bars, three times through |
 | `haiyo-desk.mp3` | haiyo-haiyo-masstamilanio_vmRlu2O2.mp3 | The desk garden | its 2-bar groove twice more |
 | `desk-story.m4a` | the sound of `photos-raw/kri2/desk-3.mp4` | the "mission accomplished" story (plays with the clip, in step, instead of the chapter's song) | whole, loops with the clip |

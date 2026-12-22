@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePending } from '../lib/progress';
 import gsap from 'gsap';
 import type { SceneProps } from '../App';
 import { audio } from '../audio/engine';
@@ -41,6 +42,7 @@ export default function LetterScene({ next }: SceneProps) {
   const envRef = useRef<HTMLDivElement>(null);
   const readRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<'sealed' | 'opening' | 'reading' | 'done'>('sealed');
+  usePending(stage === 'done' ? null : stage === 'sealed' ? content.ask.letterSealed : content.ask.letterWriting);
   const writeTl = useRef<gsap.core.Timeline | null>(null);
   const song = useRef<SongHandle | null>(null);
   const songAt = useRef(0);
@@ -58,6 +60,8 @@ export default function LetterScene({ next }: SceneProps) {
   useEffect(() => {
     // the page before keeps playing softly under the envelope; the song waits for the seal
     music.warmSamples();
+    music.prepare('yaara'); // (if the book didn't already)
+    music.prepare('gira-gira'); // the finale's song, two pages on, decoded ahead
     gsap.fromTo(envRef.current, { y: 60, opacity: 0, rotation: -4 }, { y: 0, opacity: 1, rotation: -2, duration: 1.3, ease: 'power3.out', delay: 0.3 });
     gsap.fromTo(root.current!.querySelector('.letter-tap'), { opacity: 0 }, { opacity: 1, duration: 1, delay: 1.6 });
     return () => {

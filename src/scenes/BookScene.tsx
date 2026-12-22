@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePending } from '../lib/progress';
 import gsap from 'gsap';
 import type { SceneProps } from '../App';
 import { audio } from '../audio/engine';
@@ -27,6 +28,9 @@ const COVER_REGION = { x: 250, y: 280, w: 1490, h: 1360 };
 const TITLE_W = 1000;
 const TITLE_H = 1330;
 const PW = 512;
+/** The 3D book's sharpness: its pages are 512 px images, so a big screen gains nothing past 1.5× (and the riffle
+ *  stays light on a laptop); phones keep 2× for crisp page edges. */
+const bookDpr = (W: number, H: number) => Math.min(pixelRatio(), W * H > 900_000 ? 1.5 : 2);
 const PH = 784;
 
 function useViewport() {
@@ -213,6 +217,7 @@ function cropFrame(W: number, H: number, cx: number, cy: number, anchorY = 0.45,
 export default function BookScene({ next }: SceneProps) {
   const vp = useViewport();
   const [stage, setStage] = useState<Stage>('cover');
+  usePending(stage === 'cover' || stage === 'riffle' ? content.ask.book : null);
   const [ready, setReady] = useState(false);
   const readyRef = useRef(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -262,6 +267,7 @@ export default function BookScene({ next }: SceneProps) {
   // the song starts with the page; the pages are built while the voice sings
   useEffect(() => {
     mountAt.current = performance.now();
+    music.prepare('yaara'); // the letter's song (two pages on), decoded ahead
     const sg = music.song('zulfein');
     song.current = sg;
     const onEnd = () => music.play('tender', 3);
@@ -328,7 +334,7 @@ export default function BookScene({ next }: SceneProps) {
       if (riffle.current || !art.current || !canvasRef.current) return;
       try {
         const a = art.current;
-        const r = new BookRiffle(canvasRef.current, Math.min(pixelRatio(), 2), a.pages, a.prologue, a.finalRight);
+        const r = new BookRiffle(canvasRef.current, bookDpr(W, H), a.pages, a.prologue, a.finalRight);
         r.frame(openFrame, W, H);
         r.warm();
         riffle.current = r;
@@ -365,7 +371,7 @@ export default function BookScene({ next }: SceneProps) {
     }
     const a = art.current;
     // usually already built and warmed during the voice
-    const r = riffle.current ?? new BookRiffle(canvasRef.current!, Math.min(pixelRatio(), 2), a.pages, a.prologue, a.finalRight);
+    const r = riffle.current ?? new BookRiffle(canvasRef.current!, bookDpr(W, H), a.pages, a.prologue, a.finalRight);
     riffle.current = r;
     if (flags.test) (window as unknown as { __riffle: BookRiffle }).__riffle = r;
     r.frame(openFrame, W, H);
@@ -453,7 +459,7 @@ export default function BookScene({ next }: SceneProps) {
     gsap.set(canvasRef.current, { opacity: 0 });
     let r: BookRiffle;
     try {
-      r = new BookRiffle(canvasRef.current!, Math.min(pixelRatio(), 2), a.pages, a.prologue, a.finalRight);
+      r = new BookRiffle(canvasRef.current!, bookDpr(W, H), a.pages, a.prologue, a.finalRight);
     } catch {
       setStage('written');
       return;
